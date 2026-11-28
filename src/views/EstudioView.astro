@@ -12,7 +12,7 @@ const topics = (await published('estudio')).sort(
 );
 ---
 <Layout title={SECTIONS.estudio[lang]} lang={lang} section="estudio" description={t.estudioIntro}>
-  <h2 class="section-kicker">&gt; {lang === 'es' ? 'ESTUDIO / CUADERNO_ABIERTO' : 'STUDY / OPEN_NOTEBOOK'}</h2>
+  <h2 class="section-kicker">&gt; {lang === 'es' ? 'ESTUDIO' : 'STUDY'}</h2>
   <p class="section-intro">{t.estudioIntro}</p>
   <div class="section-body">
     {topics.length === 0 ? <p class="empty-room">{t.empty}</p> : (

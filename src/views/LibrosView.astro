@@ -18,7 +18,7 @@ const shelves = ORDER.map((estado) => ({
 })).filter((s) => s.books.length);
 ---
 <Layout title={SECTIONS.libros[lang]} lang={lang} section="libros" description={t.librosIntro}>
-  <h2 class="section-kicker">&gt; {lang === 'es' ? 'BIBLIOTECA / ESTANTES' : 'LIBRARY / SHELVES'}</h2>
+  <h2 class="section-kicker">&gt; {lang === 'es' ? 'BIBLIOTECA' : 'LIBRARY'}</h2>
   <p class="section-intro">{t.librosIntro}</p>
   <div class="section-body">
     {shelves.length === 0 ? <p class="empty-room">{t.empty}</p> : shelves.map((shelf) => (

@@ -7,8 +7,6 @@ export const LANGS: Lang[] = ['es', 'en'];
 export const SITE = {
   es: { name: 'Nuestra Cueva Virtual', by: 'por Jose Shōta' },
   en: { name: 'Our Virtual Cave', by: 'by Jose Shōta' },
-  // Juego de idiomas: la cueva también tiene nombre japonés (dōkutsu)
-  ja: '洞窟',
 };
 
 export const SECTIONS = {
@@ -65,7 +63,7 @@ export const ui = {
   es: {
     menu: 'Menú',
     skip: 'Saltar al contenido',
-    footer: 'Sin anuncios · sin rastreadores · sin algoritmos',
+    footer: 'Sin anuncios · sin rastreadores',
     readingTime: (m: number) => `${m} min de lectura`,
     empty: 'Esta sala todavía está vacía. Vuelve pronto.',
     back: 'Volver',
@@ -76,13 +74,13 @@ export const ui = {
     lastUpdate: 'ÚLTIMA_ACTUALIZACIÓN',
     location: 'UBICACIÓN',
     nowReading: 'LEYENDO_AHORA',
-    lastFilm: 'ÚLTIMA_FUNCIÓN',
+    lastFilm: 'ÚLTIMA_PELÍCULA',
     studying: 'ESTUDIANDO',
     lastEntry: 'ÚLTIMA_ENTRADA',
     nowPlaying: 'SONANDO',
     nothing: '—',
     // Bitácora
-    bitacoraIntro: 'Notas mentales, ensayos y otras huellas escritas.',
+    bitacoraIntro: 'Diario y acervo de pensamientos, escritos, ideas y poemas.',
     moods: { archivo: 'archivo', brillo: 'brillo', sombra: 'sombra', glitch: 'glitch' },
     translationAvailable: 'También disponible en español',
     // Cine
@@ -94,7 +92,7 @@ export const ui = {
     sortRating: 'calificación',
     sortYear: 'año',
     // Libros
-    librosIntro: 'Lo que leo, lo que dejé y lo que me espera.',
+    librosIntro: 'Libros que leo, terminé, dejé o quiero leer.',
     bookStatus: { leyendo: 'Leyendo', terminado: 'Terminados', abandonado: 'Abandonados', 'por-leer': 'Por leer' },
     quotes: 'Citas',
     page: 'p.',
@@ -110,19 +108,21 @@ export const ui = {
     visit: 'Visitar',
     // Sobre
     rightsTitle: 'Derechos y retiro de contenido',
+    rightsMusic:
+      'Lo que suena y se ve en esta cueva lo comparto porque lo aprecio, no para venderlo ni para reemplazar las obras originales. Cada pista lleva su crédito y, cuando existe, un enlace a las páginas oficiales del artista. Si algo te gusta, apóyalo allá: compra el disco, ve al concierto, sigue a quien lo hizo.',
     rightsBody:
-      'Si eres titular de derechos de alguna obra presente en esta cueva y prefieres que no esté aquí, escríbeme. Incluye qué obra es, dónde aparece en el sitio y cómo te vinculas con ella. La retiro en un plazo máximo de 48 horas, sin discusión.',
+      'Si eres titular de los derechos de alguna obra y prefieres que no esté aquí, escríbeme. Dime qué obra es, dónde aparece y cuál es tu relación con ella. La retiraré en un plazo máximo de 48 horas, sin discusión.',
     contact: 'Contacto',
-    noCommercial: 'Este sitio no tiene anuncios, no vende nada y no genera ingresos.',
+    noCommercial: 'Este sitio no tiene anuncios, no vende nada y no me genera ingresos.',
     // 404
-    notFoundTitle: 'Señal perdida',
-    notFoundBody: 'Esta parte de la cueva no existe (o se derrumbó).',
+    notFoundTitle: 'Página no encontrada',
+    notFoundBody: 'Esta parte de la cueva no existe.',
     goLobby: 'Volver al lobby',
   },
   en: {
     menu: 'Menu',
     skip: 'Skip to content',
-    footer: 'No ads · no trackers · no algorithms',
+    footer: 'No ads · no trackers',
     readingTime: (m: number) => `${m} min read`,
     empty: 'This room is still empty. Come back soon.',
     back: 'Back',
@@ -132,12 +132,12 @@ export const ui = {
     lastUpdate: 'LAST_UPDATE',
     location: 'LOCATION',
     nowReading: 'NOW_READING',
-    lastFilm: 'LAST_SCREENING',
+    lastFilm: 'LAST_FILM',
     studying: 'STUDYING',
     lastEntry: 'LAST_ENTRY',
     nowPlaying: 'NOW_PLAYING',
     nothing: '—',
-    bitacoraIntro: 'Mental notes, essays and other written traces.',
+    bitacoraIntro: 'A diary and collection of thoughts, writings, ideas and poems.',
     moods: { archivo: 'archive', brillo: 'glow', sombra: 'shadow', glitch: 'glitch' },
     translationAvailable: 'Also available in English',
     cineIntro: 'Films watched and rated.',
@@ -147,7 +147,7 @@ export const ui = {
     sortRecent: 'recent',
     sortRating: 'rating',
     sortYear: 'year',
-    librosIntro: 'What I read, what I dropped and what awaits me.',
+    librosIntro: "Books I'm reading, finished, dropped or want to read.",
     bookStatus: { leyendo: 'Reading', terminado: 'Finished', abandonado: 'Abandoned', 'por-leer': 'To read' },
     quotes: 'Quotes',
     page: 'p.',
@@ -160,12 +160,14 @@ export const ui = {
     all: 'All',
     visit: 'Visit',
     rightsTitle: 'Rights and takedown',
+    rightsMusic:
+      'What plays and shows in this cave I share because I appreciate it, not to sell it or to replace the original works. Every track carries its credit and, when available, a link to the artist\'s official pages. If you like something, support it there: buy the record, go to the show, follow the people who made it.',
     rightsBody:
-      'If you hold the rights to any work in this cave and would rather it not be here, write to me. Include which work it is, where it appears on the site and how you are connected to it. I will remove it within 48 hours, no questions asked.',
+      'If you hold the rights to any work here and would rather it not be in this cave, write to me. Tell me which work it is, where it appears and how you are connected to it. I will remove it within 48 hours, no questions asked.',
     contact: 'Contact',
-    noCommercial: 'This site has no ads, sells nothing and makes no money.',
-    notFoundTitle: 'Signal lost',
-    notFoundBody: 'This part of the cave does not exist (or it caved in).',
+    noCommercial: 'This site has no ads, sells nothing and makes me no money.',
+    notFoundTitle: 'Page not found',
+    notFoundBody: "This part of the cave doesn't exist.",
     goLobby: 'Back to the lobby',
   },
 };
