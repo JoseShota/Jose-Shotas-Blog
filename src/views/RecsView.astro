@@ -13,7 +13,7 @@ const rendered = await Promise.all(recs.map(async (r) => ({ r, Content: (await r
 const kinds = [...new Set(recs.map((r) => r.data.tipo))];
 ---
 <Layout title={SECTIONS.recomendaciones[lang]} lang={lang} section="recomendaciones" description={t.recsIntro}>
-  <h2 class="section-kicker">&gt; {lang === 'es' ? 'RECOMENDACIONES / DE_MÍ_PARA_TI' : 'RECS / FROM_ME_TO_YOU'}</h2>
+  <h2 class="section-kicker">&gt; {lang === 'es' ? 'RECOMENDACIONES' : 'RECS'}</h2>
   <p class="section-intro">{t.recsIntro}</p>
   <div class="section-body">
     {recs.length === 0 ? <p class="empty-room">{t.empty}</p> : (

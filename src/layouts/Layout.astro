@@ -51,7 +51,7 @@ const playerCollections = Object.fromEntries(
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -87,7 +87,7 @@ const playerCollections = Object.fromEntries(
     <header class:list={['site-header', { 'header-constrained': fullWidth }]}>
       <div class="brand-row">
         <a class="brand" href={localize('/', lang)}>
-          {site.name}<span class="ja" lang="ja">{SITE.ja}</span>{site.by}
+          {site.name} {site.by}
         </a>
         <nav class="lang-switch" aria-label="Idioma / Language">
           <a href={urls.es} hreflang="es" lang="es" aria-current={lang === 'es' ? 'true' : undefined}>[ES]</a>

@@ -1,4 +1,4 @@
-# Nuestra Cueva Virtual 洞窟
+# Nuestra Cueva Virtual
 
 Archivo personal de **Jose Shōta** — [www.joseshota.net](https://www.joseshota.net)
 
