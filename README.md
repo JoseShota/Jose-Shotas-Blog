@@ -6,6 +6,8 @@ Escritos, curaduría musical, museo de videos, cinemateca, biblioteca, estudios 
 
 Hecho con [Astro](https://astro.build), [Keystatic](https://keystatic.com) (editor) y alojado en [Vercel](https://vercel.com). La música vive en Cloudflare R2.
 
+> **In English.** The source of my personal website, [joseshota.net](https://www.joseshota.net): a bilingual (Spanish/English) archive of essays, music curation, a video museum, a film and book log, and recommendations. Built with **Astro** and **Keystatic** (a Git-backed CMS: every saved post is a commit), deployed on **Vercel**, with audio on **Cloudflare R2**. It has a persistent music player that keeps playing across page navigation (React islands), per-track "dossiers" enriched from MusicBrainz and Wikipedia by a script, custom Markdoc components, RSS, and no ads or trackers.
+
 ---
 
 ## ✍️ Cómo escribir
