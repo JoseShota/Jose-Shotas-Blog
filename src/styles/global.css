@@ -84,6 +84,9 @@ a:hover { color: var(--color-text-light); }
 .site-nav a[aria-current='page'] { color: var(--color-text-light); font-weight: bold; }
 
 .nav-mobile { display: none; }
+/* En computadora el menú va en una sola fila, sin grupos */
+.nav-desktop .nav-groups { gap: 0.2rem 0.8rem; }
+.nav-desktop .nav-group-label { display: none; }
 @media (max-width: 767px) {
   .brand { font-size: 0.68rem; letter-spacing: 0.06em; }
   .page-title { font-size: 1.3rem; }
@@ -155,7 +158,7 @@ a:hover { color: var(--color-text-light); }
 .prose {
   font-family: var(--font-read); font-size: 1.12rem; line-height: 1.75; max-width: 68ch; color: #e4e4e4;
 }
-.prose > * + * { margin-top: 1.1em; }
+.prose > * + *, .prose > article > * + * { margin-top: 1.1em; }
 .prose h2, .prose h3, .prose h4 {
   font-family: var(--font-mono); font-weight: normal; color: var(--color-highlight); line-height: 1.3; margin-top: 2em;
 }
