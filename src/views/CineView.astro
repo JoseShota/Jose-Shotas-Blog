@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Moons from '../components/Moons.astro';
+import Rating from '../components/Rating.astro';
+import { averageRating } from '../lib/rating';
 import { Image } from 'astro:assets';
 import { published } from '../lib/content';
 import { SECTIONS, localize, ui, formatDate, type Lang } from '../lib/i18n';
@@ -9,7 +10,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const films = (await published('cine')).sort((a, b) => b.data.vista.getTime() - a.data.vista.getTime());
-const avg = films.length ? Math.round((films.reduce((s, f) => s + f.data.calificacion, 0) / films.length) * 2) / 2 : 0;
+const avg = averageRating(films.map((f) => f.data.calificacion));
 ---
 <Layout title={SECTIONS.cine[lang]} lang={lang} section="cine" description={t.cineIntro}>
   <h2 class="section-kicker">&gt; {lang === 'es' ? 'CINEMATECA / SALA_OSCURA' : 'CINEMATHEQUE / DARK_ROOM'}</h2>
@@ -20,18 +21,17 @@ const avg = films.length ? Math.round((films.reduce((s, f) => s + f.data.calific
       <>
         <div class="toolbar">
           <span class="stats">
-            {films.length} {lang === 'es' ? (films.length === 1 ? 'película' : 'películas') : (films.length === 1 ? 'film' : 'films')} · {lang === 'es' ? 'luna promedio' : 'average moon'}
-            <Moons value={avg} lang={lang} size={13} />
+            {films.length} {lang === 'es' ? (films.length === 1 ? 'película' : 'películas') : (films.length === 1 ? 'film' : 'films')}{avg !== null && <> · {lang === 'es' ? 'promedio' : 'average'} <Rating value={avg} lang={lang} size="sm" /></>}
           </span>
           <div class="chip-row" role="group" aria-label={t.sortBy} data-sort-group>
             <button class="chip" type="button" data-sort="vista" aria-pressed="true">{t.sortRecent}</button>
-            <button class="chip" type="button" data-sort="luna" aria-pressed="false">{t.sortRating}</button>
+            <button class="chip" type="button" data-sort="calificacion" aria-pressed="false">{t.sortRating}</button>
             <button class="chip" type="button" data-sort="anio" aria-pressed="false">{t.sortYear}</button>
           </div>
         </div>
         <ul class="films" data-sort-list>
           {films.map((f) => (
-            <li data-vista={f.data.vista.getTime()} data-luna={f.data.calificacion} data-anio={f.data.anio ?? 0}>
+            <li data-vista={f.data.vista.getTime()} data-calificacion={f.data.calificacion ?? 0} data-anio={f.data.anio ?? 0}>
               <a href={localize(`/cine/${f.id}`, lang)} class="film">
                 <div class="poster">
                   {f.data.poster
@@ -40,7 +40,7 @@ const avg = films.length ? Math.round((films.reduce((s, f) => s + f.data.calific
                 </div>
                 <h3>{f.data.titulo}</h3>
                 <p class="film-meta">{[f.data.anio, f.data.direccion].filter(Boolean).join(' · ')}</p>
-                <Moons value={f.data.calificacion} lang={lang} size={14} />
+                <Rating value={f.data.calificacion} lang={lang} size="sm" />
                 <p class="film-date">{formatDate(f.data.vista, lang)}{f.data.borrador && ' · DRAFT'}</p>
               </a>
             </li>
@@ -51,7 +51,7 @@ const avg = films.length ? Math.round((films.reduce((s, f) => s + f.data.calific
   </div>
 </Layout>
 <script>
-  // Ordenar sin recargar (recientes / luna / año)
+  // Ordenar sin recargar (recientes / calificación / año)
   document.addEventListener('astro:page-load', () => {
     const group = document.querySelector('[data-sort-group]');
     const list = document.querySelector('[data-sort-list]');

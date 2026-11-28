@@ -1,0 +1,30 @@
+---
+// Calificación de 1 a 5 con un decimal, mostrada sobre una recta.
+// La estrella marca el punto exacto de la calificación sobre la recta.
+import type { Lang } from '../lib/i18n';
+import { RATING_MIN, RATING_MAX, ratingPosition, formatRating } from '../lib/rating';
+
+interface Props { value?: number | null; lang: Lang; size?: 'sm' | 'md' | 'lg' }
+const { value, lang, size = 'md' } = Astro.props;
+const shown = typeof value === 'number' && value >= RATING_MIN;
+const text = shown ? formatRating(value!) : '';
+const pos = shown ? ratingPosition(value!) : 0;
+const label = lang === 'es' ? `${text} de ${RATING_MAX}` : `${text} out of ${RATING_MAX}`;
+const ticks = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => RATING_MIN + i);
+---
+{shown && (
+  <span class:list={['rating', `rating-${size}`]} role="img" aria-label={label} title={label}>
+    <span class="rating-line" aria-hidden="true">
+      <span class="rating-fill" style={`width:${pos}%`}></span>
+      {ticks.map((n) => (
+        <span class="rating-tick" style={`left:${ratingPosition(n)}%`}>
+          {size === 'lg' && <span class="rating-tick-label">{n}</span>}
+        </span>
+      ))}
+      <svg class="rating-star" style={`left:${pos}%`} viewBox="0 0 24 24">
+        <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+      </svg>
+    </span>
+    <span class="rating-value">{text}</span>
+  </span>
+)}
