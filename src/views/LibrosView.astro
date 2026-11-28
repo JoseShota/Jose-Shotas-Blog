@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Moons from '../components/Moons.astro';
+import Rating from '../components/Rating.astro';
 import { Image } from 'astro:assets';
 import { published } from '../lib/content';
 import { SECTIONS, localize, ui, type Lang } from '../lib/i18n';
@@ -42,7 +42,7 @@ const shelves = ORDER.map((estado) => ({
                       <span>{b.data.progreso ?? 0}%</span>
                     </div>
                   )}
-                  {(b.data.estado === 'terminado' || b.data.estado === 'abandonado') && <Moons value={b.data.calificacion} lang={lang} size={13} />}
+                  {(b.data.estado === 'terminado' || b.data.estado === 'abandonado') && <Rating value={b.data.calificacion} lang={lang} size="sm" />}
                   {b.data.citas.length > 0 && <p class="book-quotes">❝ {b.data.citas.length} {t.quotes.toLowerCase()}</p>}
                 </div>
               </a>

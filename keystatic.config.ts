@@ -6,7 +6,6 @@
 // =====================================================================
 import { config, collection, singleton, fields } from '@keystatic/core';
 import { block, wrapper } from '@keystatic/core/content-components';
-import { MOON_OPTIONS } from './src/lib/moons';
 
 // ---------- Campos reutilizables ----------
 const idioma = fields.select({
@@ -28,11 +27,11 @@ const borrador = fields.checkbox({
 
 const fecha = (label: string) => fields.date({ label, defaultValue: { kind: 'today' } });
 
-const calificacion = fields.select({
-  label: 'Calificación lunar (0–5)',
-  description: 'Cada luna vale 1. Media luna = 0.5.',
-  options: MOON_OPTIONS.map((o) => ({ label: o.editorLabel, value: o.value })),
-  defaultValue: '3',
+const calificacion = fields.number({
+  label: 'Calificación (1–5)',
+  description: 'De 1 a 5, con un decimal como máximo (p. ej. 4.3). Déjala vacía si aún no calificas.',
+  step: 0.1,
+  validation: { min: 1, max: 5 },
 });
 
 const portada = (dir: string, label = 'Imagen') =>

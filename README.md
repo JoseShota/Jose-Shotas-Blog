@@ -49,9 +49,9 @@ Además de texto con formato (pegar desde Word/Google Docs funciona), en cualqui
 
 El borrador **"Manual de formatos"** en la Bitácora muestra todos en acción.
 
-### Calificación lunar 🌑🌗🌕
+### Calificación ⭐
 
-Películas y libros se califican de 0 a 5 en medias lunas. Cada medio punto tiene nombre: *Eclipse total, Un destello, Luna tímida, Media sombra, Creciente, Media luna, Gibosa, Casi plena, Resplandor, Marea alta, Luna llena.*
+Películas y libros se califican de 1 a 5, con un decimal como máximo (p. ej. 4.3). En el sitio se muestra como una recta del 1 al 5 con una estrella en el punto exacto. Si dejas el campo vacío, no se muestra calificación.
 
 ### Idiomas
 
@@ -145,8 +145,8 @@ keystatic.config.ts      → qué campos tiene cada sala en el editor
 src/content/             → todo lo que escribes (lo gestiona el editor)
 src/pages/[...path].astro→ tabla de rutas (ES y EN)
 src/views/               → diseño de cada sala
-src/components/          → reproductor, curaduría, museo 3D, lunas, formatos
-src/lib/                 → idiomas (i18n.ts), reproductor (player.js), lunas
+src/components/          → reproductor, curaduría, museo 3D, calificación, formatos
+src/lib/                 → idiomas (i18n.ts), reproductor (player.js), calificación
 src/data/                → listas de pistas de cada colección
 scripts/enrich-music.mjs → investigador musical
 ```

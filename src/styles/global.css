@@ -139,12 +139,17 @@ a:hover { color: var(--color-text-light); }
 .back-link { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; color: var(--color-text-accent); }
 .back-link:hover { color: var(--color-highlight); }
 
-/* ===================== Escala lunar ===================== */
-.moons { display: inline-flex; align-items: center; gap: 0.25rem 0.5rem; flex-wrap: wrap; }
-.moons-row { display: inline-flex; gap: 3px; }
-.moon { width: var(--moon-size, 16px); height: var(--moon-size, 16px); display: block; }
-.moon-name { font-size: 0.72rem; color: var(--color-text-accent); text-transform: uppercase; letter-spacing: 0.08em; }
-.moons:hover .moon-full, .moons:hover .moon-half-lit { filter: drop-shadow(0 0 4px rgba(233, 226, 190, 0.6)); }
+/* ===================== Calificación 1–5 (recta con estrella) ===================== */
+.rating { --rating-w: 84px; --rating-star: 13px; display: inline-flex; align-items: center; gap: 0.6rem; vertical-align: middle; }
+.rating-md { --rating-w: 120px; --rating-star: 15px; }
+.rating-lg { --rating-w: min(260px, 60vw); --rating-star: 20px; padding-bottom: 1.1rem; }
+.rating-line { position: relative; width: var(--rating-w); height: 2px; background: var(--color-line); flex: none; }
+.rating-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--color-highlight); }
+.rating-tick { position: absolute; top: -3px; width: 1px; height: 8px; background: #555; transform: translateX(-50%); }
+.rating-tick-label { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); font-size: 0.65rem; color: var(--color-text-accent); }
+.rating-star { position: absolute; top: 50%; width: var(--rating-star); height: var(--rating-star); transform: translate(-50%, -50%); fill: var(--color-highlight); stroke: var(--color-bg); stroke-width: 1.5; }
+.rating-value { font-size: 0.8rem; color: var(--color-text-light); font-variant-numeric: tabular-nums; }
+.rating-lg .rating-value { font-size: 1.1rem; }
 
 /* ===================== Texto largo (Bitácora, reseñas, apuntes) ===================== */
 .prose {

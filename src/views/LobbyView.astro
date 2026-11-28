@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Moons from '../components/Moons.astro';
+import Rating from '../components/Rating.astro';
 import { getCollection } from 'astro:content';
 import { published, bitacoraFor, settings } from '../lib/content';
 import { SECTIONS, localize, ui, formatDate, type Lang, type SectionKey } from '../lib/i18n';
@@ -60,7 +60,7 @@ const ordered = lang === 'en' ? [greetings[1], greetings[0], greetings[2]] : gre
 <span class="k">{t.studying.padEnd(22, '.')}:</span> {studying.length ? studying.map((x, i) => <>{i > 0 && ', '}<a href={localize(`/estudio/${x.id}`, lang)}>{x.data.tema}</a></>) : t.nothing}
 <span class="k">{t.nowPlaying.padEnd(22, '.')}:</span> <span id="now-playing" class="hl">{t.nothing}</span>
       </pre>
-      {lastFilm && <div class="status-moon"><Moons value={lastFilm.data.calificacion} lang={lang} size={14} /></div>}
+      {lastFilm?.data.calificacion && <div class="status-rating"><Rating value={lastFilm.data.calificacion} lang={lang} size="sm" /></div>}
     </section>
 
     <nav class="rooms" aria-label={lang === 'es' ? 'Salas de la cueva' : 'Rooms of the cave'}>
@@ -135,7 +135,7 @@ const ordered = lang === 'en' ? [greetings[1], greetings[0], greetings[2]] : gre
   .status-pre .hl { color: var(--color-highlight); }
   .status-pre a { color: var(--color-text-light); text-decoration: underline dotted; text-underline-offset: 3px; }
   .status-pre a:hover { color: var(--color-highlight); }
-  .status-moon { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed #222; }
+  .status-rating { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed #222; }
   .rooms-title { color: var(--color-text-accent); font-size: 0.75rem; letter-spacing: 0.1em; margin: 0 0 0.8rem; }
   .rooms ul { list-style: none; margin: 0; padding: 0; }
   .rooms a { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.45rem 0; text-decoration: none; color: var(--color-text-light); }

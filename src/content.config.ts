@@ -4,7 +4,11 @@ import { glob } from 'astro/loaders';
 
 const idioma = z.enum(['es', 'en', 'mix']).default('es');
 const borrador = z.boolean().default(false);
-const calificacion = z.coerce.number().min(0).max(5).default(0);
+// Calificación de 1 a 5 con un decimal. Vacía (o 0 en entradas viejas) = sin calificar.
+const calificacion = z.preprocess(
+  (v) => (v === '' || v === null || v === undefined || Number(v) === 0 ? undefined : Number(v)),
+  z.number().min(1).max(5).transform((n) => Math.round(n * 10) / 10).optional(),
+);
 const fechaOpcional = z.coerce.date().optional().nullable();
 
 const mdoc = (dir: string) => glob({ pattern: '**/*.mdoc', base: `./src/content/${dir}` });

@@ -1,7 +1,7 @@
 ---
 // Página de detalle para películas, libros y temas de estudio.
 import Layout from '../layouts/Layout.astro';
-import Moons from '../components/Moons.astro';
+import Rating from '../components/Rating.astro';
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import { localize, ui, formatDate, SECTIONS, LANG_TAG, type Lang } from '../lib/i18n';
@@ -36,7 +36,7 @@ if (kind === 'estudio') {
   facts.push([lang === 'es' ? 'Estado' : 'Status', t.studyStatus[d.estado as keyof typeof t.studyStatus]]);
   facts.push([lang === 'es' ? 'Desde' : 'Since', formatDate(d.inicio, lang, { month: 'long' })]);
 }
-const showMoons = kind === 'cine' || (kind === 'libros' && d.estado !== 'leyendo' && d.estado !== 'por-leer');
+const showRating = kind === 'cine' || (kind === 'libros' && d.estado !== 'leyendo' && d.estado !== 'por-leer');
 const showProgress = kind === 'estudio' || (kind === 'libros' && d.estado === 'leyendo');
 const sectionKey = kind as 'cine' | 'libros' | 'estudio';
 ---
@@ -48,7 +48,7 @@ const sectionKey = kind as 'cine' | 'libros' | 'estudio';
       {image && <Image src={image} alt="" width={360} height={540} class="record-image" />}
       <div>
         <h1 class="record-title">{title}</h1>
-        {showMoons && <div class="record-moons"><Moons value={d.calificacion} lang={lang} size={22} /></div>}
+        {showRating && d.calificacion && <div class="record-rating"><Rating value={d.calificacion} lang={lang} size="lg" /></div>}
         {showProgress && (
           <div class="record-progress">
             <div class="meter" aria-hidden="true"><span style={`width:${d.progreso ?? 0}%`}></span></div>
@@ -100,7 +100,7 @@ const sectionKey = kind as 'cine' | 'libros' | 'estudio';
   @media (max-width: 600px) { .record-head.has-image { grid-template-columns: 110px 1fr; gap: 1rem; } }
   .record-image { width: 100%; height: auto; border: 1px solid var(--color-line); }
   .record-title { font-weight: normal; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 0.9rem; }
-  .record-moons { margin-bottom: 1rem; }
+  .record-rating { margin-bottom: 1rem; }
   .record-progress { display: flex; align-items: center; gap: 0.7rem; max-width: 320px; font-size: 0.8rem; color: var(--color-text-accent); margin-bottom: 1rem; }
   .record-progress .meter { flex: 1; }
   .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; font-size: 0.82rem; margin: 0; }
