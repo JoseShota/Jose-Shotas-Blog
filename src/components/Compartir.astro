@@ -24,8 +24,8 @@ const t = {
 <section class="compartir" data-compartir data-url={url} data-textos={JSON.stringify(t)} aria-label={t.kicker}>
   <span class="kicker" aria-hidden="true">&gt; {t.kicker}</span>
   <div class="chip-row">
-    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'historia')} data-nombre={`${id}-historia.jpg`} aria-label={`${t.historia}: ${titulo}`}>{t.historia}</button>
-    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'publicacion')} data-nombre={`${id}-publicacion.jpg`} aria-label={`${t.publicacion}: ${titulo}`}>{t.publicacion}</button>
+    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'historia', lang)} data-nombre={`${id}-historia.jpg`} aria-label={`${t.historia}: ${titulo}`}>{t.historia}</button>
+    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'publicacion', lang)} data-nombre={`${id}-publicacion.jpg`} aria-label={`${t.publicacion}: ${titulo}`}>{t.publicacion}</button>
     <button class="chip" type="button" data-copiar>{t.enlace}</button>
   </div>
   <p class="estado" role="status" aria-live="polite"></p>
