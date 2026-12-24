@@ -1,7 +1,6 @@
 ---
 // Ventana para ver una pieza del Museo. La usan la sala y el mazo:
-// se abre con el evento 'museo:abrir' (detail: { pieza, reproducir })
-// y avisa con 'museo:cerrado'.
+// se abre con el evento 'museo:abrir' (detail: { pieza, reproducir }).
 interface Props { lang: 'es' | 'en' }
 const { lang } = Astro.props;
 const es = lang === 'es';
@@ -74,7 +73,6 @@ const es = lang === 'es';
     visor.addEventListener('close', () => {
       $('[data-video]').replaceChildren();
       document.documentElement.style.overflow = '';
-      window.dispatchEvent(new CustomEvent('museo:cerrado'));
     });
     visor.addEventListener('click', (e) => { if (e.target === visor) close(); }); // clic en el fondo
     $('[data-cerrar]').addEventListener('click', close);
@@ -94,10 +92,10 @@ const es = lang === 'es';
     width: min(94vw, 900px, calc((100dvh - 14rem) * 16 / 9)); min-width: min(94vw, 420px);
     max-width: none; max-height: 94dvh; margin: auto; padding: 0; overflow-y: auto;
     background: #050505; color: var(--color-text-light); font-family: var(--font-mono);
-    border: 1px solid var(--color-highlight); box-shadow: 0 0 60px rgba(35, 144, 158, 0.25);
+    border: 1px solid var(--color-highlight);
   }
-  .visor::backdrop { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); }
-  .visor[open] { animation: fade-in 300ms ease-out both; }
+  .visor::backdrop { background: rgba(0, 0, 0, 0.88); }
+  .visor[open] { animation: fade-in 180ms ease-out both; }
   .visor-head { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.6rem 0.5rem 1rem; border-bottom: 1px solid #333; }
   .visor-no { color: var(--color-highlight); font-size: 0.8rem; }
   .visor-close { width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid var(--color-text-accent); color: inherit; font: inherit; cursor: pointer; }

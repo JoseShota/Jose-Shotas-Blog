@@ -36,9 +36,11 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 
 ## Museo
 
-La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada video. Las piezas se colocan solas, alternando paredes según `orden`; no hay que acomodar nada a mano. Se recorre deslizando, con las flechas del teclado, la barra o los botones Anterior / Siguiente. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
+La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada pieza. Los videos y las publicaciones de Instagram comparten el mismo pasillo: los videos van según `orden` y las publicaciones, de la más nueva a la más vieja, se reparten entre ellos. Se colocan solas; no hay que acomodar nada a mano. Se recorre deslizando, con las flechas del teclado, la barra o los botones Anterior / Siguiente. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
 
-**Sala de Instagram:** aparece sola cuando hay publicaciones. La tarea `.github/workflows/instagram.yml` trae cuatro veces al día las últimas 24 de su cuenta y las publica; las que él borra de Instagram se quitan. No edites a mano `src/content/instagram/` ni `src/assets/instagram/`: se vuelven a escribir en cada corrida.
+**La fluidez va antes que el diseño.** Si un efecto hace más lento el recorrido, se quita. Mientras la cámara camina no se cargan imágenes grandes, no se cambian textos de más ni se animan sombras o desenfoques.
+
+**Instagram:** su cuenta es @eljosepromedio. La tarea `.github/workflows/instagram.yml` trae cuatro veces al día las últimas 12 publicaciones y las cuelga en el Museo; las que él borra de Instagram se quitan. No edites a mano `src/content/instagram/` ni `src/assets/instagram/`: se vuelven a escribir en cada corrida.
 
 - Necesita una cuenta de Creador o Empresa y el permiso guardado en GitHub como secreto `INSTAGRAM_TOKEN`. Ese permiso nunca va en el repositorio ni en el chat.
 - El permiso se renueva solo. Si la tarea falla por permiso vencido, Jose genera uno nuevo y reemplaza el secreto.

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, MotionConfig, useMotionValue, useTransform } from 'framer-motion';
 
 // --- The Swipeable Card ---
@@ -100,18 +100,8 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
 };
 
 // --- Main Container ---
-export default function VideoDeck({ salas = [], lang = 'es' }) {
-  const [cards, setCards] = useState(salas[0]?.piezas ?? []);
-
-  // Cambia de mazo cuando se elige otra sala (Videos o Instagram)
-  useEffect(() => {
-    const poner = (nombre) => { const s = salas.find((x) => x.nombre === nombre); if (s) setCards(s.piezas); };
-    const oir = (e) => poner(e.detail);
-    const inicial = document.querySelector('[data-museo]')?.dataset.coleccion;
-    if (inicial && inicial !== salas[0]?.nombre) poner(inicial);
-    window.addEventListener('museo:coleccion', oir);
-    return () => window.removeEventListener('museo:coleccion', oir);
-  }, []);
+export default function VideoDeck({ piezas = [], lang = 'es' }) {
+  const [cards, setCards] = useState(piezas);
   const es = lang === 'es';
 
   // dir 1 = siguiente, -1 = anterior
