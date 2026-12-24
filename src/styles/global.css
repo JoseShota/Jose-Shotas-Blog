@@ -56,7 +56,9 @@ a:hover { color: var(--color-text-light); }
 .header-constrained { max-width: 1400px; margin-left: auto; margin-right: auto; padding: 1rem 1rem 1.25rem; }
 @media (min-width: 768px) { .header-constrained { padding: 3rem 3rem 1.25rem; } }
 
-.brand-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.brand-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.8rem; }
+.brand { min-width: 0; }
+.lang-switch { flex: none; }
 .brand {
   color: var(--color-text-accent); text-decoration: none; font-size: 0.8rem;
   letter-spacing: 0.12em; text-transform: uppercase;

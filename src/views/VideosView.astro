@@ -4,7 +4,8 @@ import VideoHall from '../components/VideoHall.astro';
 import VideoDialog from '../components/VideoDialog.astro';
 import VideoDeck from '../components/VideoDeck.jsx';
 import { getCollection } from 'astro:content';
-import { youtubeId } from '../lib/youtube';
+import { youtubeId, colorDeMiniatura } from '../lib/youtube';
+import type { Pieza } from '../lib/museo/pieza';
 import { SECTIONS, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang }
@@ -28,16 +29,24 @@ const copy = {
   },
 }[lang];
 
-const videos = (await getCollection('museo'))
+const videos: Pieza[] = (await getCollection('museo'))
   .sort((a, b) => a.data.orden - b.data.orden)
-  .map((v, i) => ({
-    id: youtubeId(v.data.youtube) || v.data.youtube,
-    n: i + 1,
-    title: v.data.titulo,
-    desc: (lang === 'en' && v.data.descripcionEn) || v.data.descripcion,
-    // los textos personales se quedan en español; así el lector de pantalla los pronuncia bien
-    descLang: (lang === 'en' && v.data.descripcionEn ? 'en' : 'es') as Lang,
-  }));
+  .map((v, i) => {
+    const id = youtubeId(v.data.youtube) || v.data.youtube;
+    const enIngles = lang === 'en' && v.data.descripcionEn;
+    return {
+      tipo: 'video',
+      id,
+      n: i + 1,
+      titulo: v.data.titulo,
+      texto: enIngles || v.data.descripcion,
+      // los textos personales se quedan en español; así el lector de pantalla los pronuncia bien
+      idioma: enIngles ? 'en' : 'es',
+      imagen: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    };
+  });
+// El color de cada video tiñe la pared y se refleja en el piso
+const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
 ---
 
 <BaseLayout title={SECTIONS.videos[lang]} lang={lang} section="videos" description={copy.description} fullWidth={true}>
@@ -57,7 +66,7 @@ const videos = (await getCollection('museo'))
       <button class="chip" type="button" data-ver="mazo" aria-pressed="false">{copy.deckView}</button>
     </div>
 
-    <div class="vista-sala"><VideoHall videos={videos} lang={lang} /></div>
+    <div class="vista-sala"><VideoHall videos={videos} colores={colores} lang={lang} /></div>
 
     <div class="vista-mazo">
       <div class="deck-header">
@@ -67,7 +76,7 @@ const videos = (await getCollection('museo'))
       <VideoDeck client:load videos={videos} lang={lang} />
     </div>
   </div>
-  <VideoDialog videos={videos} lang={lang} />
+  <VideoDialog lang={lang} />
 </BaseLayout>
 
 <script>
@@ -77,6 +86,7 @@ const videos = (await getCollection('museo'))
     const botones = [...museo.querySelectorAll<HTMLButtonElement>('[data-ver]')];
     const marcar = () => botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === museo.dataset.vista)));
     botones.forEach((b) => b.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
       museo.dataset.vista = b.dataset.ver;
       try { localStorage.setItem('museo-vista', b.dataset.ver!); } catch {}
       marcar();
@@ -88,13 +98,27 @@ const videos = (await getCollection('museo'))
 <style>
   [data-vista='sala'] .vista-mazo, [data-vista='mazo'] .vista-sala { display: none; }
 
-  /* La cabecera va por encima de la sala, con fondo propio para que nada se encime */
-  :global(body.fullWidth .site-header) { position: relative; z-index: 5; margin: 0; max-width: none; background: var(--color-bg); }
-  .vistas { position: relative; z-index: 5; margin: 0; padding: 0.8rem 1rem; }
+  /* En la sala, la cabecera flota encima de la entrada y se retira cuando entras.
+     Vuelve al regresar a la entrada, o si llegas a ella con el teclado. */
+  :global(body:has([data-vista='sala']) .site-header) {
+    position: fixed; z-index: 6; inset: 0 0 auto; margin: 0; max-width: none; max-height: 100dvh; overflow-y: auto;
+    background: rgba(17, 17, 17, 0.97); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :global(body.en-sala:has([data-vista='sala']) .site-header:not(:focus-within)) { transform: translateY(-105%); }
+  .vistas { margin: 0; padding: 0.8rem 1rem; }
   @media (min-width: 768px) { .vistas { padding: 0.8rem 3rem; } }
-  .vistas .chip { background: rgba(5, 5, 5, 0.9); min-height: 40px; padding: 0.3rem 1rem; }
+  .vistas .chip { background: rgba(5, 5, 5, 0.9); min-height: 44px; padding: 0.3rem 1rem; font-size: 0.8rem; }
+  [data-vista='sala'] .vistas { position: fixed; z-index: 5; top: var(--cabecera, 9rem); left: 0; transition: opacity 0.3s, visibility 0.3s; }
+  :global(body.en-sala) [data-vista='sala'] .vistas { opacity: 0; visibility: hidden; }
+  @media (min-aspect-ratio: 17/20) and (max-height: 480px) {
+    :global(body:has([data-vista='sala']) .site-header) { padding: 0.7rem 1rem 0.6rem; }
+    :global(body:has([data-vista='sala']) .site-header .page-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :global(body:has([data-vista='sala']) .site-nav) { margin-top: 0.3rem; }
+  }
+  [data-sin-sala] .vistas { display: none; }
 
   .vista-mazo { overflow: hidden; padding: 1rem 0 3rem; }
+  [data-vista='mazo'] .vista-mazo { animation: fade-in 420ms ease-out both; }
   .deck-header { text-align: center; margin-bottom: 1.2rem; padding: 0 1rem; }
   .deck-header h2 {
     color: var(--color-highlight); font-size: 1.2rem; border: 1px dashed var(--color-highlight);

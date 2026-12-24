@@ -63,7 +63,7 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
       className="cueva-card deck-card"
       {...(isFront
-        ? { role: 'button', tabIndex: 0, 'aria-label': `${lang === 'es' ? 'Ver' : 'Watch'}: ${video.title}` }
+        ? { role: 'button', tabIndex: 0, 'aria-label': `${lang === 'es' ? 'Ver' : 'Watch'}: ${video.titulo}` }
         : { 'aria-hidden': true })}
     >
       <div className="card-inner">
@@ -74,7 +74,7 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
         <div className="video-container">
             {/* THUMBNAIL ONLY - Massive speed boost */}
             <img 
-                src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                src={video.imagen}
                 alt=""
                 className="video-thumb"
             />
@@ -82,10 +82,10 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
         </div>
 
         <div className="card-content">
-          <h3 className="cueva-mono cueva-text text-lg mb-2 cueva-clamp-2">{video.title}</h3>
+          <h3 className="cueva-mono cueva-text text-lg mb-2 cueva-clamp-2">{video.titulo}</h3>
           {/* Clamp still useful for preview, full text is in expanded view */}
-          <p className="cueva-muted cueva-mono text-sm deck-desc" lang={video.descLang}>
-            {video.desc}
+          <p className="cueva-muted cueva-mono text-sm deck-desc" lang={video.idioma}>
+            {video.texto}
           </p>
         </div>
         
@@ -107,7 +107,7 @@ export default function VideoDeck({ videos = [], lang = 'es' }) {
   // dir 1 = siguiente, -1 = anterior
   const move = (dir) => setCards((c) => (dir > 0 ? [...c.slice(1), c[0]] : [c[c.length - 1], ...c.slice(0, -1)]));
   // El video se abre en la misma ventana que usa la sala (VideoDialog.astro)
-  const open = (video) => window.dispatchEvent(new CustomEvent('museo:abrir', { detail: video.n - 1 }));
+  const open = (video) => window.dispatchEvent(new CustomEvent('museo:abrir', { detail: { pieza: video, reproducir: true } }));
   const front = cards[0];
 
   return (
@@ -135,7 +135,7 @@ export default function VideoDeck({ videos = [], lang = 'es' }) {
           <button type="button" onClick={() => move(-1)}>← {es ? 'Anterior' : 'Previous'}</button>
           <span role="status">
             {String(front?.n ?? 0).padStart(2, '0')} / {String(cards.length).padStart(2, '0')}
-            <span className="sr-only">: {front?.title}</span>
+            <span className="sr-only">: {front?.titulo}</span>
           </span>
           <button type="button" onClick={() => move(1)}>{es ? 'Siguiente' : 'Next'} →</button>
         </div>
