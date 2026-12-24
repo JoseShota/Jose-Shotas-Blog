@@ -49,18 +49,22 @@ const cine = defineCollection({
     }),
 });
 
-// La reseña en inglés vive junto a su película: src/content/cine/<película>/resenaEn.mdoc
-const cineEn = defineCollection({
-  loader: glob({
-    pattern: '*/resenaEn.mdoc',
-    base: './src/content/cine',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: z.object({}),
-});
+// El texto en inglés vive junto a su entrada: src/content/cine/<película>/resenaEn.mdoc
+// y src/content/libros/<libro>/notasEn.mdoc
+const textoEn = (dir: string, archivo: string) =>
+  defineCollection({
+    loader: glob({
+      pattern: `*/${archivo}.mdoc`,
+      base: `./src/content/${dir}`,
+      generateId: ({ entry }) => entry.split('/')[0],
+    }),
+    schema: z.object({}),
+  });
+const cineEn = textoEn('cine', 'resenaEn');
+const librosEn = textoEn('libros', 'notasEn');
 
 const libros = defineCollection({
-  loader: mdoc('libros'),
+  loader: glob({ pattern: '*.mdoc', base: './src/content/libros' }),
   schema: ({ image }) =>
     z.object({
       titulo: z.string(),
@@ -73,6 +77,7 @@ const libros = defineCollection({
       calificacion,
       portada: image().optional().nullable(),
       citas: z.array(z.object({ cita: z.string(), pagina: z.string().optional().default('') })).default([]),
+      tituloEn: z.string().optional().default(''),
       idioma,
       borrador,
     }),
@@ -154,4 +159,4 @@ const sobre = defineCollection({
   schema: z.object({ titulo: z.string() }),
 });
 
-export const collections = { bitacora, cine, cineEn, libros, estudio, recomendaciones, curaduria, museo, ajustes, sobre };
+export const collections = { bitacora, cine, cineEn, libros, librosEn, estudio, recomendaciones, curaduria, museo, ajustes, sobre };

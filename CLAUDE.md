@@ -58,7 +58,7 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 
 ## Versión en inglés
 
-Toda reseña lleva su traducción. El español va en `src/content/cine/<slug>.mdoc` y el inglés en `src/content/cine/<slug>/resenaEn.mdoc` (solo el texto, sin encabezado). En el archivo principal se agregan `tituloEn` y, si hace falta, `fraseEn`. La calificación, la fecha y el póster se comparten.
+Toda reseña lleva su traducción. El español va en `src/content/cine/<slug>.mdoc` y el inglés en `src/content/cine/<slug>/resenaEn.mdoc` (solo el texto, sin encabezado). En el archivo principal se agregan `tituloEn` y, si hace falta, `fraseEn`. La calificación, la fecha y el póster se comparten. En la Biblioteca es igual, con el inglés en `src/content/libros/<slug>/notasEn.mdoc` y `tituloEn` en el archivo principal.
 
 - Traduce con su voz: natural, sin adornar ni agregar nada. Si él dictó en inglés, usa sus propias palabras.
 - Usa los títulos oficiales en inglés, también dentro del texto.
