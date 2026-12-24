@@ -84,8 +84,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 
 Actualiza esta lista al terminar algo.
 
-- [ ] Reseñas en inglés: las siete están listas en la rama `resenas-en-ingles`, sin publicar. Falta que Jose las apruebe.
-- [ ] Jose tiene observaciones sobre cómo quedaron redactadas sus reseñas. Pregúntale y ajusta los textos.
+- [ ] Jose tiene observaciones sobre cómo quedaron redactadas sus reseñas. Pregúntale y ajusta los textos, en español y en inglés.
 - [ ] Mostrar la música que escucha en este momento y sus estadísticas. Primero, pregúntale qué servicio usa. Las llaves de acceso van en Vercel, nunca en el repositorio.
 - [ ] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [ ] Bitácora: publicar ideas y poemas.
