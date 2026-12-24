@@ -110,12 +110,12 @@ const greetText = greeting || (lang === 'en' ? 'Hello, netizen.' : 'Hola, cibern
   .status-pre .k { color: var(--color-text-accent); }
   .status-pre .ok { color: #3fa7d6; }
   .status-pre .hl { color: var(--color-highlight); }
-  .status-pre a { color: var(--color-text-light); text-decoration: underline dotted; text-underline-offset: 3px; }
+  .status-pre a { padding: 0.25rem 0; color: var(--color-text-light); text-decoration: underline dotted; text-underline-offset: 3px; }
   .status-pre a:hover { color: var(--color-highlight); }
   .status-rating { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed #222; }
   .rooms-title { color: var(--color-text-accent); font-size: 0.75rem; letter-spacing: 0.1em; margin: 0 0 0.8rem; }
   .rooms ul { list-style: none; margin: 0; padding: 0; }
-  .rooms a { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.45rem 0; text-decoration: none; color: var(--color-text-light); }
+  .rooms a { display: flex; align-items: baseline; min-height: 28px; gap: 0.5rem; padding: 0.45rem 0; text-decoration: none; color: var(--color-text-light); }
   .room-name { text-transform: uppercase; font-size: 0.9rem; }
   .room-dots { flex: 1; border-bottom: 1px dotted #3a3a3a; transform: translateY(-4px); }
   .room-count { color: var(--color-text-accent); font-size: 0.75rem; }

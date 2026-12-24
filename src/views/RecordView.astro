@@ -110,6 +110,8 @@ const sectionKey = kind as 'cine' | 'libros' | 'estudio';
   .record-image { width: 100%; height: auto; border: 1px solid var(--color-line); }
   .record-title { font-weight: normal; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 0.9rem; }
   .record-rating { margin-bottom: 1rem; }
+  /* junto al póster, la recta se ajusta para que el número no se salga de la pantalla */
+  @media (max-width: 600px) { .has-image .record-rating :global(.rating-lg) { --rating-w: min(260px, calc(100vw - 225px)); } }
   .record-progress { display: flex; align-items: center; gap: 0.7rem; max-width: 320px; font-size: 0.8rem; color: var(--color-text-accent); margin-bottom: 1rem; }
   .record-progress .meter { flex: 1; }
   .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; font-size: 0.82rem; margin: 0; }
