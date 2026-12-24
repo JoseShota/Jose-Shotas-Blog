@@ -50,6 +50,7 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 
 - En español, en primera persona y con sus palabras. Él las dicta, a veces en inglés; se traducen y se ordenan, no se adornan.
 - Que suenen naturales, como él piensa: ideas conectadas, sin pausas ni frases cortadas que se sientan robóticas. Sus palabras ("peli", "para mí", "me quedé impactado") se quedan; quita solo las muletillas del dictado. La referencia es `duna-parte-tres.mdoc`.
+- Que no suenen a dictado: une frases, quita repeticiones y rodeos ("creo que es", "es entender") y mejora solo lo esencial. Sus ideas no cambian. Para libros, la referencia es `riesgo-calculado.mdoc`.
 - No agregues opiniones, escenas ni elogios que él no haya dicho.
 - El dictado confunde nombres (por ejemplo, "Reagan" era *Ray Gunn*). Verifica títulos, personajes y actores, y dile qué corregiste.
 - Si la reseña se queda general, hazle una sola pregunta: qué escena o momento se le quedó.
