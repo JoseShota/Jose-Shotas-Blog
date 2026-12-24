@@ -15,11 +15,13 @@ const { lang, entry } = Astro.props;
 const t = ui[lang];
 const kind = entry.collection;
 const pelicula = kind === 'cine' ? (entry as CollectionEntry<'cine'>) : null;
-const traducida = pelicula && lang === 'en' ? await resenaEnIngles(pelicula) : null;
+const libro = kind === 'libros' ? (entry as CollectionEntry<'libros'>) : null;
+const obra = pelicula ?? libro;
+const traducida = obra && lang === 'en' ? await resenaEnIngles(obra) : null;
 const { Content } = await render(traducida ?? entry);
 const d = entry.data as any;
 const idioma = (traducida ? 'en' : d.idioma) as keyof typeof LANG_TAG;
-const title = pelicula ? tituloDe(pelicula, lang) : kind === 'estudio' ? d.tema : d.titulo;
+const title = obra ? tituloDe(obra, lang) : d.tema;
 const frase = pelicula ? await fraseDe(pelicula, lang) : '';
 const image = kind === 'cine' ? d.poster : kind === 'libros' ? d.portada : null;
 
