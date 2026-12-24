@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Rating from '../components/Rating.astro';
 import { Image } from 'astro:assets';
 import { published } from '../lib/content';
+import { tituloDe } from '../lib/cine';
 import { SECTIONS, localize, ui, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang }
@@ -31,10 +32,10 @@ const shelves = ORDER.map((estado) => ({
                 <div class="cover">
                   {b.data.portada
                     ? <Image src={b.data.portada} alt="" width={200} height={300} />
-                    : <span class="spine" aria-hidden="true">{b.data.titulo}</span>}
+                    : <span class="spine" aria-hidden="true">{tituloDe(b, lang)}</span>}
                 </div>
                 <div class="book-info">
-                  <h4>{b.data.titulo}</h4>
+                  <h4>{tituloDe(b, lang)}</h4>
                   <p class="book-author">{b.data.autor}{b.data.anio ? ` · ${b.data.anio}` : ''}</p>
                   {b.data.estado === 'leyendo' && (
                     <div class="progress">

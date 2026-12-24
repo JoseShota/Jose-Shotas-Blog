@@ -1,14 +1,15 @@
-// Título y reseña de cada película en el idioma de la página.
+// Título y reseña de cada película o libro en el idioma de la página.
 import { getEntry, type CollectionEntry } from 'astro:content';
 import type { Lang } from './i18n';
 
 type Pelicula = CollectionEntry<'cine'>;
+type Libro = CollectionEntry<'libros'>;
 
-export const tituloDe = (e: Pelicula, lang: Lang) => (lang === 'en' && e.data.tituloEn) || e.data.titulo;
+export const tituloDe = (e: Pelicula | Libro, lang: Lang) => (lang === 'en' && e.data.tituloEn) || e.data.titulo;
 
 /** La traducción al inglés, si existe y no está vacía. */
-export async function resenaEnIngles(e: Pelicula) {
-  const en = await getEntry('cineEn', e.id);
+export async function resenaEnIngles(e: Pelicula | Libro) {
+  const en = await getEntry(e.collection === 'cine' ? 'cineEn' : 'librosEn', e.id);
   return en?.body?.trim() ? en : null;
 }
 

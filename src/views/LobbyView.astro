@@ -54,7 +54,7 @@ const greetText = greeting || (lang === 'en' ? 'Hello, netizen.' : 'Hola, cibern
 <span class="k">{t.lastUpdate.padEnd(22, '.')}:</span> <span class="hl">{lastUpdate}</span>
 <span class="k">{t.location.padEnd(22, '.')}:</span> WORLD_WIDE_WEB
 <span class="k">{t.lastEntry.padEnd(22, '.')}:</span> {lastPost ? <a href={localize(`/bitacora/${lastPost.id}`, lang)}>{lastPost.data.titulo}</a> : t.nothing}
-<span class="k">{t.nowReading.padEnd(22, '.')}:</span> {reading ? <a href={localize(`/libros/${reading.id}`, lang)}>{reading.data.titulo}{reading.data.progreso ? ` [${reading.data.progreso}%]` : ''}</a> : t.nothing}
+<span class="k">{t.nowReading.padEnd(22, '.')}:</span> {reading ? <a href={localize(`/libros/${reading.id}`, lang)}>{tituloDe(reading, lang)}{reading.data.progreso ? ` [${reading.data.progreso}%]` : ''}</a> : t.nothing}
 <span class="k">{t.lastFilm.padEnd(22, '.')}:</span> {lastFilm ? <a href={localize(`/cine/${lastFilm.id}`, lang)}>{tituloDe(lastFilm, lang)}</a> : t.nothing}
 <span class="k">{t.studying.padEnd(22, '.')}:</span> {studying.length ? studying.map((x, i) => <>{i > 0 && ', '}<a href={localize(`/estudio/${x.id}`, lang)}>{x.data.tema}</a></>) : t.nothing}
 <span class="k">{t.nowPlaying.padEnd(22, '.')}:</span> <span id="now-playing" class="hl">{t.nothing}</span>
