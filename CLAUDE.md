@@ -49,6 +49,7 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 ## Cómo escribir las reseñas
 
 - En español, en primera persona y con sus palabras. Él las dicta, a veces en inglés; se traducen y se ordenan, no se adornan.
+- Que suenen naturales, como él piensa: ideas conectadas, sin pausas ni frases cortadas que se sientan robóticas. Sus palabras ("peli", "para mí", "me quedé impactado") se quedan; quita solo las muletillas del dictado. La referencia es `duna-parte-tres.mdoc`.
 - No agregues opiniones, escenas ni elogios que él no haya dicho.
 - El dictado confunde nombres (por ejemplo, "Reagan" era *Ray Gunn*). Verifica títulos, personajes y actores, y dile qué corregiste.
 - Si la reseña se queda general, hazle una sola pregunta: qué escena o momento se le quedó.
@@ -84,7 +85,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 
 Actualiza esta lista al terminar algo.
 
-- [ ] Jose tiene observaciones sobre cómo quedaron redactadas sus reseñas. Pregúntale y ajusta los textos, en español y en inglés.
+- [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
 - [ ] **Lo siguiente:** mostrar en el sitio la música que escucha, con su cuenta de Last.fm. El plan y las preguntas para empezar están en `docs/musica-lastfm.md`.
 - [ ] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [ ] Bitácora: publicar ideas y poemas.
