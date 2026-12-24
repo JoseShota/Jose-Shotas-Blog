@@ -1,58 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, useMotionValue, useTransform, AnimatePresence } from 'framer-motion';
-
-// --- The Expanded Modal (Glass Layer) ---
-const ExpandedCard = ({ video, onClose, lang }) => {
-  // Al abrir un video, la música de la cueva se pausa; si vuelve a sonar, se cierra el video.
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent('cueva:pause-music'));
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('cueva:music-play', onClose);
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('cueva:music-play', onClose); };
-  }, [onClose]);
-  return (
-    <motion.div 
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.2 }}
-      className="expanded-overlay"
-      onClick={onClose} // Clicking background closes it
-    >
-      <div className="expanded-card cueva-card" onClick={(e) => e.stopPropagation()}>
-        
-        {/* Header */}
-        <div className="expanded-header">
-           <span className="cueva-mono cueva-accent text-xs">{lang === 'es' ? 'PIEZA' : 'ITEM'} No. {String(video.n).padStart(2, '0')}</span>
-           <button onClick={onClose} className="close-btn" aria-label={lang === 'es' ? 'Cerrar' : 'Close'}>X</button>
-        </div>
-
-        {/* Video Area - LOADS IFRAME NOW (Performance win) */}
-        <div className="expanded-video">
-           <iframe 
-               src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1`} 
-               title={video.title} 
-               frameBorder="0" 
-               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-               allowFullScreen
-               style={{ width: '100%', height: '100%' }}
-            ></iframe>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="expanded-content">
-           <h2 className="cueva-mono cueva-text text-xl mb-3">{video.title}</h2>
-           <p className="cueva-muted cueva-mono text-sm leading-relaxed">
-             {video.desc}
-             <br/><br/>
-             <span className="cueva-accent">{lang === 'es' ? '>> FIN DEL REGISTRO.' : '>> END OF RECORD.'}</span>
-           </p>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
+import React, { useState, useRef } from 'react';
+import { motion, MotionConfig, useMotionValue, useTransform } from 'framer-motion';
 
 // --- The Swipeable Card ---
 const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
@@ -77,8 +24,8 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
         scale: 1 - index * 0.05,
         y: index * 15,
         cursor: 'grab',
-        /* CSS FIX: Prevents browser scrolling/navigation gestures while touching the card */
-        touchAction: 'none'
+        /* Horizontal drags move the card; vertical ones still scroll the page */
+        touchAction: 'pan-y'
       }}
       
       drag={isFront ? 'x' : false} 
@@ -96,7 +43,7 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
       onDragEnd={(event, info) => {
         // If dragged far enough, trigger the swipe action
         if (Math.abs(info.offset.x) > 100) {
-          onSwipe();
+          onSwipe(info.offset.x > 0 ? -1 : 1);
         }
         
         // We wait a tiny bit (150ms) before allowing clicks again.
@@ -115,6 +62,9 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
       
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
       className="cueva-card deck-card"
+      {...(isFront
+        ? { role: 'button', tabIndex: 0, 'aria-label': `${lang === 'es' ? 'Ver' : 'Watch'}: ${video.title}` }
+        : { 'aria-hidden': true })}
     >
       <div className="card-inner">
         <div className="card-header">
@@ -132,9 +82,9 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
         </div>
 
         <div className="card-content">
-          <h3 className="cueva-mono cueva-text text-lg mb-2 truncate">{video.title}</h3>
+          <h3 className="cueva-mono cueva-text text-lg mb-2 cueva-clamp-2">{video.title}</h3>
           {/* Clamp still useful for preview, full text is in expanded view */}
-          <p className="cueva-muted cueva-mono text-sm cueva-clamp-4">
+          <p className="cueva-muted cueva-mono text-sm deck-desc" lang={video.descLang}>
             {video.desc}
           </p>
         </div>
@@ -152,21 +102,16 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
 // --- Main Container ---
 export default function VideoDeck({ videos = [], lang = 'es' }) {
   const [cards, setCards] = useState(videos);
-  const [selectedVideo, setSelectedVideo] = useState(null);
+  const es = lang === 'es';
 
-  const closeVideo = React.useCallback(() => setSelectedVideo(null), []);
-
-  const moveToEnd = (fromIndex) => {
-    setCards((currentCards) => {
-      const newCards = [...currentCards];
-      const item = newCards.shift(); 
-      newCards.push(item);
-      return newCards;
-    });
-  };
+  // dir 1 = siguiente, -1 = anterior
+  const move = (dir) => setCards((c) => (dir > 0 ? [...c.slice(1), c[0]] : [c[c.length - 1], ...c.slice(0, -1)]));
+  // El video se abre en la misma ventana que usa la sala (VideoDialog.astro)
+  const open = (video) => window.dispatchEvent(new CustomEvent('museo:abrir', { detail: video.n - 1 }));
+  const front = cards[0];
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
     <div className="deck-wrapper">
         <div className="deck-container">
             {cards.map((video, index) => {
@@ -178,36 +123,25 @@ export default function VideoDeck({ videos = [], lang = 'es' }) {
                         index={index} 
                         total={cards.length}
                         isFront={index === 0}
-                        onSwipe={() => moveToEnd(index)}
-                        onExpand={() => setSelectedVideo(video)}
+                        onSwipe={move}
+                        onExpand={() => open(video)}
                         lang={lang}
                     />
                 );
             })}
         </div>
         
-        {/* Expanded View Modal */}
-        <AnimatePresence>
-            {selectedVideo && (
-                <ExpandedCard 
-                    video={selectedVideo} 
-                    onClose={closeVideo}
-                    lang={lang}
-                />
-            )}
-        </AnimatePresence>
+        <div className="deck-controls">
+          <button type="button" onClick={() => move(-1)}>← {es ? 'Anterior' : 'Previous'}</button>
+          <span role="status">
+            {String(front?.n ?? 0).padStart(2, '0')} / {String(cards.length).padStart(2, '0')}
+            <span className="sr-only">: {front?.title}</span>
+          </span>
+          <button type="button" onClick={() => move(1)}>{es ? 'Siguiente' : 'Next'} →</button>
+        </div>
 
         <style>{`
-            .deck-wrapper {
-              width: 100%;
-              height: auto;       /* <--- CHANGE: Was 80vh. Auto lets it fit naturally. */
-              flex-grow: 1;       /* <--- NEW: Takes up remaining space in the flex container */
-              display: flex;
-              align-items: center; 
-              justify-content: center;
-              position: relative;
-              /* Remove padding if present, flex-grow handles the spacing */
-            }
+            .deck-wrapper { display: flex; flex-direction: column; align-items: center; gap: 3.2rem; }
             .deck-container {
                 position: relative;
                 width: 85%;
@@ -276,56 +210,15 @@ export default function VideoDeck({ videos = [], lang = 'es' }) {
                 border-top: 1px dashed var(--color-text-accent);
             }
 
-            /* --- EXPANDED MODAL STYLES --- */
-            .expanded-overlay {
-                position: fixed;
-                top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(0,0,0,0.85); /* Glass darken effect */
-                backdrop-filter: blur(5px);
-                z-index: 9999;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 20px;
+            .deck-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; line-height: 1.55; }
+            .deck-controls { display: flex; align-items: center; justify-content: space-between; width: 85%; max-width: 340px; font-size: 0.8rem; color: var(--color-text-accent); }
+            .deck-controls button {
+                min-height: 44px; padding: 0 0.7rem; background: none; border: 1px solid var(--color-line);
+                color: var(--color-text-light); font: inherit; text-transform: uppercase; cursor: pointer;
             }
-            .expanded-card {
-                width: 100%;
-                max-width: 500px;
-                max-height: 90vh; /* Don't overflow screen */
-                background: #050505;
-                border: 1px solid var(--color-highlight);
-                display: flex;
-                flex-direction: column;
-                border-radius: 8px;
-                box-shadow: 0 0 30px rgba(35, 144, 158, 0.2);
-            }
-            .expanded-header {
-                padding: 15px;
-                border-bottom: 1px solid #333;
-                display: flex;
-                justify-content: space-between;
-            }
-            .close-btn {
-                background: none;
-                border: 1px solid var(--color-text-accent);
-                color: var(--color-text-light);
-                width: 30px; height: 30px;
-                border-radius: 50%;
-                cursor: pointer;
-            }
-            .expanded-video {
-                width: 100%;
-                aspect-ratio: 16/9;
-                background: #000;
-                flex-shrink: 0; /* Keep video visible */
-            }
-            .expanded-content {
-                padding: 20px;
-                overflow-y: auto; /* ENABLE SCROLLING */
-                -webkit-overflow-scrolling: touch;
-            }
+            .deck-controls button:hover { border-color: var(--color-highlight); color: var(--color-highlight); }
         `}</style>
     </div>
-    </>
+    </MotionConfig>
   );
 }

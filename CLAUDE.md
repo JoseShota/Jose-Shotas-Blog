@@ -34,6 +34,10 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 - **Traducciones:** los escritos personales (la Bitácora y los textos del Museo) se quedan en su idioma original. Solo se traducen las reseñas y los comentarios sobre estudio o libros. Si Jose pide traducir un texto de la Bitácora, crea otra entrada con el otro `idioma` y `traduccionDe` apuntando a la original.
 - **Imágenes:** usa las que él adjunte, en `src/assets/<carpeta>/<slug>/`.
 
+## Museo
+
+La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada video. Las piezas se colocan solas, alternando paredes según `orden`; no hay que acomodar nada a mano. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
+
 ## Cinemateca (películas)
 
 Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.mdoc` y `duna-parte-tres.mdoc` como modelo. Campos:
