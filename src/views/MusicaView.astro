@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import MusicGallery from '../components/MusicGallery.jsx';
 import { getCollection } from 'astro:content';
-import { TRACKS } from '../lib/player.js';
+import { TRACKS, mediaUrl } from '../lib/player.js';
 import { SECTIONS, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang }
@@ -25,7 +25,7 @@ const collections = (await getCollection('curaduria'))
       id: data.pistas,
       title: (lang === 'en' && data.tituloEn) || data.titulo,
       description: (lang === 'en' && data.descripcionEn) || data.descripcion,
-      cover: data.portadaUrl,
+      cover: mediaUrl(data.portadaUrl),
       notes: Object.fromEntries(data.notas.map((n) => [n.pista, n.nota])),
       trackCount: tracks.length,
       totalDuration: totalDuration(tracks),
