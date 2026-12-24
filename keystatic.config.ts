@@ -187,6 +187,9 @@ export default config({
         idioma,
         borrador,
         resena: texto('Reseña', 'cine'),
+        tituloEn: fields.text({ label: 'Título en inglés', description: 'Para la versión en inglés del sitio.' }),
+        fraseEn: fields.text({ label: 'Frase para compartir (inglés)', description: 'Opcional, igual que la frase en español.', multiline: true }),
+        resenaEn: texto('Reseña en inglés', 'cine'),
       },
     }),
 

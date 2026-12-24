@@ -30,7 +30,7 @@ const bitacora = defineCollection({
 });
 
 const cine = defineCollection({
-  loader: mdoc('cine'),
+  loader: glob({ pattern: '*.mdoc', base: './src/content/cine' }),
   schema: ({ image }) =>
     z.object({
       titulo: z.string(),
@@ -42,9 +42,21 @@ const cine = defineCollection({
       calificacion,
       poster: image().optional().nullable(),
       frase: z.string().optional().default(''),
+      tituloEn: z.string().optional().default(''),
+      fraseEn: z.string().optional().default(''),
       idioma,
       borrador,
     }),
+});
+
+// La reseña en inglés vive junto a su película: src/content/cine/<película>/resenaEn.mdoc
+const cineEn = defineCollection({
+  loader: glob({
+    pattern: '*/resenaEn.mdoc',
+    base: './src/content/cine',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: z.object({}),
 });
 
 const libros = defineCollection({
@@ -142,4 +154,4 @@ const sobre = defineCollection({
   schema: z.object({ titulo: z.string() }),
 });
 
-export const collections = { bitacora, cine, libros, estudio, recomendaciones, curaduria, museo, ajustes, sobre };
+export const collections = { bitacora, cine, cineEn, libros, estudio, recomendaciones, curaduria, museo, ajustes, sobre };

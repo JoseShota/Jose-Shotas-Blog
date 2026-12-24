@@ -11,7 +11,8 @@ import { join } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
 import type { CollectionEntry } from 'astro:content';
-import { SITE, SECTIONS, formatDate } from './i18n';
+import { SITE, SECTIONS, formatDate, type Lang } from './i18n';
+import { tituloDe, fraseDe } from './cine';
 import { ratingPosition, formatRating } from './rating';
 
 export const FORMATOS = {
@@ -21,35 +22,11 @@ export const FORMATOS = {
 } as const;
 export type Formato = keyof typeof FORMATOS;
 
-export const tarjetaUrl = (id: string, formato: Formato) => `/tarjetas/cine/${id}-${formato}.jpg`;
+export const tarjetaNombre = (id: string, formato: Formato, lang: Lang) => `${id}-${formato}${lang === 'en' ? '-en' : ''}`;
+export const tarjetaUrl = (id: string, formato: Formato, lang: Lang) => `/tarjetas/cine/${tarjetaNombre(id, formato, lang)}.jpg`;
 
 // Mismos colores que src/styles/global.css
 const C = { bg: '#111111', text: '#dddddd', accent: '#8a8a8a', line: '#2e2e2e', tick: '#555555', hi: '#23909e' };
-
-// ---------- Frase ----------
-const MAX_FRASE = 230;
-
-/** La frase elegida en el editor o, si está vacía, el inicio de la reseña (nunca un spoiler). */
-export function fraseDe(entry: CollectionEntry<'cine'>) {
-  if (entry.data.frase?.trim()) return entry.data.frase.trim();
-  const texto = (entry.body ?? '')
-    .replace(/{%\s*Spoiler[\s\S]*?{%\s*\/Spoiler\s*%}/g, '') // fuera spoilers
-    .replace(/{%[\s\S]*?%}/g, '')                              // fuera otros bloques
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')                      // fuera imágenes
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')                   // enlaces -> texto
-    .replace(/[*_`#>]/g, '')
-    .replace(/\\\n/g, ' ');
-  const parrafo = texto.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).find(Boolean) ?? '';
-  let frase = '';
-  for (const oracion of parrafo.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) ?? []) {
-    if (frase && (frase + oracion).trim().length > MAX_FRASE) break;
-    frase += oracion;
-    if (frase.trim().length >= 50) break;
-  }
-  frase = frase.trim();
-  if (frase.length <= MAX_FRASE) return frase;
-  return `${frase.slice(0, MAX_FRASE).replace(/[\s,;:]+\S*$/, '')}…`;
-}
 
 // ---------- Archivos ----------
 const fuente = (paquete: string, archivo: string) =>
@@ -121,12 +98,13 @@ function ajustarTitulo(titulo: string, ancho: number, max: number, alto: number)
 const tamFrase = (f: string, base: number) => Math.round(base * (f.length <= 80 ? 1 : f.length <= 150 ? 0.86 : 0.74));
 
 // ---------- Plantillas ----------
-export async function tarjeta(entry: CollectionEntry<'cine'>, formato: Formato) {
+export async function tarjeta(entry: CollectionEntry<'cine'>, formato: Formato, lang: Lang) {
   const { w, h } = FORMATOS[formato];
   const d = entry.data;
-  const frase = fraseDe(entry);
+  const frase = await fraseDe(entry, lang);
+  const nombre = tituloDe(entry, lang);
   const meta = [d.anio, d.direccion].filter(Boolean).join(' · ');
-  const dominio = 'joseshota.net/cine';
+  const dominio = lang === 'en' ? 'joseshota.net/en/cine' : 'joseshota.net/cine';
   const apaisada = formato === 'enlace';
   const historia = formato === 'historia';
 
@@ -135,11 +113,11 @@ export async function tarjeta(entry: CollectionEntry<'cine'>, formato: Formato) 
   const img = poster && { type: 'img', props: { src: poster, width: pw, height: pw * 1.5, style: { border: `2px solid ${C.line}`, flexShrink: 0 } } };
 
   const kicker = (size: number) => el('div', { justifyContent: 'space-between', fontSize: size, letterSpacing: size * 0.06 },
-    el('div', { color: C.hi }, `> ${SECTIONS.cine.es.toUpperCase()}`),
-    !apaisada && el('div', { color: C.accent }, formatDate(d.vista, 'es').toUpperCase()),
+    el('div', { color: C.hi }, `> ${SECTIONS.cine[lang].toUpperCase()}`),
+    !apaisada && el('div', { color: C.accent }, formatDate(d.vista, lang).toUpperCase()),
   );
   const titulo = (ancho: number, max: number, alto: number) => {
-    const { partes, tam } = ajustarTitulo(d.titulo, ancho, max, alto);
+    const { partes, tam } = ajustarTitulo(nombre, ancho, max, alto);
     return el('div', { flexDirection: 'column', width: ancho, fontSize: tam, lineHeight: 1.1, color: C.text }, partes.map((p) => el('div', {}, p)));
   };
   const datos = (size: number) => meta && el('div', { fontSize: size, color: C.accent, marginTop: size * 0.7 }, meta);
@@ -176,7 +154,7 @@ export async function tarjeta(entry: CollectionEntry<'cine'>, formato: Formato) 
       el('div', { flexDirection: 'column' },
         el('div', { height: 0, borderTop: `3px dashed ${C.line}`, marginBottom: 30 }),
         el('div', { justifyContent: 'space-between', fontSize: 30 },
-          el('div', { color: C.accent }, SITE.es.name),
+          el('div', { color: C.accent }, SITE[lang].name),
           el('div', { color: C.hi }, dominio)),
       ),
     );
