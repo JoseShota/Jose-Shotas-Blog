@@ -55,6 +55,14 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 - Los detalles de la trama van dentro de `{% Spoiler aviso="..." %} ... {% /Spoiler %}`.
 - Si cambia de opinión sobre una calificación, actualiza la película que ya existe; no crees otra.
 
+## Versión en inglés
+
+Toda reseña lleva su traducción. El español va en `src/content/cine/<slug>.mdoc` y el inglés en `src/content/cine/<slug>/resenaEn.mdoc` (solo el texto, sin encabezado). En el archivo principal se agregan `tituloEn` y, si hace falta, `fraseEn`. La calificación, la fecha y el póster se comparten.
+
+- Traduce con su voz: natural, sin adornar ni agregar nada. Si él dictó en inglés, usa sus propias palabras.
+- Usa los títulos oficiales en inglés, también dentro del texto.
+- Si cambia una versión, actualiza la otra. Los spoilers van marcados en las dos.
+
 ## Tarjetas para compartir
 
 Cada reseña genera sola tres imágenes al construir el sitio: historia, publicación y vista previa del enlace. La plantilla está en `src/lib/tarjeta.ts` y los botones en `src/components/Compartir.astro`. No hay que subir nada a mano; si cambias la plantilla, revisa títulos cortos y largos, con póster y sin póster.

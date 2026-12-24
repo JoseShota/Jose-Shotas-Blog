@@ -3,7 +3,8 @@
 import Layout from '../layouts/Layout.astro';
 import Rating from '../components/Rating.astro';
 import Compartir from '../components/Compartir.astro';
-import { tarjetaUrl, fraseDe } from '../lib/tarjeta';
+import { tarjetaUrl } from '../lib/tarjeta';
+import { tituloDe, fraseDe, resenaEnIngles } from '../lib/cine';
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import { localize, ui, formatDate, SECTIONS, LANG_TAG, type Lang } from '../lib/i18n';
@@ -13,14 +14,18 @@ interface Props { lang: Lang; entry: Entry }
 const { lang, entry } = Astro.props;
 const t = ui[lang];
 const kind = entry.collection;
-const { Content } = await render(entry);
+const pelicula = kind === 'cine' ? (entry as CollectionEntry<'cine'>) : null;
+const traducida = pelicula && lang === 'en' ? await resenaEnIngles(pelicula) : null;
+const { Content } = await render(traducida ?? entry);
 const d = entry.data as any;
-const title = kind === 'estudio' ? d.tema : d.titulo;
+const idioma = (traducida ? 'en' : d.idioma) as keyof typeof LANG_TAG;
+const title = pelicula ? tituloDe(pelicula, lang) : kind === 'estudio' ? d.tema : d.titulo;
+const frase = pelicula ? await fraseDe(pelicula, lang) : '';
 const image = kind === 'cine' ? d.poster : kind === 'libros' ? d.portada : null;
 
 const facts: [string, string][] = [];
 if (kind === 'cine') {
-  if (d.tituloOriginal && d.tituloOriginal !== d.titulo) facts.push([lang === 'es' ? 'Título original' : 'Original title', d.tituloOriginal]);
+  if (d.tituloOriginal && d.tituloOriginal !== title) facts.push([lang === 'es' ? 'Título original' : 'Original title', d.tituloOriginal]);
   if (d.direccion) facts.push([t.directedBy, d.direccion]);
   if (d.anio) facts.push([lang === 'es' ? 'Año' : 'Year', String(d.anio)]);
   if (d.pais) facts.push([lang === 'es' ? 'País' : 'Country', d.pais]);
@@ -42,8 +47,8 @@ const showRating = kind === 'cine' || (kind === 'libros' && d.estado !== 'leyend
 const showProgress = kind === 'estudio' || (kind === 'libros' && d.estado === 'leyendo');
 const sectionKey = kind as 'cine' | 'libros' | 'estudio';
 ---
-<Layout title={title} lang={lang} section={sectionKey} heading={false} image={kind === 'cine' ? tarjetaUrl(entry.id, 'enlace') : image?.src}
-  description={kind === 'cine' ? fraseDe(entry as CollectionEntry<'cine'>) || `${title}${d.anio ? ` (${d.anio})` : ''} — ${SECTIONS.cine[lang]}` : undefined}>
+<Layout title={title} lang={lang} section={sectionKey} heading={false} image={kind === 'cine' ? tarjetaUrl(entry.id, 'enlace', lang) : image?.src}
+  description={kind === 'cine' ? frase || `${title}${d.anio ? ` (${d.anio})` : ''} — ${SECTIONS.cine[lang]}` : undefined}>
   <article class="record">
     <a class="back-link" href={localize(SECTIONS[sectionKey].path, lang)}>← {SECTIONS[sectionKey][lang]}</a>
     <div class:list={['record-head', { 'has-image': image }]}>
@@ -59,12 +64,12 @@ const sectionKey = kind as 'cine' | 'libros' | 'estudio';
         )}
         <dl class="facts">
           {facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
-          <dt>{lang === 'es' ? 'Idioma' : 'Language'}</dt><dd>{LANG_TAG[d.idioma][lang]}</dd>
+          <dt>{lang === 'es' ? 'Idioma' : 'Language'}</dt><dd>{LANG_TAG[idioma][lang]}</dd>
         </dl>
       </div>
     </div>
 
-    <div class="prose" lang={d.idioma === 'mix' ? undefined : d.idioma}>
+    <div class="prose" lang={idioma === 'mix' ? undefined : idioma}>
       <Content />
     </div>
 
