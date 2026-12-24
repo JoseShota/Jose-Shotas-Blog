@@ -85,7 +85,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 Actualiza esta lista al terminar algo.
 
 - [ ] Jose tiene observaciones sobre cómo quedaron redactadas sus reseñas. Pregúntale y ajusta los textos, en español y en inglés.
-- [ ] Mostrar la música que escucha en este momento y sus estadísticas. Escucha con calma: archivos propios en Poweramp (Android), YouTube y Bandcamp. Propuesta: ListenBrainz como registro común, leído desde el sitio. Falta que Jose elija y cree la cuenta.
+- [ ] **Lo siguiente:** mostrar en el sitio la música que escucha, con su cuenta de Last.fm. El plan y las preguntas para empezar están en `docs/musica-lastfm.md`.
 - [ ] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [ ] Bitácora: publicar ideas y poemas.
 - [ ] Recomendaciones y plan de estudio: las primeras entradas.
