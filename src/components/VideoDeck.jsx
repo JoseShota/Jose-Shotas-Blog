@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, MotionConfig, useMotionValue, useTransform } from 'framer-motion';
 
 // --- The Swipeable Card ---
@@ -64,21 +64,21 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
       className="cueva-card deck-card"
       {...(isFront
         ? { role: 'button', tabIndex: 0, 'aria-label': `${lang === 'es' ? 'Ver' : 'Watch'}: ${video.titulo}` }
-        : { 'aria-hidden': true })}
+        : { inert: true, tabIndex: -1 })}
     >
       <div className="card-inner">
         <div className="card-header">
            <span className="cueva-mono cueva-accent text-xs">{lang === 'es' ? 'PIEZA' : 'ITEM'} No. {String(video.n).padStart(2, '0')}</span>
         </div>
 
-        <div className="video-container">
+        <div className={`video-container ${video.tipo === 'foto' ? 'is-foto' : ''}`}>
             {/* THUMBNAIL ONLY - Massive speed boost */}
             <img 
                 src={video.imagen}
                 alt=""
                 className="video-thumb"
             />
-            <div className="play-overlay">▶</div>
+            {(video.tipo === 'video' || video.formato === 'reel') && <div className="play-overlay">▶</div>}
         </div>
 
         <div className="card-content">
@@ -100,8 +100,18 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
 };
 
 // --- Main Container ---
-export default function VideoDeck({ videos = [], lang = 'es' }) {
-  const [cards, setCards] = useState(videos);
+export default function VideoDeck({ salas = [], lang = 'es' }) {
+  const [cards, setCards] = useState(salas[0]?.piezas ?? []);
+
+  // Cambia de mazo cuando se elige otra sala (Videos o Instagram)
+  useEffect(() => {
+    const poner = (nombre) => { const s = salas.find((x) => x.nombre === nombre); if (s) setCards(s.piezas); };
+    const oir = (e) => poner(e.detail);
+    const inicial = document.querySelector('[data-museo]')?.dataset.coleccion;
+    if (inicial && inicial !== salas[0]?.nombre) poner(inicial);
+    window.addEventListener('museo:coleccion', oir);
+    return () => window.removeEventListener('museo:coleccion', oir);
+  }, []);
   const es = lang === 'es';
 
   // dir 1 = siguiente, -1 = anterior
@@ -141,12 +151,12 @@ export default function VideoDeck({ videos = [], lang = 'es' }) {
         </div>
 
         <style>{`
-            .deck-wrapper { display: flex; flex-direction: column; align-items: center; gap: 3.2rem; }
+            .deck-wrapper { display: flex; flex-direction: column; align-items: center; gap: 2.6rem; }
             .deck-container {
                 position: relative;
                 width: 85%;
                 max-width: 340px; 
-                height: min(520px, 66dvh);
+                height: clamp(350px, 100dvh - 25rem, 520px);
             }
             .deck-card {
                 position: absolute;
@@ -185,6 +195,9 @@ export default function VideoDeck({ videos = [], lang = 'es' }) {
                 justify-content: center;
                 overflow: hidden;
             }
+            .video-container.is-foto { aspect-ratio: auto; flex: 1 1 60%; min-height: 0; }
+            .video-container.is-foto + .card-content { flex: 0 1 auto; }
+            .video-container.is-foto + .card-content .deck-desc { -webkit-line-clamp: 3; }
             .video-thumb {
                 width: 100%;
                 height: 100%;

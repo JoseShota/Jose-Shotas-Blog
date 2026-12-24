@@ -5,8 +5,9 @@ import VideoDialog from '../components/VideoDialog.astro';
 import VideoDeck from '../components/VideoDeck.jsx';
 import { getCollection } from 'astro:content';
 import { youtubeId, colorDeMiniatura } from '../lib/youtube';
-import type { Pieza } from '../lib/museo/pieza';
-import { SECTIONS, type Lang } from '../lib/i18n';
+import type { Color, Pieza, Sala } from '../lib/museo/pieza';
+import { getImage } from 'astro:assets';
+import { SECTIONS, formatDate, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -15,6 +16,7 @@ const copy = {
     deck: ">> MAZO VIRTUAL",
     swipe: "Desliza las tarjetas para recorrer el archivo.",
     views: "Forma de ver el museo",
+    rooms: "Sala",
     hallView: "Sala",
     deckView: "Mazo",
     description: "El museo audiovisual de Jose Shōta: una sala virtual de videos, nostalgia y vaporwave.",
@@ -23,6 +25,7 @@ const copy = {
     deck: ">> VIRTUAL DECK",
     swipe: "Swipe cards to browse the archive.",
     views: "How to view the museum",
+    rooms: "Hall",
     hallView: "Hall",
     deckView: "Deck",
     description: "Jose Shōta's audiovisual museum: a virtual hall of videos, nostalgia and vaporwave.",
@@ -47,10 +50,35 @@ const videos: Pieza[] = (await getCollection('museo'))
   });
 // El color de cada video tiñe la pared y se refleja en el piso
 const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
+
+// La sala de Instagram aparece sola en cuanto la tarea automática trae publicaciones
+const publicaciones = (await getCollection('instagram')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+const web = async (src: ImageMetadata, width: number) => {
+  const { src: url, attributes } = await getImage({ src, width: Math.min(width, src.width), format: 'webp' });
+  return { src: url, w: Number(attributes.width), h: Number(attributes.height) };
+};
+const fotos: Pieza[] = await Promise.all(publicaciones.map(async ({ id, data }, i) => ({
+  tipo: 'foto' as const,
+  formato: data.tipo,
+  id,
+  n: i + 1,
+  titulo: formatDate(data.fecha, lang, { month: 'long', timeZone: 'America/Cancun' }),
+  texto: data.texto,
+  idioma: 'es' as const,
+  imagen: (await web(data.imagenes[0], 900)).src,
+  imagenes: await Promise.all(data.imagenes.map((x) => web(x, 1440))),
+  alt: data.alt,
+  enlace: data.enlace,
+})));
+
+const salas: { nombre: Sala; piezas: Pieza[]; colores: (Color | null)[]; cuenta?: string }[] = [
+  { nombre: 'videos', piezas: videos, colores },
+  ...(fotos.length ? [{ nombre: 'instagram' as const, piezas: fotos, colores: publicaciones.map((p) => p.data.color as Color), cuenta: publicaciones[0].data.usuario }] : []),
+];
 ---
 
 <BaseLayout title={SECTIONS.videos[lang]} lang={lang} section="videos" description={copy.description} fullWidth={true}>
-  <div class="museo" data-museo data-vista="sala">
+  <div class="museo" data-museo data-vista="sala" data-coleccion="videos" data-salas={salas.map((x) => x.nombre).join()}>
     {/* Quien pide menos movimiento entra al mazo; la última elección se recuerda */}
     <script is:inline data-astro-rerun>
       (() => {
@@ -59,21 +87,31 @@ const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
         try { vista = localStorage.getItem('museo-vista'); } catch {}
         if (vista !== 'sala' && vista !== 'mazo') vista = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'mazo' : 'sala';
         museo.dataset.vista = vista;
+        const sala = new URLSearchParams(location.search).get('sala');
+        if (museo.dataset.salas.split(',').includes(sala)) museo.dataset.coleccion = sala;
       })();
     </script>
-    <div class="chip-row vistas" role="group" aria-label={copy.views}>
-      <button class="chip" type="button" data-ver="sala" aria-pressed="true">{copy.hallView}</button>
-      <button class="chip" type="button" data-ver="mazo" aria-pressed="false">{copy.deckView}</button>
+    <div class="vistas">
+      <div class="chip-row" role="group" aria-label={copy.views}>
+        <button class="chip" type="button" data-ver="sala" aria-pressed="true">{copy.hallView}</button>
+        <button class="chip" type="button" data-ver="mazo" aria-pressed="false">{copy.deckView}</button>
+      </div>
+      {salas.length > 1 && (
+        <div class="chip-row" role="group" aria-label={copy.rooms}>
+          <button class="chip" type="button" data-sala-ver="videos" aria-pressed="true">Videos</button>
+          <button class="chip" type="button" data-sala-ver="instagram" aria-pressed="false">Instagram</button>
+        </div>
+      )}
     </div>
 
-    <div class="vista-sala"><VideoHall videos={videos} colores={colores} lang={lang} /></div>
+    <div class="vista-sala"><VideoHall salas={salas} lang={lang} /></div>
 
     <div class="vista-mazo">
       <div class="deck-header">
         <h2>{copy.deck}</h2>
         <p>{copy.swipe}</p>
       </div>
-      <VideoDeck client:load videos={videos} lang={lang} />
+      <VideoDeck client:load salas={salas.map(({ nombre, piezas }) => ({ nombre, piezas }))} lang={lang} />
     </div>
   </div>
   <VideoDialog lang={lang} />
@@ -92,6 +130,22 @@ const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
       marcar();
     }));
     marcar();
+
+    // Videos o Instagram: la sala y el mazo escuchan el mismo aviso
+    const salas = [...museo.querySelectorAll<HTMLButtonElement>('[data-sala-ver]')];
+    const elegir = (nombre: string) => {
+      museo.dataset.coleccion = nombre;
+      salas.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.salaVer === nombre)));
+      const url = new URL(location.href);
+      nombre === 'videos' ? url.searchParams.delete('sala') : url.searchParams.set('sala', nombre);
+      history.replaceState(history.state, '', url);
+      window.dispatchEvent(new CustomEvent('museo:coleccion', { detail: nombre }));
+    };
+    salas.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.salaVer!)));
+    if (salas.length) elegir(museo.dataset.coleccion!);
+    const pedir = (e: Event) => elegir((e as CustomEvent<string>).detail);
+    window.addEventListener('museo:pedir', pedir);
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('museo:pedir', pedir), { once: true });
   });
 </script>
 
@@ -105,7 +159,8 @@ const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
     background: rgba(17, 17, 17, 0.97); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   :global(body.en-sala:has([data-vista='sala']) .site-header:not(:focus-within)) { transform: translateY(-105%); }
-  .vistas { margin: 0; padding: 0.8rem 1rem; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; padding: 0.8rem 1rem; }
+  .vistas .chip-row { margin: 0; flex-wrap: nowrap; }
   @media (min-width: 768px) { .vistas { padding: 0.8rem 3rem; } }
   .vistas .chip { background: rgba(5, 5, 5, 0.9); min-height: 44px; padding: 0.3rem 1rem; font-size: 0.8rem; }
   [data-vista='sala'] .vistas { position: fixed; z-index: 5; top: var(--cabecera, 9rem); left: 0; transition: opacity 0.3s, visibility 0.3s; }

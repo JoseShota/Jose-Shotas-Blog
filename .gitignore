@@ -40,3 +40,6 @@ scripts/.cache/
 
 # temporales de Vite
 *.timestamp-*.mjs
+
+# permiso de Instagram renovado (cifrado, solo en la tarea automática)
+.permiso/
