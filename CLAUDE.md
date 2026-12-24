@@ -31,7 +31,7 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 - **Poemas:** respeta cada palabra, cada verso y su puntuación. Un salto de verso se escribe con `\` al final de la línea. No corrijas ni traduzcas si no lo pide.
 - **Libros:** al avanzar, actualiza la misma entrada. `estado` es `leyendo`, `terminado`, `abandonado` o `por-leer`. La calificación solo se muestra cuando ya no está leyéndolo.
 - **Estudio:** `estado` es `explorando`, `en-curso`, `dominado` o `pausa`.
-- **Traducir un texto de la Bitácora:** crea otra entrada con el otro `idioma` y `traduccionDe` apuntando a la original.
+- **Traducciones:** los escritos personales (la Bitácora y los textos del Museo) se quedan en su idioma original. Solo se traducen las reseñas y los comentarios sobre estudio o libros. Si Jose pide traducir un texto de la Bitácora, crea otra entrada con el otro `idioma` y `traduccionDe` apuntando a la original.
 - **Imágenes:** usa las que él adjunte, en `src/assets/<carpeta>/<slug>/`.
 
 ## Cinemateca (películas)
