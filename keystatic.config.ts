@@ -229,6 +229,8 @@ export default config({
         idioma,
         borrador,
         notas: texto('Notas de lectura', 'libros'),
+        tituloEn: fields.text({ label: 'Título en inglés', description: 'Para la versión en inglés del sitio.' }),
+        notasEn: texto('Notas de lectura en inglés', 'libros'),
       },
     }),
 
