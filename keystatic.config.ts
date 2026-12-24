@@ -179,6 +179,11 @@ export default config({
         vista: fecha('Fecha en que la vi'),
         calificacion,
         poster: portada('cine', 'Póster'),
+        frase: fields.text({
+          label: 'Frase para compartir',
+          description: 'La línea que sale en la imagen para redes. Si la dejas vacía, se usa el inicio de la reseña (sin spoilers).',
+          multiline: true,
+        }),
         idioma,
         borrador,
         resena: texto('Reseña', 'cine'),

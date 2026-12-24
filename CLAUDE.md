@@ -11,6 +11,7 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 - `vista`: fecha en que la vio (AAAA-MM-DD). El sitio muestra el día exacto. Si solo recuerda una fecha aproximada, usa una estimación y díselo.
 - `calificacion`: la que él diga, de 1 a 5, con un decimal como máximo.
 - `poster`: opcional. Usa las imágenes que Jose adjunte: guárdalas en `src/assets/cine/<slug>/poster.<ext>` y apunta a `../../assets/cine/<slug>/poster.<ext>`. Sin póster, el sitio muestra la primera letra.
+- `frase`: opcional. La línea que sale en las tarjetas para redes, siempre con palabras de la reseña y sin spoilers. Si falta, se usa el inicio de la reseña.
 - `idioma: es` y `borrador: false` al publicar. Con `borrador: true` no aparece en el sitio.
 
 ## Cómo escribir las reseñas
@@ -21,6 +22,10 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 - Si la reseña se queda general, hazle una sola pregunta: qué escena o momento se le quedó.
 - Los detalles de la trama van dentro de `{% Spoiler aviso="..." %} ... {% /Spoiler %}`.
 - Si cambia de opinión sobre una calificación, actualiza la película que ya existe; no crees otra.
+
+## Tarjetas para compartir
+
+Cada reseña genera sola tres imágenes al construir el sitio: historia, publicación y vista previa del enlace. La plantilla está en `src/lib/tarjeta.ts` y los botones en `src/components/Compartir.astro`. No hay que subir nada a mano; si cambias la plantilla, revisa títulos cortos y largos, con póster y sin póster.
 
 ## Antes de publicar
 
