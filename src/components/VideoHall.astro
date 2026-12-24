@@ -1,48 +1,55 @@
 ---
-// La sala del Museo. El visitante camina por un pasillo: al deslizar, la cámara
-// avanza y gira hacia la pared donde cuelga cada video.
-// Paredes, piso y techo se dibujan en un canvas; las piezas son HTML real
-// (se pueden leer, enfocar y tocar) colocado con la misma perspectiva.
-interface Props { videos: { id: string; n: number; title: string; desc: string; descLang: 'es' | 'en' }[]; lang: 'es' | 'en' }
-const { videos, lang } = Astro.props;
+// La sala del Museo: un pasillo que se recorre caminando.
+//   src/lib/museo/paredes.ts    dibuja paredes, piso, luz y reflejos
+//   src/lib/museo/recorrido.ts  mueve la cámara
+//   src/lib/museo/sala.ts       une todo: piezas, botones, teclado, dedo y mouse
+// Las piezas son HTML real (se leen, se enfocan y se tocan) colgado en la pared.
+import type { Lang } from '../lib/i18n';
+import type { Pieza } from '../lib/museo/pieza';
+
+interface Props { videos: Pieza[]; colores: ([number, number, number] | null)[]; lang: Lang }
+const { videos, colores, lang } = Astro.props;
 const es = lang === 'es';
 const t = {
   intro: es ? '>> ACCEDIENDO AL ARCHIVO...' : '>> ACCESSING ARCHIVE...',
   scroll: es ? 'Desliza hacia abajo para entrar a la sala virtual.' : 'Scroll down to enter the Virtual Hall.',
+  keys: es ? 'También con las flechas del teclado' : 'The arrow keys work too',
   inspect: es ? '[ INSPECCIONAR ]' : '[ INSPECT DATA ]',
+  more: es ? '[ LEER COMPLETO ]' : '[ READ IT ALL ]',
   end: es ? '[ FIN DEL ARCHIVO ]' : '[ END OF ARCHIVE ]',
   prev: es ? 'Anterior' : 'Previous',
   next: es ? 'Siguiente' : 'Next',
   controls: es ? 'Recorrer la sala' : 'Walk the hall',
+  slider: es ? 'Tu lugar en la sala' : 'Your place in the hall',
   entrance: es ? 'Entrada' : 'Entrance',
-  exit: es ? 'Fin del archivo' : 'End of archive',
+  exit: es ? 'Fin' : 'End',
   piece: es ? 'Pieza' : 'Item',
+  of: es ? 'de' : 'of',
+  enter: es ? 'Entrar a la sala' : 'Enter the hall',
+  watch: es ? 'Ver video' : 'Watch video',
+  post: es ? 'Ver publicación' : 'View post',
+  restart: es ? 'Volver a la entrada' : 'Back to the entrance',
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<div class="hall" data-hall data-textos={JSON.stringify({ entrance: t.entrance, exit: t.exit, piece: t.piece })}>
-  <div class="hall-intro">
-    <h2>{t.intro}</h2>
-    <p>{t.scroll}</p>
-    <div class="arrow" aria-hidden="true">↓</div>
-  </div>
-
+<div class="hall is-entry" data-hall data-textos={JSON.stringify(t)} data-piezas={JSON.stringify(videos)} data-colores={JSON.stringify(colores)}>
   <div class="hall-view">
     <canvas class="hall-room" aria-hidden="true"></canvas>
-
     <div class="hall-scene">
       <ol class="hall-list">
         {videos.map((v, i) => (
           <li class="piece" data-piece={i}>
-            <button type="button" class="piece-frame" data-open={i} aria-label={`${t.inspect} ${v.title}`}>
-              <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading={i < 2 ? 'eager' : 'lazy'} />
+            <button type="button" class="piece-frame" data-open={i} aria-label={`${t.inspect} ${v.titulo}`}>
+              <img src={v.imagen} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+              <span class="piece-play" aria-hidden="true">▶</span>
               <span class="inspect-hint" aria-hidden="true">{t.inspect}</span>
             </button>
             <div class="piece-label">
               <span class="index-marker">No. {pad(v.n)}</span>
-              <h3>{v.title}</h3>
-              <p lang={v.descLang}>{v.desc}</p>
+              <h3>{v.titulo}</h3>
+              <p lang={v.idioma}>{v.texto}</p>
+              <button type="button" class="piece-more" data-open={i} data-leer hidden aria-label={`${t.more} ${v.titulo}`}>{t.more}</button>
             </div>
           </li>
         ))}
@@ -51,368 +58,186 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </div>
 
-  <div class="hall-hud" role="group" aria-label={t.controls}>
-    <button type="button" data-step="-1" aria-label={t.prev}>←<span> {t.prev}</span></button>
-    <span class="hall-pos" role="status"></span>
-    <button type="button" data-step="1" aria-label={t.next}><span>{t.next} </span>→</button>
+  <div class="hall-front">
+    <div class="hall-intro">
+      <h2>{t.intro}</h2>
+      <p>{t.scroll}</p>
+      <p class="hall-keys"><kbd>←</kbd> <kbd>→</kbd> {t.keys}</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+    </div>
+    <button type="button" class="hall-out hud-btn" data-ir="0" aria-label={t.restart}>↑<span>{t.entrance}</span></button>
   </div>
+
+  <div class="hall-hud" role="group" aria-label={t.controls}>
+    <button type="button" class="hud-btn hud-prev" data-step="-1"><span class="hud-arrow" aria-hidden="true">←</span><span>{t.prev}</span></button>
+    <div class="hud-bar">
+      <span class="hud-line" aria-hidden="true">
+        <span class="hud-fill"></span>
+        <span class="hud-ticks"></span>
+        <svg class="hud-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+      </span>
+      <input type="range" min="0" max={videos.length + 1} step="1" value="0" aria-label={t.slider} />
+      <span class="hud-pos" aria-hidden="true">{t.entrance}</span>
+    </div>
+    <button type="button" class="hud-btn hud-main" data-principal>{t.enter}</button>
+    <button type="button" class="hud-btn hud-next" data-step="1"><span class="hud-arrow" aria-hidden="true">→</span><span>{t.next}</span></button>
+  </div>
+  <p class="sr-only" role="status" data-aviso></p>
 
   <div class="hall-track" aria-hidden="true"></div>
 </div>
 
 <script>
+  import { iniciarSala } from '../lib/museo/sala';
   document.addEventListener('astro:page-load', () => {
     const hall = document.querySelector<HTMLElement>('[data-hall]');
     if (!hall) return;
-    const $ = <T extends HTMLElement>(s: string) => hall.querySelector<T>(s)!;
-    const view = $('.hall-view');
-    const scene = $('.hall-scene');
-    const canvas = $<HTMLCanvasElement>('.hall-room');
-    const ctx = canvas.getContext('2d')!;
-    const intro = $('.hall-intro');
-    const track = $('.hall-track');
-    const pos = $('.hall-pos');
-    const [back, fwd] = [...hall.querySelectorAll<HTMLButtonElement>('[data-step]')];
-    const pieces = [...hall.querySelectorAll<HTMLElement>('[data-piece]')];
-    const endMarker = $('.end-marker');
-    const t = JSON.parse(hall.dataset.textos!);
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const LAST = pieces.length + 1; // 0 = entrada, 1..n = piezas, LAST = pared del fondo
-    const rad = Math.PI / 180;
-
-    // ---------- Medidas de la sala (en unidades propias; P las lleva a píxeles) ----------
-    type Cam = { x: number; d: number; yaw: number };
-    let W = 1300, FLOOR = 340, CEIL = -430, P = 1000, GAP = 900, END = 0;
-    let vw = 0, vh = 0, cy = 0, step = 600, dpr = 1;
-    let stops: Cam[] = [];
-
-    const measure = () => {
-      if (!view.clientWidth) return; // oculta: se está viendo el mazo
-      vw = view.clientWidth;
-      vh = view.clientHeight;
-      const visible = Math.min(vh, window.innerHeight);
-      const tall = vw / visible < 0.85;
-      hall.classList.toggle('is-tall', tall);
-      const size = tall ? { w: 640, h: 860 } : { w: 1060, h: 520 };
-      const dist = tall ? 780 : 1050;
-      const yaw = tall ? 78 : 72;
-      W = tall ? 820 : 1300;
-      FLOOR = tall ? 520 : 340;
-      CEIL = tall ? -520 : -430;
-      GAP = tall ? 1000 : 950;
-      P = dist / Math.max(size.w / (vw * (tall ? 0.88 : 0.84)), size.h / (visible - (tall ? 190 : 150)));
-      cy = visible / 2 - 14;
-      step = Math.round(Math.min(visible, 900) * 0.9);
-
-      stops = [{ x: 0, d: 0, yaw: 0 }];
-      pieces.forEach((el, i) => {
-        const side = i % 2 === 0 ? 1 : -1;
-        const d = 1500 + i * GAP;
-        el.style.transform = `translate3d(${(side * W) / 2 - side * 6}px, 0, ${-d}px) rotateY(${-side * 90}deg) translate(-50%, -50%)`;
-        stops.push({ x: side * (W / 2 - dist * Math.sin(yaw * rad)), d: d - 45 - dist * Math.cos(yaw * rad), yaw: side * yaw });
-      });
-      const prev = stops[stops.length - 1];
-      END = 1500 + pieces.length * GAP + 700;
-      stops.push({ x: 0, d: Math.max(prev.d + 300, END - 1300), yaw: 0 });
-      endMarker.style.transform = `translate3d(0, 0, ${-END + 6}px) translate(-50%, -50%)`;
-
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(vw * dpr);
-      canvas.height = Math.round(vh * dpr);
-      view.style.perspective = `${P}px`;
-      view.style.perspectiveOrigin = `50% ${cy}px`;
-      scene.style.top = `${cy}px`;
-      const top = track.getBoundingClientRect().top + window.scrollY;
-      track.style.height = `${Math.max(0, LAST * step + window.innerHeight - top)}px`;
-    };
-
-    // ---------- Cámara ----------
-    const ease = (x: number) => x * x * (3 - 2 * x);
-    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-    const camAt = (s: number): Cam => {
-      const i = Math.min(LAST - 1, Math.max(0, Math.floor(s)));
-      // cada pieza tiene un tramo quieto, para poder leerla sin que la sala se mueva
-      const k = ease(Math.min(1, Math.max(0, (s - i - 0.14) / 0.72)));
-      const a = stops[i], b = stops[i + 1];
-      return { x: lerp(a.x, b.x, k), d: lerp(a.d, b.d, k), yaw: lerp(a.yaw, b.yaw, k) };
-    };
-
-    // ---------- Dibujo de la sala ----------
-    type V = [number, number, number];
-    const NEAR = 12, FAR = 5200;
-    let cam: Cam = { x: 0, d: 0, yaw: 0 }, cos = 1, sin = 0;
-    const toCam = (x: number, y: number, d: number): V => {
-      const dx = x - cam.x, dd = d - cam.d;
-      return [dx * cos - dd * sin, y, dx * sin + dd * cos];
-    };
-    const clip = (pts: V[]) => {
-      const out: V[] = [];
-      pts.forEach((a, i) => {
-        const b = pts[(i + 1) % pts.length];
-        if (a[2] >= NEAR) out.push(a);
-        if ((a[2] >= NEAR) !== (b[2] >= NEAR)) {
-          const k = (NEAR - a[2]) / (b[2] - a[2]);
-          out.push([lerp(a[0], b[0], k), lerp(a[1], b[1], k), NEAR]);
-        }
-      });
-      return out;
-    };
-    const path = (pts: V[]) => {
-      ctx.beginPath();
-      pts.forEach(([x, y, z], i) => {
-        const px = vw / 2 + (x * P) / z, py = cy + (y * P) / z;
-        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-      });
-    };
-    const fog = (z: number) => Math.max(0, 1 - Math.max(0, z) / FAR);
-    const poly = (tone: number, ...pts: V[]) => {
-      const c = pts.map((p) => toCam(...p));
-      const z = c.reduce((s, p) => s + p[2], 0) / c.length;
-      const vis = clip(c);
-      if (vis.length < 3) return;
-      const g = Math.round(lerp(8, tone, fog(z)));
-      path(vis);
-      ctx.closePath();
-      ctx.fillStyle = ctx.strokeStyle = `rgb(${g},${g},${g})`;
-      ctx.lineWidth = 1;
-      ctx.fill();
-      ctx.stroke();
-    };
-    const line = (rgb: string, alpha: number, width: number, a: V, b: V) => {
-      const c = [toCam(...a), toCam(...b)];
-      const vis = clip(c).slice(0, 2);
-      if (vis.length < 2) return;
-      path(vis);
-      ctx.strokeStyle = `rgba(${rgb},${alpha * fog((c[0][2] + c[1][2]) / 2)})`;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    };
-    const TEAL = '35,144,158', GREY = '138,138,138';
-
-    const drawRoom = () => {
-      const h = W / 2, start = -900, bay = GAP / 2;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = '#080808';
-      ctx.fillRect(0, 0, vw, vh);
-      for (let d = start; d < END; d += bay) {
-        const e = Math.min(END, d + bay);
-        poly(16, [-h, FLOOR, d], [h, FLOOR, d], [h, FLOOR, e], [-h, FLOOR, e]);
-        poly(11, [-h, CEIL, d], [h, CEIL, d], [h, CEIL, e], [-h, CEIL, e]);
-        poly(33, [-h, CEIL, d], [-h, FLOOR, d], [-h, FLOOR, e], [-h, CEIL, e]);
-        poly(33, [h, CEIL, d], [h, FLOOR, d], [h, FLOOR, e], [h, CEIL, e]);
-      }
-      poly(28, [-h, CEIL, END], [h, CEIL, END], [h, FLOOR, END], [-h, FLOOR, END]);
-      poly(28, [-h, CEIL, start], [h, CEIL, start], [h, FLOOR, start], [-h, FLOOR, start]);
-      // cuadrícula del piso
-      const cell = W / 12;
-      for (let d = start; d <= END; d += cell) line(GREY, 0.22, 1, [-h, FLOOR, d], [h, FLOOR, d]);
-      for (let d = start; d < END; d += bay) {
-        const e = Math.min(END, d + bay);
-        for (let k = 0; k <= 12; k++) line(GREY, 0.22, 1, [-h + k * cell, FLOOR, d], [-h + k * cell, FLOOR, e]);
-        for (const x of [-h, h]) {
-          line(TEAL, 0.85, 1.5, [x, FLOOR, d], [x, FLOOR, e]);
-          line(TEAL, 0.4, 1, [x, CEIL, d], [x, CEIL, e]);
-        }
-      }
-      for (const d of [start, END]) {
-        line(TEAL, 0.85, 1.5, [-h, FLOOR, d], [h, FLOOR, d]);
-        line(TEAL, 0.4, 1, [-h, CEIL, d], [h, CEIL, d]);
-        for (const x of [-h, h]) line(GREY, 0.35, 1, [x, CEIL, d], [x, FLOOR, d]);
-      }
-    };
-
-    // ---------- Cuadro por cuadro ----------
-    let shown = 0, target = 0, raf = 0, active = -1;
-    const render = () => {
-      cam = camAt(shown);
-      cos = Math.cos(cam.yaw * rad);
-      sin = Math.sin(cam.yaw * rad);
-      drawRoom();
-      scene.style.transform = `translateZ(${P}px) rotateY(${cam.yaw}deg) translate3d(${-cam.x}px, 0, ${cam.d}px)`;
-      const half = pieces[0]?.offsetWidth / 2 || 500;
-      pieces.forEach((el, i) => {
-        const x = ((i % 2 === 0 ? 1 : -1) * W) / 2, d = 1500 + i * GAP;
-        const a = toCam(x, 0, d - half)[2], b = toCam(x, 0, d + half)[2];
-        // detrás de la cámara se ocultan sin salir del orden de lectura
-        const seen = Math.max(a, b) > 60;
-        el.style.opacity = seen ? String(Math.max(0.12, fog(Math.max(0, (a + b) / 2 - 900)))) : '0';
-        el.style.pointerEvents = seen ? '' : 'none';
-      });
-      const out = Math.min(1, shown / 0.35);
-      intro.style.opacity = String(1 - out);
-      intro.style.visibility = out >= 1 ? 'hidden' : '';
-
-      const now = Math.round(target);
-      if (now !== active) {
-        active = now;
-        pieces.forEach((el, i) => el.classList.toggle('is-current', i === now - 1));
-        const title = pieces[now - 1]?.querySelector('h3')?.textContent;
-        const two = (n: number) => String(n).padStart(2, '0');
-        pos.innerHTML = '';
-        if (title) {
-          const sr = document.createElement('span');
-          sr.className = 'sr-only';
-          sr.textContent = `${t.piece} `;
-          const srTitle = document.createElement('span');
-          srTitle.className = 'sr-only';
-          srTitle.textContent = `: ${title}`;
-          pos.append(sr, `${two(now)} / ${two(pieces.length)}`, srTitle);
-        } else pos.textContent = now === 0 ? t.entrance : t.exit;
-        back.setAttribute('aria-disabled', String(now === 0));
-        fwd.setAttribute('aria-disabled', String(now === LAST));
-      }
-    };
-    const tick = () => {
-      raf = 0;
-      const delta = target - shown;
-      shown = calm.matches || Math.abs(delta) < 0.0008 ? target : shown + delta * 0.16;
-      render();
-      if (shown !== target) raf = requestAnimationFrame(tick);
-    };
-    const wake = () => { if (!raf && stops.length) raf = requestAnimationFrame(tick); };
-    const onScroll = () => { target = Math.min(LAST, Math.max(0, window.scrollY / step)); wake(); };
-
-    const goTo = (stop: number) => {
-      const s = Math.min(LAST, Math.max(0, stop));
-      window.scrollTo({ top: s * step, behavior: calm.matches ? 'instant' : 'smooth' });
-    };
-
-    const relayout = () => {
-      if (!view.clientWidth) return;
-      const keep = stops.length ? target : null;
-      const before = step;
-      measure();
-      // al girar el teléfono, seguimos frente a la misma pieza
-      if (keep !== null && before !== step && keep > 0) window.scrollTo({ top: keep * step, behavior: 'instant' });
-      onScroll();
-    };
-
-    // ---------- Interacción ----------
-    let goal = 0, lastStep = -Infinity;
-    hall.addEventListener('click', (e) => {
-      const el = e.target as HTMLElement;
-      const stepBtn = el.closest<HTMLElement>('[data-step]');
-      if (stepBtn) {
-        const dir = Number(stepBtn.dataset.step);
-        // varios clics seguidos avanzan varias piezas
-        goal = (e.timeStamp - lastStep < 800 ? goal : Math.round(target)) + dir;
-        lastStep = e.timeStamp;
-        goal = Math.min(LAST, Math.max(0, goal));
-        goTo(goal);
-        return;
-      }
-      const open = el.closest<HTMLElement>('[data-open]');
-      if (!open) return;
-      const i = Number(open.dataset.open);
-      // de lejos, el clic te lleva a la pieza; de frente (o con teclado), la abre
-      if (e.detail > 0 && Math.abs(target - (i + 1)) > 0.4) return goTo(i + 1);
-      window.dispatchEvent(new CustomEvent('museo:abrir', { detail: i }));
-    });
-    hall.addEventListener('focusin', (e) => {
-      const open = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
-      if (open?.matches(':focus-visible')) goTo(Number(open.dataset.open) + 1);
-    });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !view.clientWidth) return;
-      if ((e.target as HTMLElement).closest?.('input, textarea, select, dialog, .gp')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); fwd.click(); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); back.click(); }
-    };
-
-    const ro = new ResizeObserver(relayout);
-    ro.observe(view);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('keydown', onKey);
-    relayout();
-    shown = target;
-    if (stops.length) render();
-
-    document.addEventListener('astro:before-swap', () => {
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('keydown', onKey);
-    }, { once: true });
+    const cerrar = iniciarSala(hall);
+    document.addEventListener('astro:before-swap', cerrar, { once: true });
   });
 </script>
 
 <style>
-  .hall-view { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; z-index: 1; background: #080808; }
+  /* --k (unidad de la sala en píxeles) y --lh-max las calcula sala.ts:
+     de frente a una pieza, un píxel de la sala es un píxel de la pantalla,
+     así que los textos se ven nítidos y con su tamaño real. */
+  .hall { --k: 1; --abajo: calc(1rem + env(safe-area-inset-bottom)); --fs: clamp(14px, calc(var(--k) * 16px), 21px); touch-action: pan-y; }
+  .hall-view { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; z-index: 1; background: #070707; user-select: none; -webkit-user-select: none; }
   .hall-room { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hall-scene { position: absolute; left: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
   .hall-list { list-style: none; margin: 0; padding: 0; transform-style: preserve-3d; }
 
   /* --- Pieza colgada: marco + cédula --- */
   .piece {
-    position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 1060px; display: grid;
-    grid-template-columns: 620px 390px; gap: 50px; align-items: center; backface-visibility: hidden;
-  }
-  /* la luz que cae sobre la pared */
-  .piece::before {
-    content: ''; position: absolute; inset: -130px -90px; z-index: -1; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(221, 221, 221, 0.2), rgba(35, 144, 158, 0.05) 60%, transparent);
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden;
+    display: grid; grid-template-columns: calc(var(--k) * 620px) calc(var(--k) * 394px); gap: calc(var(--k) * 46px); align-items: center;
   }
   .piece-frame {
-    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: 12px;
-    background: #050505; border: 2px solid #4a4a4a; font: inherit; cursor: pointer;
-    box-shadow: 0 26px 40px rgba(0, 0, 0, 0.65); transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: calc(var(--k) * 11px);
+    background: #050505; border: 2px solid #4a4a4a; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.3s;
   }
-  .piece-frame img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; opacity: 0.9; transition: opacity 0.3s; }
+  .piece-frame img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
   .piece-frame:hover, .piece.is-current .piece-frame { border-color: var(--color-highlight); }
-  .piece-frame:hover img, .piece-frame:focus-visible img { opacity: 1; }
-  .piece-frame:focus-visible { outline: 5px dashed var(--color-highlight); outline-offset: 8px; }
-  .inspect-hint {
-    position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); white-space: nowrap;
-    color: #4fc3d2; background: #000; border: 1px dashed var(--color-highlight);
-    font: bold 19px var(--font-mono); padding: 8px 16px; opacity: 0; transition: opacity 0.2s;
+  .piece-frame:focus-visible, .piece-more:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 5px; }
+  .piece-play, .inspect-hint {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+    color: #4fc3d2; background: rgba(0, 0, 0, 0.82); border: 1px dashed var(--color-highlight); opacity: 0; transition: opacity 0.25s;
   }
-  .piece-frame:hover .inspect-hint, .piece-frame:focus-visible .inspect-hint, .piece.is-current .inspect-hint { opacity: 1; }
+  .piece-play { width: 64px; height: 64px; display: grid; place-items: center; font-size: 24px; }
+  .inspect-hint { font: bold 15px var(--font-mono); padding: 10px 16px; }
+  .piece.is-current .piece-play { opacity: 1; }
+  .piece-frame:focus-visible .inspect-hint { opacity: 1; }
+  .piece-frame:focus-visible .piece-play { opacity: 0; }
+  @media (hover: hover) {
+    .piece-frame:hover .inspect-hint { opacity: 1; }
+    .piece-frame:hover .piece-play { opacity: 0; }
+  }
 
-  .piece-label { background: #050505; border: 1px solid #3a3a3a; padding: 18px 20px; font-family: var(--font-mono); }
-  .index-marker { display: block; font-size: 16px; color: var(--color-text-accent); border-bottom: 1px dashed #3a3a3a; padding-bottom: 6px; }
-  .piece-label h3 { font-size: 21px; line-height: 1.35; margin: 12px 0; color: var(--color-text-light); overflow-wrap: anywhere; }
+  .piece-label { background: #050505; border: 1px solid #3a3a3a; padding: calc(var(--fs) * 1.1); font-family: var(--font-mono); font-size: var(--fs); user-select: text; -webkit-user-select: text; }
+  .index-marker { display: block; font-size: 0.86em; line-height: 1.3; color: var(--color-text-accent); border-bottom: 1px dashed #3a3a3a; padding-bottom: 0.4em; }
+  .piece-label h3 { font-size: 1.2em; line-height: 1.3; margin: 0.6em 0; color: var(--color-text-light); overflow-wrap: anywhere; }
   .piece-label p {
-    font-size: 16px; line-height: 1.55; margin: 0; color: #b4b4b4; white-space: pre-line;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 13; overflow: hidden;
+    line-height: 1.55; margin: 0; color: #c0c0c0; white-space: pre-line;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lineas, 14); overflow: hidden;
   }
+  .piece-more { min-height: 44px; margin: 0.3em 0 -0.6em; padding: 0; background: none; border: 0; color: #4fc3d2; font: inherit; font-size: 0.92em; cursor: pointer; }
+  .piece-more:hover { color: var(--color-text-light); }
 
-  /* En vertical la cédula va debajo del marco, con letra más grande */
-  .is-tall .piece { width: 640px; grid-template-columns: 640px; gap: 30px; }
-  .is-tall .index-marker { font-size: 23px; }
-  .is-tall .piece-label h3 { font-size: 30px; }
-  .is-tall .piece-label p { font-size: 25px; line-height: 1.5; -webkit-line-clamp: 8; }
-  .is-tall .inspect-hint { font-size: 25px; }
-
-  .end-marker { position: absolute; margin: 0; white-space: nowrap; color: #4fc3d2; font: 44px var(--font-mono); }
-  .is-tall .end-marker { font-size: 38px; }
+  .end-marker { position: absolute; margin: 0; white-space: nowrap; color: #4fc3d2; font: calc(var(--k) * 42px) var(--font-mono); }
 
   /* --- Letrero de la entrada --- */
+  .hall-front { position: fixed; z-index: 3; inset: 0 0 auto; height: 100vh; height: 100svh; pointer-events: none; }
   .hall-intro {
-    position: fixed; z-index: 3; left: 50%; top: 50vh; top: 50svh; transform: translate(-50%, -20%);
-    width: min(90vw, 30rem); text-align: center; pointer-events: none;
+    position: absolute; left: 50%; top: max(calc(var(--letrero, 160px) + 1rem), 40%); transform: translateX(-50%);
+    width: min(92vw, 34rem); text-align: center;
   }
-  .hall-intro h2 {
-    display: inline-block; margin: 0; padding: 0.5rem 0.8rem; font-size: 1rem;
-    background: var(--color-bg); border: 1px solid var(--color-highlight); color: var(--color-highlight);
-  }
-  .hall-intro p { margin: 0.6rem auto 0; padding: 0.5rem 0.8rem; width: fit-content; background: var(--color-bg); }
-  .arrow { font-size: 2rem; animation: bounce 2s 4; }
+  .hall-intro h2, .hall-intro p { width: fit-content; margin: 0 auto; background: var(--color-bg); }
+  .hall-intro h2 { padding: 0.5rem 0.8rem; font-size: 1rem; border: 1px solid var(--color-highlight); color: #4fc3d2; }
+  .hall-intro p { padding: 0.45rem 0.8rem; }
+  .hall-keys { font-size: 0.8rem; color: #a8a8a8; }
+  .hall-keys kbd { font: inherit; border: 1px solid #555; padding: 0 0.4rem; color: var(--color-text-light); }
+  @media (pointer: coarse) { .hall-keys { display: none; } }
+  .arrow { font-size: 1.8rem; line-height: 1; margin-top: 0.8rem; animation: bounce 2s 5; }
+  @media (max-height: 480px) { .arrow, .hall-keys { display: none; } .hall-intro { top: calc(var(--cabecera, 100px) + 0.7rem); } }
   @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: none; } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
 
   /* --- Controles --- */
+  .hud-btn {
+    min-height: 48px; padding: 0 1rem; box-sizing: border-box; pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; white-space: nowrap;
+    background: rgba(5, 5, 5, 0.92); border: 1px solid #6a6a6a; color: var(--color-text-light);
+    font: 0.85rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s, opacity 0.3s, visibility 0.3s; -webkit-tap-highlight-color: transparent;
+  }
+  .hud-btn:active { background: var(--color-highlight); color: #000; }
+  @media (hover: hover) { .hud-btn:hover { border-color: #4fc3d2; color: #4fc3d2; } }
+  .hud-btn:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
+  .hud-btn.is-off { opacity: 0; visibility: hidden; }
+  .hud-main { background: var(--color-highlight); border-color: var(--color-highlight); color: #000; font-weight: bold; }
+  .hud-main:active { background: #fff; }
+  @media (hover: hover) { .hud-main:hover { background: #2bb0c0; border-color: #2bb0c0; color: #000; } }
+  .hud-arrow { font-size: 1.25rem; line-height: 1; }
+
+  .hall-out { position: absolute; left: 1rem; top: calc(1rem + env(safe-area-inset-top)); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+  .hall.is-inside .hall-out { opacity: 1; visibility: visible; }
+
+  .hall-hud, .hall-out { transition: opacity 0.3s, visibility 0.3s; }
+  .hall.is-near .hall-hud, .hall.is-near .hall-out { opacity: 0; }
   .hall-hud {
-    position: fixed; z-index: 4; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    display: flex; align-items: center; background: rgba(5, 5, 5, 0.92); border: 1px solid #3a3a3a; font-size: 0.8rem; white-space: nowrap;
+    position: fixed; z-index: 4; left: 50%; bottom: var(--abajo); transform: translateX(-50%);
+    display: flex; align-items: stretch; gap: 0.6rem;
   }
-  .hall-hud button {
-    min-width: 44px; min-height: 44px; padding: 0 0.9rem; background: none; border: 0; color: var(--color-text-light);
-    font: inherit; text-transform: uppercase; cursor: pointer;
-  }
-  .hall-hud button:hover { color: #4fc3d2; }
-  .hall-hud button:focus-visible { outline-offset: -4px; }
-  .hall-hud button[aria-disabled='true'] { color: #6a6a6a; cursor: default; }
-  .hall-pos { min-width: 8.5rem; padding: 0 0.6rem; text-align: center; color: var(--color-text-accent); }
   /* deja libre el reproductor de música cuando está abierto */
-  :global(body:has(.gp)) .hall-hud { bottom: calc(76px + env(safe-area-inset-bottom)); }
-  @media (max-width: 420px) { .hall-hud button span { display: none; } }
+  :global(body:has(.gp)) .hall { --abajo: calc(76px + env(safe-area-inset-bottom)); }
+  .hud-bar { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0 1.1rem; background: rgba(5, 5, 5, 0.92); border: 1px solid #3a3a3a; }
+  .hud-line { position: relative; width: clamp(150px, 20vw, 280px); height: 2px; background: #4a4a4a; }
+  .hud-fill { position: absolute; inset: 0; background: var(--color-highlight); transform-origin: 0 0; transform: scaleX(var(--avance, 0)); }
+  .hud-ticks { position: absolute; inset: -3px 0; background: repeating-linear-gradient(90deg, #7a7a7a 0 1px, transparent 1px calc((100% - 1px) / var(--tramos, 8))); }
+  .hud-star { position: absolute; top: 50%; left: calc(var(--avance, 0) * 100%); width: 20px; height: 20px; transform: translate(-50%, -50%); fill: #4fc3d2; stroke: #050505; stroke-width: 1.5; }
+  .hud-bar input { position: absolute; left: 1.1rem; top: 0; width: clamp(150px, 20vw, 280px); height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
+  .hud-bar:has(input:focus-visible) { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
+  .hud-pos { min-width: 5rem; text-align: center; font-size: 0.85rem; color: #b4b4b4; }
+
+  /* Pantalla ancha (laptop, iPad horizontal): las flechas van a los lados, a la altura de los ojos */
+  @media (min-aspect-ratio: 17/20) {
+    .hud-main { min-width: 15.5rem; }
+    .hud-prev, .hud-next { position: absolute; top: calc(-50vh + var(--abajo) + 100% - 44px); top: calc(-50svh + var(--abajo) + 100% - 44px); flex-direction: column; gap: 0.35rem; width: clamp(58px, 7vw, 96px); height: 88px; padding: 0; font-size: 0.7rem; letter-spacing: 0; }
+    .hud-prev { left: calc(-50vw + 50% + 0.75rem); }
+    .hud-next { left: auto; right: calc(-50vw + 50% + 0.75rem); }
+    .hud-arrow { font-size: 1.7rem; }
+  }
+  @media (min-aspect-ratio: 17/20) and (max-width: 1100px) { .hud-prev span:last-child, .hud-next span:last-child { font-size: 0.62rem; } }
+  @media (min-aspect-ratio: 17/20) and (max-width: 900px) { .hud-prev span:last-child, .hud-next span:last-child { display: none; } .hud-main { min-width: 13rem; } }
+
+  /* Pantalla alta (teléfono, iPad vertical): todo abajo, al alcance del pulgar */
+  @media (max-aspect-ratio: 17/20) {
+    .hall { --fs: clamp(14px, calc(var(--k) * 26px), 21px); }
+    .piece { grid-template-columns: calc(var(--k) * 640px); gap: calc(var(--k) * 28px); }
+    .end-marker { font-size: calc(var(--k) * 40px); }
+    .hall-hud { width: min(100vw - 1.5rem, 640px); display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0.5rem; }
+    .hud-bar { grid-column: 1 / -1; grid-row: 1; min-height: 44px; }
+    .hud-line, .hud-bar input { flex: 1; width: auto; }
+    .hud-bar input { right: 7.2rem; width: calc(100% - 8.3rem); }
+    .hud-pos { min-width: 5rem; }
+    .hud-btn { min-height: 54px; padding: 0 0.3rem; letter-spacing: 0; }
+    .hud-main { white-space: normal; line-height: 1.2; }
+    .hud-next { flex-direction: row-reverse; }
+    /* en la entrada solo hay un botón, a todo lo ancho */
+    .is-entry .hud-prev, .is-entry .hud-next { display: none; }
+    .is-entry .hud-main { grid-column: 1 / -1; }
+    .is-end .hud-next { display: none; }
+    .is-end .hud-main { grid-column: 2 / -1; }
+    /* la salida comparte renglón con la barra, para dejarle toda la altura a la pieza */
+    .hall-out { top: auto; left: calc(50% - min(50vw - 0.75rem, 320px)); bottom: calc(var(--abajo) + 54px + 0.5rem); width: 6.6rem; min-height: 44px; padding: 0; }
+    .is-inside .hud-bar { margin-left: 7.1rem; }
+  }
+  @media (max-width: 420px) { .hall-hud .hud-btn { font-size: 0.78rem; gap: 0.35rem; } }
+  @media (max-width: 350px) { .hall-hud .hud-btn { font-size: 0.68rem; gap: 0.2rem; } .hall .hall-out { width: 44px; } .hall-out span { display: none; } .is-inside .hud-bar { margin-left: calc(44px + 0.5rem); } }
+  /* Teléfono acostado: poca altura, así que la salida baja a la fila de los controles */
+  @media (min-aspect-ratio: 17/20) and (max-height: 480px) {
+    .hall-out { top: auto; left: 0.75rem; bottom: var(--abajo); width: 48px; padding: 0; }
+    .hall-out span { display: none; }
+    .hall-intro { width: min(27rem, 100vw - 22rem); }
+    .hall-intro p { padding-block: 0.2rem; font-size: 0.85rem; }
+  }
 </style>

@@ -1,11 +1,12 @@
 ---
 // Ventana para ver una pieza del Museo. La usan la sala y el mazo:
-// se abre con el evento 'museo:abrir' (detail = posición del video).
-interface Props { videos: { id: string; n: number; title: string; desc: string; descLang: 'es' | 'en' }[]; lang: 'es' | 'en' }
-const { videos, lang } = Astro.props;
+// se abre con el evento 'museo:abrir' (detail: { pieza, reproducir })
+// y avisa con 'museo:cerrado'.
+interface Props { lang: 'es' | 'en' }
+const { lang } = Astro.props;
 const es = lang === 'es';
 ---
-<dialog class="visor" data-visor data-videos={JSON.stringify(videos)} aria-labelledby="visor-titulo">
+<dialog class="visor" data-visor aria-labelledby="visor-titulo">
   <div class="visor-head">
     <span class="visor-no">{es ? 'PIEZA' : 'ITEM'} No. <span data-n></span></span>
     <button type="button" class="visor-close" data-cerrar aria-label={es ? 'Cerrar' : 'Close'}>X</button>
@@ -19,24 +20,24 @@ const es = lang === 'es';
 </dialog>
 
 <script>
+  import type { Pieza } from '../lib/museo/pieza';
   document.addEventListener('astro:page-load', () => {
     const visor = document.querySelector<HTMLDialogElement>('[data-visor]');
     if (!visor) return;
-    const videos = JSON.parse(visor.dataset.videos!);
     const $ = (s: string) => visor.querySelector<HTMLElement>(s)!;
     const close = () => visor.close();
     const open = (e: Event) => {
-      const v = videos[(e as CustomEvent<number>).detail];
-      if (!v || visor.open) return;
-      $('[data-n]').textContent = String(v.n).padStart(2, '0');
-      $('[data-titulo]').textContent = v.title;
+      const { pieza, reproducir } = (e as CustomEvent<{ pieza: Pieza; reproducir: boolean }>).detail;
+      if (!pieza || visor.open) return;
+      $('[data-n]').textContent = String(pieza.n).padStart(2, '0');
+      $('[data-titulo]').textContent = pieza.titulo;
       const desc = $('[data-desc]');
-      desc.textContent = v.desc;
-      desc.lang = v.descLang;
+      desc.textContent = pieza.texto;
+      desc.lang = pieza.idioma;
       // el reproductor de YouTube solo se carga aquí
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1`;
-      iframe.title = v.title;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${pieza.id}?playsinline=1&rel=0${reproducir ? '&autoplay=1' : ''}`;
+      iframe.title = pieza.titulo;
       iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
       $('[data-video]').replaceChildren(iframe);
@@ -48,6 +49,7 @@ const es = lang === 'es';
     visor.addEventListener('close', () => {
       $('[data-video]').replaceChildren();
       document.documentElement.style.overflow = '';
+      window.dispatchEvent(new CustomEvent('museo:cerrado'));
     });
     visor.addEventListener('click', (e) => { if (e.target === visor) close(); }); // clic en el fondo
     $('[data-cerrar]').addEventListener('click', close);
@@ -70,7 +72,7 @@ const es = lang === 'es';
     border: 1px solid var(--color-highlight); box-shadow: 0 0 60px rgba(35, 144, 158, 0.25);
   }
   .visor::backdrop { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); }
-  .visor[open] { animation: fade-in 250ms ease-out both; }
+  .visor[open] { animation: fade-in 300ms ease-out both; }
   .visor-head { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.6rem 0.5rem 1rem; border-bottom: 1px solid #333; }
   .visor-no { color: var(--color-highlight); font-size: 0.8rem; }
   .visor-close { width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid var(--color-text-accent); color: inherit; font: inherit; cursor: pointer; }
