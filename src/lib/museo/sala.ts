@@ -2,18 +2,26 @@
 // los botones, el teclado, el dedo y el mouse con el recorrido.
 import { crearParedes, type Vista } from './paredes';
 import { crearRecorrido, type Plano } from './recorrido';
-import type { Pieza } from './pieza';
+import type { Color, Pieza, Sala } from './pieza';
 
-const PANTALLA_APAGADA: [number, number, number] = [0.12, 0.3, 0.33];
+const PANTALLA_APAGADA: Color = [0.12, 0.3, 0.33];
 
 export function iniciarSala(hall: HTMLElement): () => void {
   const $ = <T extends Element = HTMLElement>(s: string) => hall.querySelector<T>(s)!;
   const t = JSON.parse(hall.dataset.textos!) as Record<string, string>;
-  const piezas = JSON.parse(hall.dataset.piezas!) as Pieza[];
-  const colores = (JSON.parse(hall.dataset.colores!) as ([number, number, number] | null)[]).map((c) => c ?? PANTALLA_APAGADA);
   const museo = hall.closest<HTMLElement>('[data-museo]')!;
 
-  const paredes = crearParedes($<HTMLCanvasElement>('.hall-room'), colores);
+  // Cada sala (videos, Instagram) es una lista de piezas que se cuelga en el mismo pasillo
+  const salas = [...hall.querySelectorAll<HTMLElement>('[data-sala]')].map((lista) => ({
+    nombre: lista.dataset.sala as Sala,
+    lista,
+    piezas: JSON.parse(lista.dataset.piezas!) as Pieza[],
+    colores: (JSON.parse(lista.dataset.colores!) as (Color | null)[]).map((c) => c ?? PANTALLA_APAGADA),
+    marcos: [...lista.querySelectorAll<HTMLElement>('[data-piece]')],
+  }));
+  let sala = salas[0], { piezas, marcos } = sala;
+
+  const paredes = crearParedes($<HTMLCanvasElement>('.hall-room'));
   if (!paredes) {
     // sin WebGL no hay sala: se queda el mazo
     museo.dataset.vista = 'mazo';
@@ -25,7 +33,6 @@ export function iniciarSala(hall: HTMLElement): () => void {
   const intro = $('.hall-intro'), fin = $('.end-marker'), pos = $('.hud-pos'), aviso = $('[data-aviso]');
   const barra = $<HTMLInputElement>('.hud-bar input'), principal = $<HTMLButtonElement>('[data-principal]');
   const antes = $<HTMLButtonElement>('[data-step="-1"]'), despues = $<HTMLButtonElement>('[data-step="1"]');
-  const marcos = [...hall.querySelectorAll<HTMLElement>('[data-piece]')];
   const cabecera = document.querySelector<HTMLElement>('.site-header');
   const vistas = museo.querySelector<HTMLElement>('.vistas');
 
@@ -45,6 +52,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
   const medir = () => {
     const vw = view.clientWidth, vh = view.clientHeight, visible = front.clientHeight;
     if (!vw || !visible) return false; // oculta: se está viendo el mazo
+    const fotos = sala.nombre === 'instagram';
     const esAlta = alta.matches, bajita = visible < (esAlta ? 600 : 480);
     const musica = document.querySelector('.gp') ? 60 : 0;
     const arriba = esAlta ? (bajita ? 12 : 28) : bajita ? 16 : 60;
@@ -54,22 +62,24 @@ export function iniciarSala(hall: HTMLElement): () => void {
 
     let mitad: number, piso: number, techo: number, marco: Plano['marco'];
     if (esAlta) {
-      k = Math.min((vw * 0.87) / 640, libre / (bajita ? 740 : 700), 2);
+      const [w, h] = fotos ? [560, 700] : [640, 360];
+      k = Math.min((vw * 0.87) / w, libre / (fotos ? 1040 : bajita ? 740 : 700), 2);
       const alto = libre / k;
       mitad = 450;
       piso = Math.min(640, Math.max(480, alto / 2 + 40));
       techo = -piso;
-      marco = { dx: 0, y: -Math.min(alto / 2 - (bajita ? 192 : 212), 280), w: 640, h: 360 };
+      marco = { dx: 0, y: -Math.min(alto / 2 - h / 2 - (bajita ? 12 : fotos ? 40 : 32), 280), w, h };
     } else {
-      k = Math.min(Math.min(vw * 0.8, vw - 200) / 1060, libre / 430, 2);
+      const [w, h, total] = fotos ? [440, 550, 880] : [620, 349, 1060];
+      k = Math.min(Math.min(vw * 0.8, vw - 200) / total, libre / (fotos ? 600 : 430), 2);
       mitad = 650; piso = 340; techo = -430;
-      marco = { dx: 220, y: 0, w: 620, h: 349 };
+      marco = { dx: (total - w) / 2, y: 0, w, h };
     }
     const paso = esAlta ? 1000 : 950, primera = esAlta ? 1250 : 1400;
     plano = {
       mitad, piso, techo, marco, paso, primera, inicio: -700,
       piezas: marcos.length, fin: primera + (marcos.length - 1) * paso + 1700,
-      lampara: esAlta ? 150 : 265, distancia: esAlta ? 800 : 1050, giro: esAlta ? 80 : 75,
+      lampara: esAlta ? 150 : fotos ? 200 : 265, distancia: esAlta ? 800 : 1050, giro: esAlta ? 80 : 75,
     };
     vista = { w: vw, h: vh, cx: vw / 2, cy, foco: plano.distancia * k };
 
@@ -96,6 +106,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
       if (sobra > 0) {
         mas.hidden = false;
         p.style.setProperty('--lineas', String(Math.max(1, Math.floor((p.offsetHeight - (cedula.offsetHeight - alto)) / renglon))));
+        if (p.scrollHeight <= p.clientHeight + 2) mas.hidden = true; // cabía entero sin el botón
       }
     });
     fin.style.transform = `translate3d(0, 0, ${px(-plano.fin + 4)}) translate(-50%, -50%)`;
@@ -116,7 +127,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
     paredes.dibujar(plano, c, vista, escala, 1 - 0.7 * rec.cerca);
     scene.style.transform = `translateZ(${vista.foco}px) rotateY(${c.yaw}rad) translate3d(${-c.x * k}px, ${-c.y * k}px, ${c.d * k}px)`;
 
-    const co = Math.cos(c.yaw), se = Math.sin(c.yaw), ancho = alta.matches ? 320 : 530;
+    const co = Math.cos(c.yaw), se = Math.sin(c.yaw), ancho = marcos[0].offsetWidth / k / 2;
     marcos.forEach((el, i) => {
       const x = (i % 2 === 0 ? 1 : -1) * plano.mitad - c.x, d = plano.primera + i * plano.paso - c.d;
       const z = x * se + d * co, borde = z + ancho * Math.abs(co);
@@ -140,6 +151,8 @@ export function iniciarSala(hall: HTMLElement): () => void {
     if (cerca !== actual) llegar(cerca);
   };
 
+  const otraSala = () => salas.find((x) => x !== sala);
+
   /** La parada más cercana cambió: actualiza botones, barra y lo que se carga. */
   const llegar = (n: number) => {
     actual = n;
@@ -148,7 +161,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
     hall.classList.toggle('is-entry', n === 0);
     hall.classList.toggle('is-end', n === rec.ultima);
     pos.textContent = pieza ? `${dos(n)} / ${dos(piezas.length)}` : n === 0 ? t.entrance : t.exit;
-    principal.textContent = pieza ? (pieza.tipo === 'video' ? `▶ ${t.watch}` : t.post) : n === 0 ? t.enter : `↑ ${t.restart}`;
+    principal.textContent = pieza ? (pieza.tipo === 'video' ? `▶ ${t.watch}` : t.post) : n === 0 ? t.enter : otraSala() ? `${t[`ir_${otraSala()!.nombre}`]} →` : `↑ ${t.restart}`;
     pieza ? principal.setAttribute('aria-label', `${pieza.tipo === 'video' ? t.watch : t.post}: ${pieza.titulo}`) : principal.removeAttribute('aria-label');
     // en la entrada y al final sobra una flecha: se retira y el foco pasa al botón principal
     for (const [b, fuera] of [[antes, n === 0], [despues, n === 0 || n === rec.ultima]] as const) {
@@ -165,13 +178,14 @@ export function iniciarSala(hall: HTMLElement): () => void {
   };
 
   // La miniatura chica carga al instante; la de alta resolución la reemplaza al acercarse.
-  const mejoradas = new Set<number>();
+  const mejoradas = new Set<Pieza>();
   const nitidez = (i: number) => {
-    if (mejoradas.has(i) || piezas[i]?.tipo !== 'video') return;
-    mejoradas.add(i);
+    const pieza = piezas[i], img = marcos[i]?.querySelector('img');
+    if (!img || pieza?.tipo !== 'video' || mejoradas.has(pieza)) return;
+    mejoradas.add(pieza);
     const hd = new Image();
-    hd.onload = () => { if (hd.naturalWidth > 640) marcos[i].querySelector('img')!.src = hd.src; }; // YouTube responde 120 px cuando no existe
-    hd.src = `https://i.ytimg.com/vi/${piezas[i].id}/maxresdefault.jpg`;
+    hd.onload = () => { if (hd.naturalWidth > 640) img.src = hd.src; }; // YouTube responde 120 px cuando no existe
+    hd.src = `https://i.ytimg.com/vi/${pieza.id}/maxresdefault.jpg`;
   };
 
   const cuadro = (ahora: number) => {
@@ -248,7 +262,10 @@ export function iniciarSala(hall: HTMLElement): () => void {
     if (boton.dataset.ir) { ir(Number(boton.dataset.ir)); principal.focus({ preventScroll: true }); return; }
     if (boton === principal) {
       const n = rec.destino;
-      return n === 0 ? ir(1) : n === rec.ultima ? ir(0) : abrir(n - 1, true);
+      if (n === 0) return ir(1);
+      if (n < rec.ultima) return abrir(n - 1, true);
+      const otra = otraSala();
+      return otra ? void window.dispatchEvent(new CustomEvent('museo:pedir', { detail: otra.nombre })) : ir(0);
     }
     const i = Number(boton.dataset.open);
     // de lejos, el clic te lleva a la pieza; de frente (o con teclado), la abre
@@ -313,7 +330,33 @@ export function iniciarSala(hall: HTMLElement): () => void {
     document.documentElement.addEventListener('mouseleave', () => { rec.mirar(0, 0); despertar(); }, { signal: ctl.signal });
   }
 
+  // ---------------------------------------------------------------- Cambiar de sala
+  const colgar = (nombre?: string) => {
+    sala = salas.find((x) => x.nombre === nombre) ?? salas[0];
+    ({ piezas, marcos } = sala);
+    for (const x of salas) x.lista.hidden = x !== sala;
+    for (const el of hall.querySelectorAll<HTMLElement>('[data-letrero]')) el.hidden = el.dataset.letrero !== sala.nombre;
+    hall.dataset.forma = sala.nombre;
+    paredes.colorear(sala.colores);
+    barra.max = String(piezas.length + 1);
+  };
+  oir('museo:coleccion', (e: CustomEvent<string>) => {
+    if (e.detail === sala.nombre) return;
+    const cambiar = () => {
+      colgar(e.detail);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      listo = false; // empieza en la entrada
+      acoplar();
+      aviso.textContent = hall.querySelector(`[data-letrero="${sala.nombre}"]`)?.textContent?.trim() ?? '';
+      view.classList.remove('is-dark');
+    };
+    if (calma.matches || !listo) return cambiar();
+    view.classList.add('is-dark'); // se apaga la luz, se cuelgan las piezas y se vuelve a encender
+    window.setTimeout(cambiar, 320);
+  });
+
   // ---------------------------------------------------------------- Arranque y cambios de tamaño
+  colgar(museo.dataset.coleccion);
   const acoplar = () => {
     const lugar = listo ? rec.destino : null;
     listo = medir();

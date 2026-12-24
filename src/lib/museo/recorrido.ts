@@ -31,8 +31,8 @@ export function paradas(p: Plano): Camara[] {
 
 export function crearRecorrido(calma: () => boolean) {
   let plano: Plano, puntos: Camara[] = [];
-  let s = 0, v = 0, meta = 0;
-  let viaje: { de: number; a: number; t: number; dur: number } | null = null;
+  let s = 0, v = 0, meta = 0, ritmo = 0; // ritmo: velocidad de la meta, en piezas por segundo
+  let viaje: { de: number; a: number; t: number; dur: number; impulso: number } | null = null;
   let frente = 1;              // 1 = voltea a ver las piezas; 0 = va rápido y mira al frente
   let mira = { x: 0, y: 0 }, miraMeta = { x: 0, y: 0 };
   let cerca = 0, cercaMeta = 0; // acercarse al marco antes de abrir el video
@@ -77,13 +77,16 @@ export function crearRecorrido(calma: () => boolean) {
     get viajando() { return !!viaje; },
     get cerca() { return cerca; },
     /** Sigue a la mano: la posición viene de deslizar la página. */
-    seguir(x: number) { viaje = null; meta = limitar(x, 0, ultima()); },
+    seguir(x: number) { viaje = null; ritmo = 0; meta = limitar(x, 0, ultima()); },
     /** Camina hasta una parada. */
     ir(a: number) {
-      const de = viaje ? s : meta, tramo = Math.abs(a - s);
-      viaje = { de, a, t: 0, dur: tramo < 0.6 ? 0.55 : Math.min(2.6, 0.74 + 0.26 * tramo) };
+      const de = meta, tramo = Math.abs(a - s);
+      const dur = tramo < 0.6 ? 0.55 : Math.min(2.6, 0.74 + 0.26 * tramo), falta = a - de;
+      // si ya venía caminando hacia allá conserva el paso: varios toques seguidos no lo frenan
+      const impulso = falta ? limitar((ritmo * dur) / falta, 0, 2.6) * falta : 0;
+      viaje = { de, a, t: 0, dur, impulso };
     },
-    saltar(x: number) { s = meta = limitar(x, 0, ultima()); v = 0; viaje = null; frente = 1; },
+    saltar(x: number) { s = meta = limitar(x, 0, ultima()); v = ritmo = 0; viaje = null; frente = 1; },
     mirar(x: number, y: number) { miraMeta = { x, y }; },
     acercar(si: boolean) { cercaMeta = si ? 1 : 0; if (calma()) cerca = cercaMeta; },
 
@@ -91,14 +94,15 @@ export function crearRecorrido(calma: () => boolean) {
     avanzar(dt: number) {
       if (calma()) {
         if (viaje) { meta = viaje.a; viaje = null; }
-        s = meta; v = 0; frente = 1; cerca = cercaMeta; mira = { x: 0, y: 0 };
+        s = meta; v = ritmo = 0; frente = 1; cerca = cercaMeta; mira = { x: 0, y: 0 };
         return false;
       }
       if (viaje) {
         viaje.t += dt;
         const k = limitar(viaje.t / viaje.dur);
-        meta = mezclar(viaje.de, viaje.a, k * k * (3 - 2 * k));
-        if (k >= 1) viaje = null;
+        meta = mezclar(viaje.de, viaje.a, k * k * (3 - 2 * k)) + viaje.impulso * k * (1 - k) * (1 - k);
+        ritmo = (6 * k * (1 - k) * (viaje.a - viaje.de) + viaje.impulso * (1 - k) * (1 - 3 * k)) / viaje.dur;
+        if (k >= 1) { viaje = null; ritmo = 0; }
       }
       // resorte sin rebote, con velocidad máxima (piezas por segundo)
       const w = 11, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);

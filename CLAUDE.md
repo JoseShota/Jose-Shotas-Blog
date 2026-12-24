@@ -36,7 +36,13 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 
 ## Museo
 
-La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada video. Las piezas se colocan solas, alternando paredes según `orden`; no hay que acomodar nada a mano. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
+La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada video. Las piezas se colocan solas, alternando paredes según `orden`; no hay que acomodar nada a mano. Se recorre deslizando, con las flechas del teclado, la barra o los botones Anterior / Siguiente. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
+
+**Sala de Instagram:** aparece sola cuando hay publicaciones. La tarea `.github/workflows/instagram.yml` trae cuatro veces al día las últimas 24 de su cuenta y las publica; las que él borra de Instagram se quitan. No edites a mano `src/content/instagram/` ni `src/assets/instagram/`: se vuelven a escribir en cada corrida.
+
+- Necesita una cuenta de Creador o Empresa y el permiso guardado en GitHub como secreto `INSTAGRAM_TOKEN`. Ese permiso nunca va en el repositorio ni en el chat.
+- El permiso se renueva solo. Si la tarea falla por permiso vencido, Jose genera uno nuevo y reemplaza el secreto.
+- GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios; se vuelve a encender en la pestaña Actions.
 
 ## Cinemateca (películas)
 
@@ -93,6 +99,7 @@ Actualiza esta lista al terminar algo.
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
 - [ ] **Lo siguiente:** mostrar en el sitio la música que escucha, con su cuenta de Last.fm. El plan y las preguntas para empezar están en `docs/musica-lastfm.md`.
 - [x] Biblioteca: lo que está leyendo y calificaciones de libros.
+- [ ] Museo: conectar la cuenta de Instagram (falta el secreto `INSTAGRAM_TOKEN`).
 - [ ] Bitácora: publicar ideas y poemas.
 - [ ] Recomendaciones y plan de estudio: las primeras entradas.
 - [ ] Probar los botones de compartir en su teléfono con Instagram.

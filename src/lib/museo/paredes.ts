@@ -155,7 +155,8 @@ void main() {
 }`;
 
 /** Devuelve null si el navegador no tiene WebGL2. */
-export function crearParedes(canvas: HTMLCanvasElement, colores: [number, number, number][]) {
+export function crearParedes(canvas: HTMLCanvasElement) {
+  const colores = new Float32Array(MAX_COLORES * 3);
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
@@ -176,9 +177,7 @@ export function crearParedes(canvas: HTMLCanvasElement, colores: [number, number
     for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uLuz', 'uCam', 'uCaja', 'uInicio', 'uPiezas', 'uMarco', 'uColor']) {
       u[n] = gl.getUniformLocation(prog, n);
     }
-    const plano = new Float32Array(MAX_COLORES * 3);
-    colores.slice(0, MAX_COLORES).forEach((c, i) => plano.set(c, i * 3));
-    gl.uniform3fv(u.uColor, plano);
+    gl.uniform3fv(u.uColor, colores);
     return true;
   };
   if (!preparar()) return null;
@@ -188,6 +187,11 @@ export function crearParedes(canvas: HTMLCanvasElement, colores: [number, number
   canvas.addEventListener('webglcontextrestored', preparar);
 
   return {
+    /** El color de cada pieza, para su halo y su reflejo. */
+    colorear(lista: [number, number, number][]) {
+      lista.slice(0, MAX_COLORES).forEach((c, i) => colores.set(c, i * 3));
+      gl.uniform3fv(u.uColor, colores);
+    },
     /** luz: 1 = sala encendida, 0 = a oscuras. escala: píxeles reales por píxel de página. */
     dibujar(m: Medidas, cam: Camara, v: Vista, escala: number, luz: number) {
       const w = Math.round(v.w * escala), h = Math.round(v.h * escala);

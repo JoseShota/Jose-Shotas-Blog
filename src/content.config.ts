@@ -1,4 +1,5 @@
 // Colecciones que Astro lee de los archivos que escribe el editor (Keystatic).
+import { readdirSync } from 'node:fs';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
@@ -145,6 +146,31 @@ const museo = defineCollection({
   }),
 });
 
+// Las escribe scripts/instagram.mjs (tarea automática de GitHub); no se editan a mano.
+const publicaciones = yaml('instagram');
+const instagram = defineCollection({
+  loader: {
+    ...publicaciones,
+    // con la carpeta vacía, Astro conserva en caché las publicaciones borradas y el sitio no se construye
+    load: async (ctx) => {
+      const archivos = readdirSync(new URL('src/content/instagram/', ctx.config.root));
+      if (!archivos.some((f) => f.endsWith('.yaml'))) return ctx.store.clear();
+      return publicaciones.load(ctx);
+    },
+  },
+  schema: ({ image }) =>
+    z.object({
+      fecha: z.coerce.date(),
+      usuario: z.string(),
+      enlace: z.string().url(),
+      tipo: z.enum(['foto', 'album', 'reel']),
+      texto: z.string().default(''),
+      alt: z.string().default(''),
+      color: z.array(z.number()).length(3),
+      imagenes: z.array(image()).min(1),
+    }),
+});
+
 const ajustes = defineCollection({
   loader: yaml('ajustes'),
   schema: z.object({
@@ -159,4 +185,4 @@ const sobre = defineCollection({
   schema: z.object({ titulo: z.string() }),
 });
 
-export const collections = { bitacora, cine, cineEn, libros, librosEn, estudio, recomendaciones, curaduria, museo, ajustes, sobre };
+export const collections = { bitacora, cine, cineEn, libros, librosEn, estudio, recomendaciones, curaduria, museo, instagram, ajustes, sobre };
