@@ -2,13 +2,13 @@
 // La sala del Museo: un pasillo que se recorre caminando.
 //   src/lib/museo/paredes.ts    dibuja paredes, piso, luz y reflejos
 //   src/lib/museo/recorrido.ts  mueve la cámara
-//   src/lib/museo/sala.ts       une todo: piezas, botones, teclado, dedo y mouse
+//   src/lib/museo/sala.ts       une todo: piezas, botones, teclado y dedo
 // Las piezas son HTML real (se leen, se enfocan y se tocan) colgado en la pared.
 import type { Lang } from '../lib/i18n';
-import type { Color, Pieza, Sala } from '../lib/museo/pieza';
+import type { Color, Pieza } from '../lib/museo/pieza';
 
-interface Props { salas: { nombre: Sala; piezas: Pieza[]; colores: (Color | null)[]; cuenta?: string }[]; lang: Lang }
-const { salas, lang } = Astro.props;
+interface Props { piezas: Pieza[]; colores: (Color | null)[]; lang: Lang }
+const { piezas, colores, lang } = Astro.props;
 const es = lang === 'es';
 const t = {
   intro: es ? '>> ACCEDIENDO AL ARCHIVO...' : '>> ACCESSING ARCHIVE...',
@@ -28,51 +28,41 @@ const t = {
   enter: es ? 'Entrar a la sala' : 'Enter the hall',
   watch: es ? 'Ver video' : 'Watch video',
   post: es ? 'Ver publicación' : 'View post',
-  introIg: es ? '>> ACCEDIENDO A INSTAGRAM...' : '>> ACCESSING INSTAGRAM...',
-  scrollIg: es ? 'Desliza hacia abajo para ver las publicaciones de' : 'Scroll down to see the posts by',
-  ir_instagram: es ? 'Sala de Instagram' : 'Instagram hall',
-  ir_videos: es ? 'Sala de videos' : 'Video hall',
   restart: es ? 'Volver a la entrada' : 'Back to the entrance',
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<div class="hall is-entry" data-hall data-textos={JSON.stringify(t)}>
+<div class="hall is-entry" data-hall data-textos={JSON.stringify(t)} data-piezas={JSON.stringify(piezas)} data-colores={JSON.stringify(colores)}>
   <div class="hall-view">
     <canvas class="hall-room" aria-hidden="true"></canvas>
     <div class="hall-scene">
-      {salas.map(({ nombre, piezas, colores }, j) => (
-        <ol class="hall-list" data-sala={nombre} data-piezas={JSON.stringify(piezas)} data-colores={JSON.stringify(colores)} hidden={j > 0}>
-          {piezas.map((v, i) => (
-            <li class:list={['piece', `is-${v.tipo}`]} data-piece={i}>
-              <button type="button" class="piece-frame" data-open={i} aria-label={`${t.inspect} ${v.titulo}${v.alt ? `. ${v.alt}` : ''}`}>
-                <img src={v.imagen} alt="" loading={j === 0 && i < 2 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
-                {v.tipo === 'video' || v.formato === 'reel' ? <span class="piece-play" aria-hidden="true">▶</span> : null}
-                {v.formato === 'album' && <span class="piece-count" aria-hidden="true">1/{v.imagenes!.length}</span>}
-                <span class="inspect-hint" aria-hidden="true">{t.inspect}</span>
-              </button>
-              <div class="piece-label">
-                <span class="index-marker">No. {pad(v.n)}</span>
-                <h2>{v.titulo}</h2>
-                <p lang={v.idioma}>{v.texto}</p>
-                <button type="button" class="piece-more" data-open={i} data-leer hidden aria-label={`${t.more} ${v.titulo}`}>{t.more}</button>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ))}
+      <ol class="hall-list">
+        {piezas.map((v, i) => (
+          <li class:list={['piece', `is-${v.tipo}`]} data-piece={i}>
+            <button type="button" class="piece-frame" data-open={i} aria-label={`${t.inspect} ${v.titulo}${v.alt ? `. ${v.alt}` : ''}`}>
+              <img src={v.imagen} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+              {v.tipo === 'video' || v.formato === 'reel' ? <span class="piece-play" aria-hidden="true">▶</span> : null}
+              {v.formato === 'album' && <span class="piece-count" aria-hidden="true">1/{v.imagenes!.length}</span>}
+              <span class="inspect-hint" aria-hidden="true">{t.inspect}</span>
+            </button>
+            <div class="piece-label">
+              <span class="index-marker">No. {pad(v.n)}{v.tipo === 'foto' && ' · Instagram'}</span>
+              <h2>{v.titulo}</h2>
+              <p lang={v.idioma}>{v.texto}</p>
+              <button type="button" class="piece-more" data-open={i} data-leer hidden aria-label={`${t.more} ${v.titulo}`}>{t.more}</button>
+            </div>
+          </li>
+        ))}
+      </ol>
       <p class="end-marker">{t.end}</p>
     </div>
   </div>
 
   <div class="hall-front">
     <div class="hall-intro">
-      {salas.map(({ nombre, cuenta }, j) => (
-        <div data-letrero={nombre} hidden={j > 0}>
-          <h2>{nombre === 'videos' ? t.intro : t.introIg}</h2>
-          <p>{nombre === 'videos' ? t.scroll : `${t.scrollIg} @${cuenta}.`}</p>
-        </div>
-      ))}
+      <h2>{t.intro}</h2>
+      <p>{t.scroll}</p>
       <p class="hall-keys"><kbd>←</kbd> <kbd>→</kbd> {t.keys}</p>
       <div class="arrow" aria-hidden="true">↓</div>
     </div>
@@ -85,9 +75,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <span class="hud-line" aria-hidden="true">
         <span class="hud-fill"></span>
         <span class="hud-ticks"></span>
-        <svg class="hud-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+        <span class="hud-cursor"><svg class="hud-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg></span>
       </span>
-      <input type="range" min="0" max={salas[0].piezas.length + 1} step="1" value="0" aria-label={t.slider} />
+      <input type="range" min="0" max={piezas.length + 1} step="1" value="0" aria-label={t.slider} />
       <span class="hud-pos" aria-hidden="true">{t.entrance}</span>
     </div>
     <button type="button" class="hud-btn hud-main" data-principal>{t.enter}</button>
@@ -114,31 +104,29 @@ const pad = (n: number) => String(n).padStart(2, '0');
      así que los textos se ven nítidos y con su tamaño real. */
   .hall { --k: 1; --abajo: calc(1rem + env(safe-area-inset-bottom)); --fs: clamp(14px, calc(var(--k) * 16px), 21px); touch-action: pan-y; }
   .hall-view { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; z-index: 1; background: #070707; user-select: none; -webkit-user-select: none; }
-  .hall-room, .hall-scene { transition: opacity 0.3s; }
-  .hall-view.is-dark .hall-room, .hall-view.is-dark .hall-scene { opacity: 0; }
   .hall-room { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hall-scene { position: absolute; left: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
   .hall-list { list-style: none; margin: 0; padding: 0; transform-style: preserve-3d; }
-  .hall-list[hidden] { display: none; }
 
   /* --- Pieza colgada: marco + cédula --- */
   .piece {
-    position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden;
+    /* will-change: cada pieza se pinta una sola vez, al tamaño en que se lee, y luego solo se mueve */
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; will-change: transform; contain: layout style;
     display: grid; grid-template-columns: calc(var(--k) * 620px) calc(var(--k) * 394px); gap: calc(var(--k) * 46px); align-items: center;
   }
   .piece-frame {
     position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: calc(var(--k) * 11px);
-    background: #050505; border: 2px solid #4a4a4a; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.3s;
+    background: #050505; border: 2px solid #4a4a4a; font: inherit; color: inherit; cursor: pointer;
   }
   .piece-frame img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
   .piece-frame:hover, .piece.is-current .piece-frame { border-color: var(--color-highlight); }
   .piece-frame:focus-visible, .piece-more:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 5px; }
   .is-foto .piece-frame { aspect-ratio: 4 / 5; }
-  .piece.is-foto { grid-template-columns: calc(var(--k) * 440px) calc(var(--k) * 394px); }
+  .piece.is-foto { grid-template-columns: calc(var(--k) * var(--foto) * 1px) calc(var(--k) * 394px); }
   .piece-count { position: absolute; right: calc(var(--k) * 24px); top: calc(var(--k) * 24px); padding: 0.15rem 0.5rem; font: 13px var(--font-mono); background: rgba(0, 0, 0, 0.82); color: var(--color-text-light); }
   .piece-play, .inspect-hint {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap;
-    color: #4fc3d2; background: rgba(0, 0, 0, 0.82); border: 1px dashed var(--color-highlight); opacity: 0; transition: opacity 0.25s;
+    color: #4fc3d2; background: rgba(0, 0, 0, 0.82); border: 1px dashed var(--color-highlight); opacity: 0;
   }
   .piece-play { width: 64px; height: 64px; display: grid; place-items: center; font-size: 24px; }
   .inspect-hint { font: bold 15px var(--font-mono); padding: 10px 16px; }
@@ -166,8 +154,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .hall-front { position: fixed; z-index: 3; inset: 0 0 auto; height: 100vh; height: 100svh; pointer-events: none; }
   .hall-intro {
     position: absolute; left: 50%; top: max(calc(var(--letrero, 160px) + 1rem), 40%); transform: translateX(-50%);
-    width: min(92vw, 34rem); text-align: center;
+    width: min(92vw, 34rem); text-align: center; transition: opacity 0.2s, visibility 0.2s;
   }
+  .hall-intro.is-off { opacity: 0; visibility: hidden; }
   .hall-intro h2, .hall-intro p { width: fit-content; margin: 0 auto; background: var(--color-bg); }
   .hall-intro h2 { padding: 0.5rem 0.8rem; font-size: 1rem; border: 1px solid var(--color-highlight); color: #4fc3d2; }
   .hall-intro p { padding: 0.45rem 0.8rem; }
@@ -198,19 +187,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .hall-out { position: absolute; left: 1rem; top: calc(1rem + env(safe-area-inset-top)); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
   .hall.is-inside .hall-out { opacity: 1; visibility: visible; }
 
-  .hall-hud, .hall-out { transition: opacity 0.3s, visibility 0.3s; }
-  .hall.is-near .hall-hud, .hall.is-near .hall-out { opacity: 0; }
   .hall-hud {
     position: fixed; z-index: 4; left: 50%; bottom: var(--abajo); transform: translateX(-50%);
-    display: flex; align-items: stretch; gap: 0.6rem;
+    display: flex; align-items: stretch; gap: 0.6rem; pointer-events: none; /* el hueco no tapa el botón Entrada */
   }
   /* deja libre el reproductor de música cuando está abierto */
   :global(body:has(.gp)) .hall { --abajo: calc(76px + env(safe-area-inset-bottom)); }
-  .hud-bar { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0 1.1rem; background: rgba(5, 5, 5, 0.92); border: 1px solid #3a3a3a; }
+  .hud-bar { position: relative; pointer-events: auto; display: flex; align-items: center; gap: 1rem; padding: 0 1.1rem; background: rgba(5, 5, 5, 0.92); border: 1px solid #3a3a3a; }
   .hud-line { position: relative; width: clamp(150px, 20vw, 280px); height: 2px; background: #4a4a4a; }
-  .hud-fill { position: absolute; inset: 0; background: var(--color-highlight); transform-origin: 0 0; transform: scaleX(var(--avance, 0)); }
+  .hud-fill { position: absolute; inset: 0; background: var(--color-highlight); transform-origin: 0 0; transform: scaleX(var(--avance, 0)); will-change: transform; }
   .hud-ticks { position: absolute; inset: -3px 0; background: repeating-linear-gradient(90deg, #7a7a7a 0 1px, transparent 1px calc((100% - 1px) / var(--tramos, 8))); }
-  .hud-star { position: absolute; top: 50%; left: calc(var(--avance, 0) * 100%); width: 20px; height: 20px; transform: translate(-50%, -50%); fill: #4fc3d2; stroke: #050505; stroke-width: 1.5; }
+  .hud-cursor { position: absolute; inset: 0; transform: translateX(calc(var(--avance, 0) * 100%)); will-change: transform; }
+  .hud-star { position: absolute; top: 50%; left: 0; width: 20px; height: 20px; transform: translate(-50%, -50%); fill: #4fc3d2; stroke: #050505; stroke-width: 1.5; }
   .hud-bar input { position: absolute; left: 1.1rem; top: 0; width: clamp(150px, 20vw, 280px); height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
   .hud-bar:has(input:focus-visible) { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
   .hud-pos { min-width: 5rem; text-align: center; font-size: 0.85rem; color: #b4b4b4; }
@@ -230,7 +218,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   @media (max-aspect-ratio: 17/20) {
     .hall { --fs: clamp(14px, calc(var(--k) * 26px), 21px); }
     .piece { grid-template-columns: calc(var(--k) * 640px); gap: calc(var(--k) * 28px); }
-    .piece.is-foto { grid-template-columns: calc(var(--k) * 560px); }
+    .piece.is-foto { grid-template-columns: calc(var(--k) * 640px); }
+    .is-foto .piece-frame { width: calc(var(--k) * var(--foto) * 1px); justify-self: center; }
     .end-marker { font-size: calc(var(--k) * 40px); }
     .hall-hud { width: min(100vw - 1.5rem, 640px); display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0.5rem; }
     .hud-bar { grid-column: 1 / -1; grid-row: 1; min-height: 44px; }

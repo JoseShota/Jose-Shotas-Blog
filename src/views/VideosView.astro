@@ -5,7 +5,7 @@ import VideoDialog from '../components/VideoDialog.astro';
 import VideoDeck from '../components/VideoDeck.jsx';
 import { getCollection } from 'astro:content';
 import { youtubeId, colorDeMiniatura } from '../lib/youtube';
-import type { Color, Pieza, Sala } from '../lib/museo/pieza';
+import type { Color, Pieza } from '../lib/museo/pieza';
 import { getImage } from 'astro:assets';
 import { SECTIONS, formatDate, type Lang } from '../lib/i18n';
 
@@ -16,7 +16,6 @@ const copy = {
     deck: ">> MAZO VIRTUAL",
     swipe: "Desliza las tarjetas para recorrer el archivo.",
     views: "Forma de ver el museo",
-    rooms: "Sala",
     hallView: "Sala",
     deckView: "Mazo",
     description: "El museo audiovisual de Jose Shōta: una sala virtual de videos, nostalgia y vaporwave.",
@@ -25,22 +24,21 @@ const copy = {
     deck: ">> VIRTUAL DECK",
     swipe: "Swipe cards to browse the archive.",
     views: "How to view the museum",
-    rooms: "Hall",
     hallView: "Hall",
     deckView: "Deck",
     description: "Jose Shōta's audiovisual museum: a virtual hall of videos, nostalgia and vaporwave.",
   },
 }[lang];
 
-const videos: Pieza[] = (await getCollection('museo'))
+type Suelta = Omit<Pieza, 'n'>;
+const videos: Suelta[] = (await getCollection('museo'))
   .sort((a, b) => a.data.orden - b.data.orden)
-  .map((v, i) => {
+  .map((v) => {
     const id = youtubeId(v.data.youtube) || v.data.youtube;
     const enIngles = lang === 'en' && v.data.descripcionEn;
     return {
       tipo: 'video',
       id,
-      n: i + 1,
       titulo: v.data.titulo,
       texto: enIngles || v.data.descripcion,
       // los textos personales se quedan en español; así el lector de pantalla los pronuncia bien
@@ -51,34 +49,36 @@ const videos: Pieza[] = (await getCollection('museo'))
 // El color de cada video tiñe la pared y se refleja en el piso
 const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
 
-// La sala de Instagram aparece sola en cuanto la tarea automática trae publicaciones
+// Las publicaciones de Instagram las trae la tarea automática (scripts/instagram.mjs)
 const publicaciones = (await getCollection('instagram')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
 const web = async (src: ImageMetadata, width: number) => {
   const { src: url, attributes } = await getImage({ src, width: Math.min(width, src.width), format: 'webp' });
   return { src: url, w: Number(attributes.width), h: Number(attributes.height) };
 };
-const fotos: Pieza[] = await Promise.all(publicaciones.map(async ({ id, data }, i) => ({
+const fotos: Suelta[] = await Promise.all(publicaciones.map(async ({ id, data }) => ({
   tipo: 'foto' as const,
   formato: data.tipo,
   id,
-  n: i + 1,
   titulo: formatDate(data.fecha, lang, { month: 'long', timeZone: 'America/Cancun' }),
   texto: data.texto,
   idioma: 'es' as const,
-  imagen: (await web(data.imagenes[0], 900)).src,
+  imagen: (await web(data.imagenes[0], 720)).src,
   imagenes: await Promise.all(data.imagenes.map((x) => web(x, 1440))),
   alt: data.alt,
   enlace: data.enlace,
 })));
 
-const salas: { nombre: Sala; piezas: Pieza[]; colores: (Color | null)[]; cuenta?: string }[] = [
-  { nombre: 'videos', piezas: videos, colores },
-  ...(fotos.length ? [{ nombre: 'instagram' as const, piezas: fotos, colores: publicaciones.map((p) => p.data.color as Color), cuenta: publicaciones[0].data.usuario }] : []),
-];
+// Todo cuelga en el mismo pasillo: las publicaciones, de la más nueva a la más vieja,
+// se reparten parejo entre los videos, que conservan su orden
+const colgadas = [
+  ...videos.map((pieza, i) => ({ pieza, color: colores[i] as Color | null, lugar: i / videos.length })),
+  ...fotos.map((pieza, i) => ({ pieza, color: publicaciones[i].data.color as Color, lugar: (i + 0.5) / fotos.length })),
+].sort((a, b) => a.lugar - b.lugar);
+const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }));
 ---
 
 <BaseLayout title={SECTIONS.videos[lang]} lang={lang} section="videos" description={copy.description} fullWidth={true}>
-  <div class="museo" data-museo data-vista="sala" data-coleccion="videos" data-salas={salas.map((x) => x.nombre).join()}>
+  <div class="museo" data-museo data-vista="sala">
     {/* Quien pide menos movimiento entra al mazo; la última elección se recuerda */}
     <script is:inline data-astro-rerun>
       (() => {
@@ -87,8 +87,6 @@ const salas: { nombre: Sala; piezas: Pieza[]; colores: (Color | null)[]; cuenta?
         try { vista = localStorage.getItem('museo-vista'); } catch {}
         if (vista !== 'sala' && vista !== 'mazo') vista = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'mazo' : 'sala';
         museo.dataset.vista = vista;
-        const sala = new URLSearchParams(location.search).get('sala');
-        if (museo.dataset.salas.split(',').includes(sala)) museo.dataset.coleccion = sala;
       })();
     </script>
     <div class="vistas">
@@ -96,22 +94,16 @@ const salas: { nombre: Sala; piezas: Pieza[]; colores: (Color | null)[]; cuenta?
         <button class="chip" type="button" data-ver="sala" aria-pressed="true">{copy.hallView}</button>
         <button class="chip" type="button" data-ver="mazo" aria-pressed="false">{copy.deckView}</button>
       </div>
-      {salas.length > 1 && (
-        <div class="chip-row" role="group" aria-label={copy.rooms}>
-          <button class="chip" type="button" data-sala-ver="videos" aria-pressed="true">Videos</button>
-          <button class="chip" type="button" data-sala-ver="instagram" aria-pressed="false">Instagram</button>
-        </div>
-      )}
     </div>
 
-    <div class="vista-sala"><VideoHall salas={salas} lang={lang} /></div>
+    <div class="vista-sala"><VideoHall piezas={piezas} colores={colgadas.map((x) => x.color)} lang={lang} /></div>
 
     <div class="vista-mazo">
       <div class="deck-header">
         <h2>{copy.deck}</h2>
         <p>{copy.swipe}</p>
       </div>
-      <VideoDeck client:load salas={salas.map(({ nombre, piezas }) => ({ nombre, piezas }))} lang={lang} />
+      <VideoDeck client:load piezas={piezas} lang={lang} />
     </div>
   </div>
   <VideoDialog lang={lang} />
@@ -130,22 +122,6 @@ const salas: { nombre: Sala; piezas: Pieza[]; colores: (Color | null)[]; cuenta?
       marcar();
     }));
     marcar();
-
-    // Videos o Instagram: la sala y el mazo escuchan el mismo aviso
-    const salas = [...museo.querySelectorAll<HTMLButtonElement>('[data-sala-ver]')];
-    const elegir = (nombre: string) => {
-      museo.dataset.coleccion = nombre;
-      salas.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.salaVer === nombre)));
-      const url = new URL(location.href);
-      nombre === 'videos' ? url.searchParams.delete('sala') : url.searchParams.set('sala', nombre);
-      history.replaceState(history.state, '', url);
-      window.dispatchEvent(new CustomEvent('museo:coleccion', { detail: nombre }));
-    };
-    salas.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.salaVer!)));
-    if (salas.length) elegir(museo.dataset.coleccion!);
-    const pedir = (e: Event) => elegir((e as CustomEvent<string>).detail);
-    window.addEventListener('museo:pedir', pedir);
-    document.addEventListener('astro:before-swap', () => window.removeEventListener('museo:pedir', pedir), { once: true });
   });
 </script>
 

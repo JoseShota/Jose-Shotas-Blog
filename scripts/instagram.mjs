@@ -16,7 +16,7 @@ import { colorDominante } from '../src/lib/color.mjs';
 
 const API = process.env.INSTAGRAM_API || 'https://graph.instagram.com';
 const VERSION = 'v26.0';
-const CUANTAS = 24;
+const CUANTAS = 12; // más alargan el pasillo y lo hacen pesado
 const FOTOS_POR_ALBUM = 10;
 const TEXTOS = 'src/content/instagram';
 const FOTOS = 'src/assets/instagram';
