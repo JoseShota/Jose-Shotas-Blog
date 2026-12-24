@@ -41,6 +41,7 @@ const cine = defineCollection({
       vista: z.coerce.date(),
       calificacion,
       poster: image().optional().nullable(),
+      frase: z.string().optional().default(''),
       idioma,
       borrador,
     }),
