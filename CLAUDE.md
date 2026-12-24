@@ -1,6 +1,38 @@
 # joseshota.net: guía para Claude
 
-Sitio personal de Jose Shōta. Está hecho en Astro y Vercel lo publica solo con cada push a `main`. Jose casi siempre trabaja por voz: respuestas cortas, sin rutas de archivos ni código, y una pregunta a la vez.
+Sitio personal de Jose Shōta, bilingüe (español e inglés). Está hecho en Astro y Vercel lo publica solo con cada push a `main`. Jose también edita desde `/keystatic`.
+
+## Cómo trabajamos
+
+Jose trabaja por voz: conversa y tú actualizas el sitio.
+
+- Respuestas cortas, sin rutas de archivos ni código, y una pregunta a la vez.
+- Escribe como él habla. Ordena sus palabras, no las adornes, y no agregues opiniones que no haya dicho.
+- El dictado confunde nombres. Verifica títulos, autores y personajes, y dile qué corregiste.
+- Si corrige cómo quedó algo, cambia el texto y agrega la regla a esta guía para la próxima vez.
+- Si pide varias cosas, hazlas en orden y avísale cuando cada una esté lista.
+- Este repositorio es público: no guardes aquí nada privado.
+
+## Las secciones
+
+Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos exactos están en `keystatic.config.ts`. Las entradas `ejemplo-*` y `manual-de-formatos` son muestras en borrador: no las publiques.
+
+| Sección | Carpeta | Qué va ahí | Qué preguntarle si falta |
+| --- | --- | --- | --- |
+| Bitácora | `bitacora` | Ideas, ensayos y poemas | Título y "estado mental": archivo, brillo, sombra o glitch |
+| Cinemateca | `cine` | Películas vistas | Calificación, cuándo la vio, qué se le quedó |
+| Biblioteca | `libros` | Lo que lee y leyó | Avance en %, fechas, calificación al terminar, citas con página |
+| Estudio | `estudio` | Su plan de aprendizaje | Tema, área, avance en %, recursos |
+| Recomendaciones | `recomendaciones` | Música, cine, libros, lugares, sitios, objetos | Por qué lo recomienda |
+| Curaduría | `curaduria` (YAML) | Colecciones de música | Por qué está cada canción |
+| Museo | `museo` (YAML) | Videos | Enlace de YouTube |
+| Lobby y Sobre | `ajustes`, `sobre` | Bienvenida y presentación | |
+
+- **Poemas:** respeta cada palabra, cada verso y su puntuación. Un salto de verso se escribe con `\` al final de la línea. No corrijas ni traduzcas si no lo pide.
+- **Libros:** al avanzar, actualiza la misma entrada. `estado` es `leyendo`, `terminado`, `abandonado` o `por-leer`. La calificación solo se muestra cuando ya no está leyéndolo.
+- **Estudio:** `estado` es `explorando`, `en-curso`, `dominado` o `pausa`.
+- **Traducir un texto de la Bitácora:** crea otra entrada con el otro `idioma` y `traduccionDe` apuntando a la original.
+- **Imágenes:** usa las que él adjunte, en `src/assets/<carpeta>/<slug>/`.
 
 ## Cinemateca (películas)
 
@@ -39,11 +71,23 @@ Cada reseña genera sola tres imágenes al construir el sitio: historia, publica
 
 1. Trae lo último de `main`: Jose también edita desde `/keystatic`.
 2. Corre `npm ci` (la primera vez) y `npm run build`.
-3. Léele la reseña y la calificación, y publica cuando diga que sí.
-4. Haz push a `main`, espera a que Vercel termine y revisa la página en https://www.joseshota.net/cine.
+3. Léele el texto nuevo y publica cuando diga que sí.
+4. Haz push a `main`, espera a que Vercel termine y revisa la página en https://www.joseshota.net.
 
 No cambies el diseño, el código ni otras secciones si no lo pide.
 
-## Recomendaciones de películas
+## Qué película ver
 
 Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de gustos. Antes de recomendar algo, verifica que esté disponible en México en los servicios que él mencione. Si no lo puedes confirmar, dilo.
+
+## Pendientes
+
+Actualiza esta lista al terminar algo.
+
+- [ ] Reseñas en inglés: las siete están listas en la rama `resenas-en-ingles`, sin publicar. Falta que Jose las apruebe.
+- [ ] Jose tiene observaciones sobre cómo quedaron redactadas sus reseñas. Pregúntale y ajusta los textos.
+- [ ] Mostrar la música que escucha en este momento y sus estadísticas. Primero, pregúntale qué servicio usa. Las llaves de acceso van en Vercel, nunca en el repositorio.
+- [ ] Biblioteca: lo que está leyendo y calificaciones de libros.
+- [ ] Bitácora: publicar ideas y poemas.
+- [ ] Recomendaciones y plan de estudio: las primeras entradas.
+- [ ] Probar los botones de compartir en su teléfono con Instagram.
