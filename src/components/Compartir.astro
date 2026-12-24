@@ -1,0 +1,111 @@
+---
+// Botones para compartir una reseña. En el celular abren el menú de compartir
+// con la imagen lista (Instagram, WhatsApp…) y copian el enlace, para pegarlo
+// en el sticker de enlace. En computadora descargan la imagen.
+import { tarjetaUrl } from '../lib/tarjeta';
+import type { Lang } from '../lib/i18n';
+
+interface Props { id: string; titulo: string; lang: Lang; url: string }
+const { id, titulo, lang, url } = Astro.props;
+const es = lang === 'es';
+const t = {
+  kicker: es ? 'compartir' : 'share',
+  historia: es ? 'Historia' : 'Story',
+  publicacion: es ? 'Publicación' : 'Post',
+  enlace: es ? 'Copiar enlace' : 'Copy link',
+  compartida: es ? 'Enlace copiado: pégalo en el sticker de enlace.' : 'Link copied: paste it in the link sticker.',
+  descargada: es ? 'Imagen descargada y enlace copiado.' : 'Image downloaded and link copied.',
+  copiado: es ? 'Enlace copiado.' : 'Link copied.',
+  copiaFallo: es ? 'No se pudo copiar. El enlace es:' : 'Could not copy. The link is:',
+  otraVez: es ? 'Imagen lista. Toca otra vez para compartir.' : 'Image ready. Tap again to share.',
+  error: es ? 'No se pudo cargar la imagen. Intenta de nuevo.' : 'Could not load the image. Try again.',
+};
+---
+<section class="compartir" data-compartir data-url={url} data-textos={JSON.stringify(t)} aria-label={t.kicker}>
+  <span class="kicker" aria-hidden="true">&gt; {t.kicker}</span>
+  <div class="chip-row">
+    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'historia')} data-nombre={`${id}-historia.jpg`} aria-label={`${t.historia}: ${titulo}`}>{t.historia}</button>
+    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'publicacion')} data-nombre={`${id}-publicacion.jpg`} aria-label={`${t.publicacion}: ${titulo}`}>{t.publicacion}</button>
+    <button class="chip" type="button" data-copiar>{t.enlace}</button>
+  </div>
+  <p class="estado" role="status" aria-live="polite"></p>
+</section>
+<style>
+  .compartir { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px dashed var(--color-line); max-width: 68ch; }
+  .kicker { display: block; color: var(--color-highlight); font-size: 0.9rem; margin-bottom: 0.8rem; }
+  .chip-row { margin-bottom: 0.7rem; }
+  .chip { padding: 0.65rem 1rem; }
+  .estado { margin: 0; min-height: 1.6em; font-size: 0.8rem; color: var(--color-text-accent); overflow-wrap: anywhere; }
+</style>
+<script>
+  function iniciar(caja: HTMLElement) {
+    if (caja.dataset.listo) return;
+    caja.dataset.listo = '1';
+    const t = JSON.parse(caja.dataset.textos!);
+    const url = caja.dataset.url!;
+    const estado = caja.querySelector<HTMLElement>('.estado')!;
+    const decir = (texto: string) => { estado.textContent = texto; };
+    const copiar = async () => {
+      try { await navigator.clipboard.writeText(url); return true; } catch { return false; }
+    };
+
+    const probe = new File([new Uint8Array(1)], 'x.jpg', { type: 'image/jpeg' });
+    const tactil = window.matchMedia('(pointer: coarse)').matches;
+    const comparte = tactil && !!navigator.canShare?.({ files: [probe] });
+
+    // El menú de compartir exige responder al toque de inmediato, así que las
+    // imágenes se preparan en cuanto los botones se acercan a la pantalla.
+    const listas = new Map<string, File>();
+    const preparar = async (b: HTMLButtonElement) => {
+      const src = b.dataset.imagen!;
+      const previa = listas.get(src);
+      if (previa) return previa;
+      const r = await fetch(src);
+      if (!r.ok) throw new Error(String(r.status));
+      const archivo = new File([await r.blob()], b.dataset.nombre!, { type: 'image/jpeg' });
+      listas.set(src, archivo);
+      return archivo;
+    };
+    const botones = [...caja.querySelectorAll<HTMLButtonElement>('button[data-imagen]')];
+    if (comparte) {
+      const io = new IntersectionObserver((e) => {
+        if (!e.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        botones.forEach((b) => preparar(b).catch(() => {}));
+      }, { rootMargin: '600px' });
+      io.observe(caja);
+    }
+
+    const compartir = async (archivo: File) => {
+      const copiado = copiar(); // antes de abrir el menú
+      try {
+        // Solo la imagen: si se manda también texto, Instagram no ofrece Historias
+        await navigator.share({ files: [archivo] });
+        decir((await copiado) ? t.compartida : `${t.copiaFallo} ${url}`);
+      } catch (e) {
+        if ((e as Error).name === 'NotAllowedError') decir(t.otraVez);
+        else if ((e as Error).name !== 'AbortError') decir(t.error);
+      }
+    };
+
+    botones.forEach((b) => b.addEventListener('click', async () => {
+      const lista = listas.get(b.dataset.imagen!);
+      if (comparte && lista) return compartir(lista);
+      try {
+        const copiado = comparte ? null : copiar();
+        const archivo = await preparar(b);
+        if (comparte) return compartir(archivo);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(archivo);
+        a.download = archivo.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+        decir((await copiado) ? t.descargada : `${t.copiaFallo} ${url}`);
+      } catch { decir(t.error); }
+    }));
+    caja.querySelector('[data-copiar]')!.addEventListener('click', async () => {
+      decir((await copiar()) ? t.copiado : `${t.copiaFallo} ${url}`);
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-compartir]').forEach(iniciar));
+</script>

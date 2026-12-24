@@ -2,6 +2,8 @@
 // Página de detalle para películas, libros y temas de estudio.
 import Layout from '../layouts/Layout.astro';
 import Rating from '../components/Rating.astro';
+import Compartir from '../components/Compartir.astro';
+import { tarjetaUrl, fraseDe } from '../lib/tarjeta';
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import { localize, ui, formatDate, SECTIONS, LANG_TAG, type Lang } from '../lib/i18n';
@@ -40,8 +42,8 @@ const showRating = kind === 'cine' || (kind === 'libros' && d.estado !== 'leyend
 const showProgress = kind === 'estudio' || (kind === 'libros' && d.estado === 'leyendo');
 const sectionKey = kind as 'cine' | 'libros' | 'estudio';
 ---
-<Layout title={title} lang={lang} section={sectionKey} heading={false} image={image?.src}
-  description={kind === 'cine' ? `${title}${d.anio ? ` (${d.anio})` : ''} — ${SECTIONS.cine[lang]}` : undefined}>
+<Layout title={title} lang={lang} section={sectionKey} heading={false} image={kind === 'cine' ? tarjetaUrl(entry.id, 'enlace') : image?.src}
+  description={kind === 'cine' ? fraseDe(entry as CollectionEntry<'cine'>) || `${title}${d.anio ? ` (${d.anio})` : ''} — ${SECTIONS.cine[lang]}` : undefined}>
   <article class="record">
     <a class="back-link" href={localize(SECTIONS[sectionKey].path, lang)}>← {SECTIONS[sectionKey][lang]}</a>
     <div class:list={['record-head', { 'has-image': image }]}>
@@ -65,6 +67,8 @@ const sectionKey = kind as 'cine' | 'libros' | 'estudio';
     <div class="prose" lang={d.idioma === 'mix' ? undefined : d.idioma}>
       <Content />
     </div>
+
+    {kind === 'cine' && <Compartir id={entry.id} titulo={title} lang={lang} url={new URL(localize(`/cine/${entry.id}`, lang), Astro.site).href} />}
 
     {kind === 'libros' && d.citas.length > 0 && (
       <section class="quotes">
