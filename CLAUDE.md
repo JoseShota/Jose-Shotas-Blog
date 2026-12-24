@@ -87,7 +87,7 @@ Actualiza esta lista al terminar algo.
 
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
 - [ ] **Lo siguiente:** mostrar en el sitio la música que escucha, con su cuenta de Last.fm. El plan y las preguntas para empezar están en `docs/musica-lastfm.md`.
-- [ ] Biblioteca: lo que está leyendo y calificaciones de libros.
+- [x] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [ ] Bitácora: publicar ideas y poemas.
 - [ ] Recomendaciones y plan de estudio: las primeras entradas.
 - [ ] Probar los botones de compartir en su teléfono con Instagram.
