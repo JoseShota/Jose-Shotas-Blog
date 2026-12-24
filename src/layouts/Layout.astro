@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { getCollection } from 'astro:content';
 import GlobalPlayer from '../components/player/GlobalPlayer.jsx';
+import { mediaUrl } from '../lib/player.js';
 import { SITE, SECTIONS, NAV_GROUPS, localize, unlocalize, ui, type Lang, type SectionKey } from '../lib/i18n';
 
 interface Props {
@@ -45,7 +46,7 @@ const curaduria = await getCollection('curaduria');
 const playerCollections = Object.fromEntries(
   curaduria.map((c) => [c.data.pistas, {
     title: lang === 'en' && c.data.tituloEn ? c.data.tituloEn : c.data.titulo,
-    cover: c.data.portadaUrl,
+    cover: mediaUrl(c.data.portadaUrl),
   }])
 );
 ---
