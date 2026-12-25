@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/eco/(.*)", "destination": "https://media.joseshota.net/$1" }
+  ]
+}

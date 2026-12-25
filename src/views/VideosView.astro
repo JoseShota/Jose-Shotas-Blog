@@ -18,6 +18,7 @@ const copy = {
     views: "Forma de ver el museo",
     hallView: "Sala",
     deckView: "Mazo",
+    music: "Música",
     description: "El museo audiovisual de Jose Shōta: una sala virtual de videos, nostalgia y vaporwave.",
   },
   en: {
@@ -26,6 +27,7 @@ const copy = {
     views: "How to view the museum",
     hallView: "Hall",
     deckView: "Deck",
+    music: "Music",
     description: "Jose Shōta's audiovisual museum: a virtual hall of videos, nostalgia and vaporwave.",
   },
 }[lang];
@@ -94,6 +96,7 @@ const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }))
         <button class="chip" type="button" data-ver="sala" aria-pressed="true">{copy.hallView}</button>
         <button class="chip" type="button" data-ver="mazo" aria-pressed="false">{copy.deckView}</button>
       </div>
+      <button class="chip" type="button" data-musica aria-pressed="false">♪ {copy.music}</button>
     </div>
 
     <div class="vista-sala"><VideoHall piezas={piezas} colores={colgadas.map((x) => x.color)} lang={lang} /></div>
@@ -110,6 +113,7 @@ const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }))
 </BaseLayout>
 
 <script>
+  import { player } from '../lib/player.js';
   document.addEventListener('astro:page-load', () => {
     const museo = document.querySelector<HTMLElement>('[data-museo]');
     if (!museo) return;
@@ -122,6 +126,14 @@ const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }))
       marcar();
     }));
     marcar();
+
+    // La música de la entrada: sigue la canción que estaba puesta o empieza la curaduría más reciente
+    const musica = museo.querySelector<HTMLButtonElement>('[data-musica]')!;
+    musica.addEventListener('click', () => (player.currentTrack() ? player.toggle() : player.load('vol2', 0)));
+    const pintar = () => musica.setAttribute('aria-pressed', String(player.getState().isPlaying));
+    const dejar = player.subscribe(pintar);
+    pintar();
+    document.addEventListener('astro:before-swap', () => dejar(), { once: true });
   });
 </script>
 

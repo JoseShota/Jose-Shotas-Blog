@@ -36,9 +36,11 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 
 ## Museo
 
-La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada pieza. Los videos y las publicaciones de Instagram comparten el mismo pasillo: los videos van según `orden` y las publicaciones, de la más nueva a la más vieja, se reparten entre ellos. Se colocan solas; no hay que acomodar nada a mano. Se recorre deslizando, con las flechas del teclado, la barra o los botones Anterior / Siguiente. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
+La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada pieza. Los videos y las publicaciones de Instagram comparten el mismo pasillo: los videos van según `orden` y las publicaciones, de la más nueva a la más vieja, se reparten entre ellos. Se colocan solas; no hay que acomodar nada a mano. Se recorre deslizando, con la barra o con los botones Anterior / Siguiente. En laptop además se camina a pie con el teclado: ↑ ↓ avanzan sin parar mientras estén apretadas, ← → voltean a cada pared y Shift apura el paso; en teléfono y tablet no. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
 
 **La fluidez va antes que el diseño.** Si un efecto hace más lento el recorrido, se quita. Mientras la cámara camina no se cargan imágenes grandes, no se cambian textos de más ni se animan sombras o desenfoques.
+
+**Música:** suena desde un solo punto, la entrada. Al alejarse baja, pierde brillo y retumba (`src/lib/museo/eco.ts`; las distancias están en `distancia()`). Para poder ponerle eco, el Museo pide las canciones por `/eco/…`, que `vercel.json` trae de `media.joseshota.net`; si eso fallara, la música solo baja de volumen. Fuera del Museo suena normal.
 
 **Instagram:** su cuenta es @eljosepromedio. La tarea `.github/workflows/instagram.yml` trae cuatro veces al día las últimas 12 publicaciones y las cuelga en el Museo; las que él borra de Instagram se quitan. No edites a mano `src/content/instagram/` ni `src/assets/instagram/`: se vuelven a escribir en cada corrida.
 

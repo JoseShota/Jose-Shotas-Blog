@@ -13,7 +13,8 @@ const es = lang === 'es';
 const t = {
   intro: es ? '>> ACCEDIENDO AL ARCHIVO...' : '>> ACCESSING ARCHIVE...',
   scroll: es ? 'Desliza hacia abajo para entrar a la sala virtual.' : 'Scroll down to enter the Virtual Hall.',
-  keys: es ? 'También con las flechas del teclado' : 'The arrow keys work too',
+  walk: es ? 'para caminar' : 'to walk',
+  look: es ? 'para ver cada pared' : 'to face each wall',
   inspect: es ? '[ INSPECCIONAR ]' : '[ INSPECT DATA ]',
   more: es ? '[ LEER COMPLETO ]' : '[ READ IT ALL ]',
   end: es ? '[ FIN DEL ARCHIVO ]' : '[ END OF ARCHIVE ]',
@@ -63,7 +64,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="hall-intro">
       <h2>{t.intro}</h2>
       <p>{t.scroll}</p>
-      <p class="hall-keys"><kbd>←</kbd> <kbd>→</kbd> {t.keys}</p>
+      <p class="hall-keys"><kbd>↑</kbd> <kbd>↓</kbd> {t.walk} · <kbd>←</kbd> <kbd>→</kbd> {t.look}</p>
       <div class="arrow" aria-hidden="true">↓</div>
     </div>
     <button type="button" class="hall-out hud-btn" data-ir="0" aria-label={t.restart}>↑<span>{t.entrance}</span></button>
@@ -90,11 +91,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import { iniciarSala } from '../lib/museo/sala';
+  import { player } from '../lib/player.js';
   document.addEventListener('astro:page-load', () => {
     const hall = document.querySelector<HTMLElement>('[data-hall]');
     if (!hall) return;
-    const cerrar = iniciarSala(hall);
-    document.addEventListener('astro:before-swap', cerrar, { once: true });
+    const cerrar = iniciarSala(hall, (lejos, mirada) => player.enMuseo.mover(lejos, mirada));
+
+    // La música suena desde la entrada (src/lib/museo/eco.ts). Se prepara cuando hay algo sonando;
+    // si el navegador pide un gesto antes, lo intenta de nuevo con el siguiente clic o tecla.
+    const ctl = new AbortController();
+    const entrar = () => { if (player.getState().isPlaying) player.enMuseo.entrar(); };
+    for (const ev of ['pointerup', 'keydown']) window.addEventListener(ev, entrar, { signal: ctl.signal, passive: true });
+    let sonaba = false;
+    const dejar = player.subscribe(({ isPlaying }: { isPlaying: boolean }) => { if (isPlaying && !sonaba) entrar(); sonaba = isPlaying; });
+    entrar();
+
+    document.addEventListener('astro:before-swap', () => { cerrar(); ctl.abort(); dejar(); player.enMuseo.salir(); }, { once: true });
   });
 </script>
 
@@ -162,7 +174,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .hall-intro p { padding: 0.45rem 0.8rem; }
   .hall-keys { font-size: 0.8rem; color: #a8a8a8; }
   .hall-keys kbd { font: inherit; border: 1px solid #555; padding: 0 0.4rem; color: var(--color-text-light); }
-  @media (pointer: coarse) { .hall-keys { display: none; } }
+  @media not ((hover: hover) and (pointer: fine)) { .hall-keys { display: none; } }
   .arrow { font-size: 1.8rem; line-height: 1; margin-top: 0.8rem; animation: bounce 2s 5; }
   @media (max-height: 480px) { .arrow, .hall-keys { display: none; } .hall-intro { top: calc(var(--cabecera, 100px) + 0.7rem); } }
   @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: none; } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
@@ -178,7 +190,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .hud-btn:active { background: var(--color-highlight); color: #000; }
   @media (hover: hover) { .hud-btn:hover { border-color: #4fc3d2; color: #4fc3d2; } }
   .hud-btn:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
-  .hud-btn.is-off { opacity: 0; visibility: hidden; }
+  .hud-btn.is-off, .is-a-pie .hud-prev, .is-a-pie .hud-next { opacity: 0; visibility: hidden; }
   .hud-main { background: var(--color-highlight); border-color: var(--color-highlight); color: #000; font-weight: bold; }
   .hud-main:active { background: #fff; }
   @media (hover: hover) { .hud-main:hover { background: #2bb0c0; border-color: #2bb0c0; color: #000; } }
