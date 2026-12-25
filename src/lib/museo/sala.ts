@@ -1,5 +1,5 @@
 // Une la sala: mide la pantalla, cuelga las piezas y conecta la página,
-// los botones, el teclado, el dedo y el mouse con el recorrido.
+// los botones, el teclado y el dedo con el recorrido.
 //
 // La fluidez va primero: mientras la cámara camina solo se mueven la escena y las
 // paredes. Lo que cuesta (fotos nítidas, resolución, avisos) espera a que se detenga.
@@ -11,7 +11,8 @@ const PANTALLA_APAGADA: Color = [0.12, 0.3, 0.33];
 const CUADRO_LIBRE = 5; // milisegundos que las paredes pueden usar de cada cuadro
 const ESCALA_MINIMA = 0.5;
 
-export function iniciarSala(hall: HTMLElement): () => void {
+/** alMover avisa dónde va el visitante (en piezas desde la entrada) y hacia dónde mira (-1 a 1). */
+export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: number) => void = () => {}): () => void {
   const $ = <T extends Element = HTMLElement>(s: string) => hall.querySelector<T>(s)!;
   const t = JSON.parse(hall.dataset.textos!) as Record<string, string>;
   const museo = hall.closest<HTMLElement>('[data-museo]')!;
@@ -37,6 +38,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
 
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   const alta = matchMedia('(max-aspect-ratio: 17/20)');
+  const laptop = matchMedia('(hover: hover) and (pointer: fine)'); // teléfono y tablet no caminan a pie
   const rec = crearRecorrido(() => calma.matches);
   const ctl = new AbortController();
   const oir = <K extends keyof WindowEventMap>(ev: K | string, f: (e: any) => void, op: AddEventListenerOptions = {}) =>
@@ -140,7 +142,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
   const pintar = () => {
     const c = rec.camara(), s = rec.s;
     paredes.dibujar(c);
-    scene.style.transform = `translateZ(${vista.foco}px) rotateY(${c.yaw}rad) translate3d(${-c.x * k}px, 0, ${c.d * k}px)`;
+    scene.style.transform = `translateZ(${vista.foco}px) rotateY(${c.yaw}rad) translate3d(${-c.x * k}px, ${-c.y * k}px, ${c.d * k}px)`;
 
     const co = Math.cos(c.yaw), se = Math.sin(c.yaw), ancho = plano.marcos[0].w;
     marcos.forEach((el, i) => {
@@ -163,6 +165,7 @@ export function iniciarSala(hall: HTMLElement): () => void {
     linea.style.setProperty('--avance', (s / rec.ultima).toFixed(4));
 
     if (rec.destino !== actual) llegar(rec.destino);
+    alMover(s, c.yaw / (plano.giro * Math.PI / 180));
   };
 
   /** Cambió la parada a la que va: actualiza botones, barra y lo que se carga. */
@@ -216,22 +219,29 @@ export function iniciarSala(hall: HTMLElement): () => void {
   };
 
   // ---------------------------------------------------------------- Caminar
-  let reposo = 0, dedo = false, espera = 0, anunciado = 0;
+  let reposo = 0, dedo = false, espera = 0, anunciado = 0, puesto = -9;
+
+  // La página se pone de una vez en su lugar; la cámara hace el camino
+  const ponerPagina = (s: number) => {
+    puesto = Math.round(s * tramo);
+    reposo = s;
+    if (Math.abs(window.scrollY - puesto) > 1) window.scrollTo({ top: puesto, behavior: 'instant' });
+  };
 
   const ir = (a: number) => {
     const destino = Math.min(rec.ultima, Math.max(0, a));
     clearTimeout(espera);
     rec.ir(destino);
-    reposo = destino;
-    // la página se pone de una vez en el lugar final; la cámara hace el camino
-    window.scrollTo({ top: destino * tramo, behavior: 'instant' });
+    ponerPagina(destino);
     despertar();
   };
-  const paso = (dir: number) => ir(rec.destino + dir);
+  const paso = (dir: number) => ir(rec.vecina(dir));
 
   // Al terminar de moverse: avisa al lector de pantalla
   const reposar = () => {
-    const n = Math.round(rec.s);
+    if (Math.abs(window.scrollY - rec.s * tramo) > 1) ponerPagina(rec.s); // venía a pie: la página lo alcanza
+    if (!rec.aPie) hall.classList.remove('is-a-pie');
+    const n = rec.destino;
     // si el camino fue a tirones, las paredes bajan de resolución antes del siguiente
     if (cuadros > 20 && lentos / cuadros > 0.2) bajarEscala(0.8);
     lentos = cuadros = 0;
@@ -241,15 +251,16 @@ export function iniciarSala(hall: HTMLElement): () => void {
 
   // Al soltar la página entre dos piezas, la cámara termina el paso en la dirección que llevaba
   const acomodar = () => {
-    if (dedo || rec.viajando || calma.matches || !listo) return;
+    if (dedo || rec.viajando || rec.aPie || calma.matches || !listo) return;
     const s = window.scrollY / tramo, avance = s - reposo;
     if (Math.abs(s - Math.round(s)) < 0.015) { reposo = Math.round(s); return; }
     ir(Math.abs(avance) < 0.1 ? reposo : avance > 0 ? Math.ceil(s - 0.1) : Math.floor(s + 0.1));
   };
   const alDeslizar = () => {
     if (!listo) return;
+    if (Math.abs(window.scrollY - puesto) < 2) return; // es nuestro propio salto
+    puesto = -9;
     const s = window.scrollY / tramo;
-    if (rec.viajando && Math.abs(s - rec.destino) < 0.01) return; // es nuestro propio salto
     rec.seguir(s);
     clearTimeout(espera);
     espera = window.setTimeout(acomodar, 110);
@@ -291,13 +302,51 @@ export function iniciarSala(hall: HTMLElement): () => void {
     const en = e.target as HTMLElement;
     if (en.closest?.('input, textarea, select, dialog, .gp, details[open]')) return;
     const dir: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
-    let a: number | null = e.key in dir ? rec.destino + dir[e.key] : e.key === 'Home' ? 0 : e.key === 'End' ? rec.ultima : null;
-    if (e.key === ' ' && !en.closest?.('button, a, summary')) a = rec.destino + (e.shiftKey ? -1 : 1);
+    if (e.key === 'Tab') hall.classList.remove('is-a-pie');
+    if (e.key === 'Shift') return pulsar(e, true);
+    if (e.key.startsWith('Arrow') && laptop.matches && !calma.matches) {
+      e.preventDefault();
+      return pulsar(e, true);
+    }
+    if (e.key === 'Enter' && en === document.body) return principal.click();
+    let a: number | null = e.key in dir ? rec.vecina(dir[e.key]) : e.key === 'Home' ? 0 : e.key === 'End' ? rec.ultima : null;
+    if (e.key === ' ' && !en.closest?.('button, a, summary')) a = rec.vecina(e.shiftKey ? -1 : 1);
     if (a === null) return;
     e.preventDefault();
     if (e.repeat && rec.viajando) return; // con la tecla apretada, camina pieza por pieza
     ir(a);
   });
+
+  // En laptop se camina a pie: arriba y abajo avanzan mientras estén apretadas, los lados voltean
+  // a cada pared y Shift apura el paso. Al soltar de lado, se detiene frente a la pieza más cercana.
+  const pulsadas = new Set<string>();
+  const pulsar = (e: KeyboardEvent, abajo: boolean) => {
+    if (abajo ? pulsadas.has(e.key) : !pulsadas.delete(e.key)) return;
+    if (abajo) pulsadas.add(e.key);
+    clearTimeout(espera);
+    const hay = (t: string) => Number(pulsadas.has(t));
+    const lado = hay('ArrowRight') - hay('ArrowLeft'), dir = hay('ArrowUp') - hay('ArrowDown');
+    const deLado = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if (deLado && (abajo || dir)) rec.voltear(lado);
+    // caminando, Enter abre la pieza que tienes a la vista
+    if (abajo && (deLado || dir) && document.activeElement !== principal && hall.contains(document.activeElement)) principal.focus({ preventScroll: true });
+    rec.caminar(dir, !!hay('Shift'), !lado);
+    hall.classList.toggle('is-a-pie', rec.aPie); // sin botones a los lados mientras caminas
+    despertar();
+  };
+  const soltarTeclas = () => {
+    if (!pulsadas.size) return;
+    pulsadas.clear();
+    rec.caminar(0, false, false);
+  };
+  oir('keyup', (e: KeyboardEvent) => pulsar(e, false));
+  oir('blur', soltarTeclas);
+  oir('pointermove', () => hall.classList.remove('is-a-pie'), { passive: true }); // con el mouse regresan
+  oir('museo:abrir', soltarTeclas);
+  // la rueda retoma el paseo desde donde te quedaste a pie
+  oir('wheel', () => { if (rec.aPie && !pulsadas.size) ponerPagina(rec.s); }, { passive: true });
+  // al soltar la barra con el mouse, las flechas vuelven a ser para caminar
+  barra.addEventListener('pointerup', () => barra.blur(), { signal: ctl.signal });
 
   // ---------------------------------------------------------------- Dedo: deslizar a los lados también camina
   let x0 = 0, y0 = 0;
@@ -332,10 +381,11 @@ export function iniciarSala(hall: HTMLElement): () => void {
   const acoplar = () => {
     const lugar = listo ? rec.destino : null;
     listo = medir();
-    if (!listo) { document.body.classList.remove('en-sala'); dentro = false; return; }
+    if (!listo) { document.body.classList.remove('en-sala'); dentro = false; alMover(0, 0); return; }
     // al girar el dispositivo sigues frente a la misma pieza
-    if (lugar !== null && Math.abs(window.scrollY - lugar * tramo) > 1) window.scrollTo({ top: lugar * tramo, behavior: 'instant' });
     rec.saltar(lugar ?? window.scrollY / tramo);
+    pulsadas.clear();
+    ponerPagina(rec.s);
     reposo = anunciado = Math.round(rec.s);
     actual = -1;
     opacidad.length = 0;

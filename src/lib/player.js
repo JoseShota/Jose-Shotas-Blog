@@ -14,6 +14,9 @@ export const TRACKS = { vol1, vol2 };
 // define PUBLIC_MEDIA_BASE en Vercel y todas las URLs cambiarán solas.
 const R2_DEV = 'https://pub-aaf3924643cd497aa862a84aa6eaadb0.r2.dev';
 const MEDIA_BASE = (import.meta.env.PUBLIC_MEDIA_BASE || '').replace(/\/$/, '');
+// La misma canción servida desde este sitio (ver vercel.json): el navegador solo
+// deja ponerle eco a un audio propio.
+const ecoUrl = (url) => '/eco' + new URL(url).pathname;
 export const mediaUrl = (url) => (url && MEDIA_BASE ? url.replace(R2_DEV, MEDIA_BASE) : url);
 
 const STORAGE_KEY = 'cueva-player-v2';
@@ -60,33 +63,132 @@ function createPlayer() {
     } catch { /* almacenamiento no disponible: no pasa nada */ }
   }
 
+  // Normalmente la música sale directo de un <audio>. En el Museo pasa por un
+  // segundo <audio> conectado a la sala de sonido (src/lib/museo/eco.ts); fuera
+  // de ahí se vuelve al directo, que es el que sigue sonando con el teléfono bloqueado.
+  let directo = null;
+  let sala = null; // { audio, ctx, eco } una vez creada
+  let enSala = false;
+  let lugar = { lejos: 0, mirada: 0 };
+
+  const urlPara = (a, track) => (a === sala?.audio ? ecoUrl(track.src) : mediaUrl(track.src));
+  // Si la sala de sonido no se puede usar, al menos la música se aleja
+  const volumenPara = (a) => state.volume * (enSala && a === directo ? 1 / (1 + lugar.lejos * 0.45) : 1);
+
   function getAudio() {
-    if (audio) return audio;
-    audio = new Audio();
-    audio.preload = 'metadata';
-    audio.addEventListener('timeupdate', () => {
+    if (!audio) audio = directo = crearAudio();
+    return audio;
+  }
+
+  function crearAudio() {
+    const propio = new Audio();
+    propio.preload = 'metadata';
+    const on = (evento, fn) => propio.addEventListener(evento, () => { if (propio === audio) fn(); });
+    on('timeupdate', () => {
       set({ time: audio.currentTime || 0 });
       persist();
       updatePositionState();
     });
-    audio.addEventListener('loadedmetadata', () => {
+    on('loadedmetadata', () => {
       if (pendingSeek != null) {
         audio.currentTime = Math.min(pendingSeek, audio.duration || pendingSeek);
         pendingSeek = null;
       }
       set({ duration: audio.duration || 0, isLoading: false });
     });
-    audio.addEventListener('waiting', () => set({ isLoading: true }));
-    audio.addEventListener('playing', () => set({ isLoading: false, isPlaying: true, error: null }));
-    audio.addEventListener('play', () => set({ isPlaying: true }));
-    audio.addEventListener('pause', () => { set({ isPlaying: false }); persist(true); });
-    audio.addEventListener('ended', onEnded);
-    audio.addEventListener('error', () => {
+    on('waiting', () => set({ isLoading: true }));
+    on('playing', () => set({ isLoading: false, isPlaying: true, error: null }));
+    on('play', () => set({ isPlaying: true }));
+    on('pause', () => { set({ isPlaying: false }); persist(true); });
+    on('ended', onEnded);
+    on('error', () => {
       if (!audio.src) return;
+      if (propio === sala?.audio) { salirDeSala(true); return; } // sin sala de sonido, sigue directo
       set({ error: 'load', isLoading: false, isPlaying: false });
     });
-    return audio;
+    return propio;
   }
+
+  // ---------- El Museo: la música suena desde la entrada ----------
+  /** Pasa la canción de un <audio> a otro en el mismo segundo, sin que se corte. */
+  async function pasarA(nuevo) {
+    const viejo = audio, track = currentTrack();
+    if (viejo === nuevo) return true;
+    const sonando = viejo && !viejo.paused;
+    if (track && viejo?.src) {
+      nuevo.src = urlPara(nuevo, track);
+      nuevo.muted = state.muted;
+      nuevo.volume = volumenPara(nuevo);
+      const fuente = nuevo.src;
+      try {
+        await new Promise((listo, falla) => {
+          nuevo.addEventListener('loadedmetadata', listo, { once: true });
+          nuevo.addEventListener('error', falla, { once: true });
+        });
+        nuevo.currentTime = viejo.currentTime;
+        if (sonando) await nuevo.play();
+      } catch (e) {
+        if (e?.type === 'error' && nuevo === sala?.audio) sala.rota = true;
+        return false;
+      }
+      // mientras cargaba pudo cambiar la canción o detenerse
+      if (audio !== viejo || nuevo.src !== fuente || currentTrack() !== track) { nuevo.pause(); return false; }
+      if (sonando && viejo.paused) nuevo.pause();
+      if (Math.abs(nuevo.currentTime - viejo.currentTime) > 0.15) nuevo.currentTime = viejo.currentTime;
+    }
+    audio = nuevo;
+    viejo?.pause();
+    return true;
+  }
+
+  let intento = null;
+  /** Entra a la sala de sonido. Sin un gesto del visitante el navegador puede negarse: se intenta otra vez con el siguiente. */
+  function entrarASala() {
+    enSala = true;
+    intento ||= (async () => {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!sala) {
+        const { crearEco } = await import('./museo/eco.ts');
+        const ctx = new Ctx({ latencyHint: 'playback' });
+        const propio = crearAudio();
+        sala = { audio: propio, ctx, eco: crearEco(ctx, ctx.createMediaElementSource(propio), ctx.destination) };
+      }
+      await Promise.race([sala.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+      if (sala.ctx.state !== 'running' || !enSala) return;
+      sala.eco.mover(lugar.lejos, lugar.mirada, 0);
+      await pasarA(sala.audio);
+      if (!enSala) await salirDeSala();
+    })().catch(() => {}).finally(() => { intento = null; });
+    return intento;
+  }
+
+  /** Vuelve al sonido normal. */
+  async function salirDeSala(fallo = false) {
+    enSala = fallo;
+    if (!fallo) lugar = { lejos: 0, mirada: 0 };
+    if (sala && audio === sala.audio) {
+      sala.eco.mover(lugar.lejos, lugar.mirada);
+      if (fallo) { audio = directo ||= crearAudio(); load(state.collectionId, state.index, { autoplay: state.isPlaying || state.isLoading, startAt: state.time }); }
+      else await pasarA(directo ||= crearAudio());
+    }
+    if (fallo && sala) sala.rota = true;
+    if (directo) directo.volume = volumenPara(directo);
+    if (sala && audio !== sala.audio) sala.ctx.suspend();
+  }
+
+  const enMuseo = {
+    get listo() { return !!sala && audio === sala.audio; },
+    entrar() { if (!sala?.rota && !this.listo) entrarASala(); else enSala = true; },
+    salir() { return salirDeSala(); },
+    /** lejos: piezas desde la entrada. mirada: -1 izquierda, 0 al frente, 1 derecha. */
+    mover(lejos, mirada) {
+      if (Math.abs(lejos - lugar.lejos) + Math.abs(mirada - lugar.mirada) < 0.04) return; // no se oiría
+      lugar = { lejos, mirada };
+      if (this.listo) sala.eco.mover(lejos, mirada);
+      else if (directo) directo.volume = volumenPara(directo);
+    },
+  };
 
   function load(collectionId, index, { autoplay = true, startAt = 0 } = {}) {
     const list = TRACKS[collectionId];
@@ -95,8 +197,8 @@ function createPlayer() {
     set({ collectionId, index, time: startAt, duration: 0, error: null, isLoading: autoplay });
     if (changedCollection && state.shuffle) order = shuffled(list.length, index);
     const a = getAudio();
-    a.src = mediaUrl(list[index].src);
-    a.volume = state.volume;
+    a.src = urlPara(a, list[index]);
+    a.volume = volumenPara(a);
     a.muted = state.muted;
     pendingSeek = startAt > 0 ? startAt : null;
     updateMediaSession();
@@ -168,9 +270,8 @@ function createPlayer() {
 
   function setVolume(v) {
     const volume = Math.max(0, Math.min(1, v));
-    if (audio) audio.volume = volume;
     set({ volume, muted: volume === 0 ? state.muted : false });
-    if (audio) audio.muted = state.muted;
+    if (audio) { audio.volume = volumenPara(audio); audio.muted = state.muted; }
     persist(true);
   }
 
@@ -295,7 +396,7 @@ function createPlayer() {
     getState: () => state,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     currentTrack,
-    load, play, pause, toggle, next, prev, seek, setVolume, toggleMute, toggleShuffle, cycleRepeat, stop,
+    load, play, pause, toggle, next, prev, seek, setVolume, toggleMute, toggleShuffle, cycleRepeat, stop, enMuseo,
   };
 }
 
