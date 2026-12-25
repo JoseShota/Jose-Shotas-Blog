@@ -4,9 +4,12 @@
 //   INSTAGRAM_TOKEN   permiso de la cuenta (secreto de GitHub). Solo puede leer.
 //   TOKEN_RENOVADO    archivo donde se guarda, cifrado, el permiso renovado.
 //
-// El permiso dura 60 días y se renueva en cada corrida, así que no vence mientras
-// la tarea siga activa. Cada publicación queda como un archivo del sitio, con sus
-// fotos; las que se borran de Instagram, o ya no están entre las últimas, se quitan.
+// Meta da dos clases de permiso, y aquí sirven las dos:
+//   EAA…  el de las apps nuevas ("Unified login"). No se renueva desde aquí.
+//   IG…   el de las apps anteriores. Dura 60 días y se renueva en cada corrida.
+//
+// Cada publicación queda como un archivo del sitio, con sus fotos; las que se
+// borran de Instagram, o ya no están entre las últimas, se quitan.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -14,7 +17,7 @@ import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import { colorDominante } from '../src/lib/color.mjs';
 
-const API = process.env.INSTAGRAM_API || 'https://graph.instagram.com';
+const CUENTA = 'eljosepromedio';
 const VERSION = 'v26.0';
 const CUANTAS = 12; // más alargan el pasillo y lo hacen pesado
 const FOTOS_POR_ALBUM = 10;
@@ -40,8 +43,11 @@ const descifrar = (base64) => {
   d.setAuthTag(b.subarray(12, 28));
   return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
 };
+// Los permisos de las apps anteriores empiezan con IG y viven en otra dirección
+const anterior = original.startsWith('IG');
+const API = process.env.INSTAGRAM_API || (anterior ? 'https://graph.instagram.com' : 'https://graph.facebook.com');
 let token = original;
-if (guardado && existsSync(guardado)) {
+if (anterior && guardado && existsSync(guardado)) {
   try { token = descifrar(await readFile(guardado, 'utf8')); } catch { /* cambió el secreto: se empieza con el nuevo */ }
 }
 
@@ -56,23 +62,39 @@ async function pedir(ruta, params) {
   return json;
 }
 
-try {
-  const nuevo = await pedir('/refresh_access_token', { grant_type: 'ig_refresh_token' });
-  if (nuevo.access_token) token = nuevo.access_token;
-} catch (e) {
-  // recién creado (menos de 24 h) todavía no se puede renovar; no es un problema
-  console.log(`Permiso sin renovar esta vez. ${e.message}`);
+async function renovar() {
+  try {
+    const nuevo = await pedir('/refresh_access_token', { grant_type: 'ig_refresh_token' });
+    if (nuevo.access_token) token = nuevo.access_token;
+  } catch (e) {
+    // recién creado (menos de 24 h) todavía no se puede renovar; no es un problema
+    console.log(`Permiso sin renovar esta vez. ${e.message}`);
+  }
 }
 
+// La cuenta que dio el permiso: { id, username }
+async function buscarCuenta() {
+  if (anterior) {
+    const { username } = await pedir(`/${VERSION}/me`, { fields: 'user_id,username' });
+    return { id: 'me', username };
+  }
+  const { data } = await pedir(`/${VERSION}/me/assigned_instagram_accounts`, { fields: 'id,username' });
+  const cuenta = data?.find((c) => c.username === CUENTA);
+  if (!cuenta) throw new ErrorDeInstagram(`El permiso no incluye la cuenta @${CUENTA}. Hay que generarlo de nuevo eligiéndola.`);
+  return cuenta;
+}
+
+if (anterior) await renovar();
+
 // ---------- Publicaciones ----------
-const { username } = await pedir(`/${VERSION}/me`, { fields: 'user_id,username' });
-if (guardado) {
+const { id: cuenta, username } = await buscarCuenta();
+if (anterior && guardado) {
   await mkdir(dirname(guardado), { recursive: true });
   await writeFile(guardado, cifrar(token));
 }
 
 const CAMPOS = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
-const lista = (fields) => pedir(`/${VERSION}/me/media`, { fields, limit: String(CUANTAS) });
+const lista = (fields) => pedir(`/${VERSION}/${cuenta}/media`, { fields, limit: String(CUANTAS) });
 const { data } = await lista(`${CAMPOS},alt_text`).catch(() => lista(CAMPOS));
 
 const imagenDe = (m) => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
