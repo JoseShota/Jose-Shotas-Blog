@@ -25,7 +25,7 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 | Estudio | `estudio` | Su plan de aprendizaje | Tema, área, avance en %, recursos |
 | Recomendaciones | `recomendaciones` | Música, cine, libros, lugares, sitios, objetos | Por qué lo recomienda |
 | Curaduría | `curaduria` (YAML) | Colecciones de música | Por qué está cada canción |
-| Museo | `museo` (YAML) | Videos | Enlace de YouTube |
+| Museo | `museo` (YAML) | Videos. El más reciente lleva el `orden` más alto y sale primero | Enlace de YouTube |
 | Lobby y Sobre | `ajustes`, `sobre` | Bienvenida y presentación | |
 
 - **Poemas:** respeta cada palabra, cada verso y su puntuación. Un salto de verso se escribe con `\` al final de la línea. No corrijas ni traduzcas si no lo pide.
@@ -36,7 +36,7 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 
 ## Museo
 
-La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada pieza. Los videos y las publicaciones de Instagram comparten el mismo pasillo: los videos van según `orden`, repartidos entre las publicaciones más nuevas, y las demás siguen hasta el fondo, de la más nueva a la más vieja. Se colocan solas; no hay que acomodar nada a mano. Cada obra cuelga completa, con un marco de su propia forma: nunca se recorta para que quepa. Se recorre deslizando, con la barra o con los botones Anterior / Siguiente. En laptop además se camina a pie con el teclado: ↑ ↓ avanzan sin parar mientras estén apretadas, ← → giran la vista libremente y se queda en el ángulo donde las sueltes (nunca se acomoda sola frente a una obra), y Shift apura el paso; en teléfono y tablet no. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
+La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared donde cuelga cada pieza. Los videos y las publicaciones de Instagram comparten el mismo pasillo: los videos van del más reciente al más viejo según su fecha en YouTube, repartidos entre las publicaciones más nuevas, y las demás siguen hasta el fondo, de la más nueva a la más vieja. Se colocan solas; no hay que acomodar nada a mano. Cada obra cuelga completa, con un marco de su propia forma: nunca se recorta para que quepa. Se recorre deslizando, con la barra o con los botones Anterior / Siguiente. En laptop además se camina a pie con el teclado: ↑ ↓ avanzan sin parar mientras estén apretadas, ← → giran la vista libremente y se queda en el ángulo donde las sueltes (nunca se acomoda sola frente a una obra), y Shift apura el paso; en teléfono y tablet no. El código está en `src/lib/museo/` y `src/components/VideoHall.astro`. El botón Sala / Mazo cambia a las tarjetas, y quien pide menos movimiento en su dispositivo entra directo al Mazo. El estilo de Jose (colores, letra, textos) se respeta salvo que él pida cambiarlo.
 
 **La fluidez va antes que el diseño.** Si un efecto hace más lento el recorrido, se quita. Mientras la cámara camina no se cargan imágenes grandes, no se cambian textos de más ni se animan sombras o desenfoques. Solo están colgadas las piezas cercanas (`CERCA` en `sala.ts`), así que el pasillo puede tener cientos; en saltos largos se apaga la luz y se abre casi al llegar.
 

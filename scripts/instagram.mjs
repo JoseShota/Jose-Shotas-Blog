@@ -22,7 +22,7 @@ const CUENTA = 'eljosepromedio';
 // Las fechas que Jose eligió, como se leen en el Museo (hora de Cancún): un día, o de un día a otro.
 // Lo que no está en la lista no se publica, tampoco lo nuevo.
 const ELEGIDAS = [
-  ['2020-10-08', '2024-07-28'],
+  ['2020-10-06', '2024-07-28'],
   ['2025-01-17'],
   ['2025-02-08'],
   ['2025-07-21'],
@@ -131,7 +131,9 @@ const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) 
 
 // Instagram a veces no entrega la imagen (por ejemplo, por derechos de autor): se avisa, para no perderla en silencio
 for (const m of data) {
-  if (elegida(m.timestamp) && !publicaciones.some((p) => p.id === m.id)) console.log(`::warning::Instagram no dio la imagen de ${m.permalink ?? m.id} (${m.timestamp}, ${m.media_type})`);
+  if (!elegida(m.timestamp) || publicaciones.some((p) => p.id === m.id)) continue;
+  const solo = await pedir(`/${VERSION}/${m.id}`, { fields: 'id,media_type,media_product_type,media_url,thumbnail_url' }).catch((e) => ({ error: e.message }));
+  console.log(`::warning::Instagram no dio la imagen de ${m.permalink ?? m.id} (${m.timestamp}, ${m.media_type}). Dio: ${Object.keys(m)}. Pidiéndola sola: ${solo.error ?? Object.keys(solo)}`);
 }
 if (!publicaciones.length) {
   console.log('Instagram no devolvió ninguna de las publicaciones elegidas. Dejo el Museo como está.');
