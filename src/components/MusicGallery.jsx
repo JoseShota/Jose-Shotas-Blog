@@ -208,6 +208,33 @@ function Playlist({ collection, t, lang, onBack, initialTrackId }) {
     if (window.matchMedia('(max-width: 1023px)').matches) setSheetOpen(true);
   };
 
+  // La hoja del expediente (móvil) se comporta como ventana: recibe el foco,
+  // lo mantiene dentro, cierra con Escape y lo devuelve al terminar.
+  const sheetRef = useRef(null);
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const before = document.activeElement;
+    const items = () => [...(sheetRef.current?.querySelectorAll('button, a[href]') || [])];
+    items()[0]?.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key === 'Escape') return setSheetOpen(false);
+      if (e.key !== 'Tab') return;
+      const all = items();
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement === edge || !sheetRef.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? all[all.length - 1] : all[0])?.focus();
+      }
+    };
+    document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+      before?.focus?.({ preventScroll: true });
+    };
+  }, [sheetOpen]);
+
   return (
     <div className="mg-playlist animate-fade-in">
       <button type="button" className="mg-back" onClick={onBack}><ChevronLeft size={14} /> {t.back}</button>
@@ -276,7 +303,7 @@ function Playlist({ collection, t, lang, onBack, initialTrackId }) {
 
       {sheetOpen && selected && (
         <div className="mg-sheet-backdrop" onClick={() => setSheetOpen(false)}>
-          <div className="mg-sheet" role="dialog" aria-modal="true" aria-label={t.dossier} onClick={(e) => e.stopPropagation()}>
+          <div ref={sheetRef} className="mg-sheet" role="dialog" aria-modal="true" aria-label={t.dossier} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="mg-sheet-close" onClick={() => setSheetOpen(false)} aria-label={t.close}><X size={16} /></button>
             <div className="mg-sheet-top">
               <img src={mediaUrl(selected.cover) || collection.cover} alt="" onError={hideBrokenImage} />
