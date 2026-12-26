@@ -1,4 +1,4 @@
-// Trae todas las publicaciones de Instagram al Museo.
+// Trae al Museo las publicaciones de Instagram que Jose eligió (la lista ELEGIDAS, aquí abajo).
 // La corre sola la tarea .github/workflows/instagram.yml; no hace falta correrla a mano.
 //
 //   INSTAGRAM_TOKEN   permiso de la cuenta (secreto de GitHub). Solo puede leer.
@@ -9,8 +9,8 @@
 //   IG…   el de las apps anteriores. Dura 60 días y se renueva en cada corrida.
 //
 // Cada publicación queda como un archivo del sitio, con sus fotos listas para la web
-// (así no hay que procesarlas cada vez que se construye). Solo se bajan las nuevas,
-// y las que se borran de Instagram se quitan.
+// (así no hay que procesarlas cada vez que se construye). Solo se bajan las que faltan,
+// y las que se borran de Instagram o se quitan de la lista se quitan del sitio.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -19,6 +19,14 @@ import sharp from 'sharp';
 import { colorDominante } from '../src/lib/color.mjs';
 
 const CUENTA = 'eljosepromedio';
+// Las fechas que Jose eligió, como se leen en el Museo (hora de Cancún): un día, o de un día a otro.
+// Lo que no está en la lista no se publica, tampoco lo nuevo.
+const ELEGIDAS = [
+  ['2020-10-08', '2024-07-28'],
+  ['2025-01-17'],
+  ['2025-02-08'],
+  ['2025-07-21'],
+];
 const VERSION = 'v26.0';
 const FOTOS_POR_ALBUM = 10;
 const TEXTOS = 'src/content/instagram';
@@ -106,6 +114,10 @@ do {
   sigue = hoja.paging?.next && hoja.paging.cursors?.after;
 } while (sigue);
 
+const elegida = (fecha) => {
+  const dia = new Date(fecha).toLocaleDateString('sv-SE', { timeZone: 'America/Cancun' }); // AAAA-MM-DD
+  return ELEGIDAS.some(([desde, hasta = desde]) => desde <= dia && dia <= hasta);
+};
 const imagenDe = (m) => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
 const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) => ({
   id: m.id,
@@ -115,10 +127,14 @@ const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) 
   texto: m.caption ?? '',
   alt: m.alt_text ?? '',
   urls: (m.children?.data?.length ? m.children.data : [m]).map(imagenDe).filter(Boolean).slice(0, FOTOS_POR_ALBUM),
-})).filter((p) => /^\d+$/.test(p.id) && p.enlace && p.urls.length);
+})).filter((p) => /^\d+$/.test(p.id) && p.enlace && p.urls.length && elegida(p.fecha));
 
+// Instagram a veces no entrega la imagen (por ejemplo, por derechos de autor): se avisa, para no perderla en silencio
+for (const m of data) {
+  if (elegida(m.timestamp) && !publicaciones.some((p) => p.id === m.id)) console.log(`::warning::Instagram no dio la imagen de ${m.permalink ?? m.id} (${m.timestamp}, ${m.media_type})`);
+}
 if (!publicaciones.length) {
-  console.log('Instagram no devolvió publicaciones. Dejo el Museo como está.');
+  console.log('Instagram no devolvió ninguna de las publicaciones elegidas. Dejo el Museo como está.');
   process.exit(0);
 }
 
@@ -126,15 +142,34 @@ await mkdir(TEXTOS, { recursive: true });
 let nuevas = 0;
 const fallas = [];
 
+// La portada de un video puede venir totalmente negra
+const esNegra = async (foto) => (await sharp(foto).stats()).channels.slice(0, 3).every((c) => c.max < 32);
+
+/** Un reel horizontal trae barras negras iguales arriba y abajo: su portada cuelga sin ellas. */
+async function sinBarras(foto) {
+  const { data, info: { width: w, height: h } } = await sharp(foto).rotate().toColourspace('srgb').removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const negra = (y) => data.subarray(y * w * 3, (y + 1) * w * 3).every((v) => v < 24);
+  let arriba = 0, abajo = 0;
+  while (arriba < h && negra(arriba)) arriba++;
+  while (abajo < h - arriba && negra(h - 1 - abajo)) abajo++;
+  const alto = h - arriba - abajo - 4;
+  if (alto < 1 || arriba < h * 0.05 || Math.abs(arriba - abajo) > h * 0.02) return foto;
+  return sharp(foto).rotate().extract({ left: 0, top: arriba + 2, width: w, height: alto }).png().toBuffer();
+}
+
 /** Baja las fotos de una publicación. Devuelve su color y el tamaño de cada foto. */
 async function bajar(p) {
   const webp = (foto, w, h, quality) => sharp(foto).rotate().resize(w, h, { fit: 'inside', withoutEnlargement: true }).webp({ quality }).toBuffer({ resolveWithObject: true });
-  const originales = [];
+  const bajadas = [];
   for (const url of p.urls) {
     const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
     if (!r.ok) throw new ErrorDeInstagram(`una foto respondió ${r.status}`);
-    originales.push(Buffer.from(await r.arrayBuffer()));
+    const bajada = Buffer.from(await r.arrayBuffer());
+    const foto = p.tipo === 'reel' ? await sinBarras(bajada) : bajada;
+    bajadas.push({ foto, negra: await esNegra(foto) });
   }
+  // en un álbum, las negras van al final para que en la pared cuelgue una que se vea
+  const originales = bajadas.sort((a, b) => a.negra - b.negra).map((b) => b.foto);
   const mini = (await webp(originales[0], 720, 960, 76)).data;
   const color = await colorDominante(mini);
   const carpeta = join(FOTOS, p.id), fotos = [];
@@ -186,4 +221,4 @@ for (const f of await readdir(TEXTOS)) {
   await rm(join(TEXTOS, f));
   await rm(join(FOTOS, id), { recursive: true, force: true });
 }
-console.log(`@${username}: ${publicaciones.length - fallas.length} publicaciones en el Museo, ${nuevas} nuevas.`);
+console.log(`@${username}: ${publicaciones.length - fallas.length} publicaciones en el Museo (de ${data.length} en la cuenta), ${nuevas} nuevas.`);
