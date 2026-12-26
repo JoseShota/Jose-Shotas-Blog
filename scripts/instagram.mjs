@@ -129,6 +129,10 @@ const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) 
   urls: (m.children?.data?.length ? m.children.data : [m]).map(imagenDe).filter(Boolean).slice(0, FOTOS_POR_ALBUM),
 })).filter((p) => /^\d+$/.test(p.id) && p.enlace && p.urls.length && elegida(p.fecha));
 
+// Instagram a veces no entrega la imagen (por ejemplo, por derechos de autor): se avisa, para no perderla en silencio
+for (const m of data) {
+  if (elegida(m.timestamp) && !publicaciones.some((p) => p.id === m.id)) console.log(`::warning::Instagram no dio la imagen de ${m.permalink ?? m.id} (${m.timestamp}, ${m.media_type})`);
+}
 if (!publicaciones.length) {
   console.log('Instagram no devolvió ninguna de las publicaciones elegidas. Dejo el Museo como está.');
   process.exit(0);
