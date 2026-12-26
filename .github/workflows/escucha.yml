@@ -1,0 +1,38 @@
+# Lleva lo que Jose escucha a la Curaduría, una vez al día.
+# Lee ListenBrainz, que copia su Last.fm. No necesita ninguna clave.
+name: Diario de escucha
+
+on:
+  schedule:
+    - cron: '41 10 * * *' # 5:41 am en Cancún
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: escucha
+
+jobs:
+  traer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/escucha.mjs
+
+      - name: Publicar si hay cambios
+        run: |
+          [ -f src/data/escucha.json ] || exit 0
+          git add src/data/escucha.json public/escucha
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Curaduría: diario de escucha'
+          git pull --rebase origin main
+          git push

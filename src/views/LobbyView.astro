@@ -4,6 +4,7 @@ import Rating from '../components/Rating.astro';
 import { getCollection } from 'astro:content';
 import { published, bitacoraFor, settings } from '../lib/content';
 import { tituloDe } from '../lib/cine';
+import { diario } from '../lib/escucha';
 import { SECTIONS, localize, ui, formatDate, type Lang, type SectionKey } from '../lib/i18n';
 
 interface Props { lang: Lang }
@@ -57,7 +58,7 @@ const greetText = greeting || (lang === 'en' ? 'Hello, netizen.' : 'Hola, cibern
 <span class="k">{t.nowReading.padEnd(22, '.')}:</span> {reading ? <a href={localize(`/libros/${reading.id}`, lang)}>{tituloDe(reading, lang)}{reading.data.progreso ? ` [${reading.data.progreso}%]` : ''}</a> : t.nothing}
 <span class="k">{t.lastFilm.padEnd(22, '.')}:</span> {lastFilm ? <a href={localize(`/cine/${lastFilm.id}`, lang)}>{tituloDe(lastFilm, lang)}</a> : t.nothing}
 <span class="k">{t.studying.padEnd(22, '.')}:</span> {studying.length ? studying.map((x, i) => <>{i > 0 && ', '}<a href={localize(`/estudio/${x.id}`, lang)}>{x.data.tema}</a></>) : t.nothing}
-<span class="k">{t.nowPlaying.padEnd(22, '.')}:</span> <span id="now-playing" class="hl">{t.nothing}</span>
+{diario && <Fragment><span class="k">{t.lastListen.padEnd(22, '.')}:</span> <a href={localize('/musica', lang) + '#diario'}>{diario.ultima.cancion} — {diario.ultima.artista}</a><br /></Fragment>}<span class="k">{t.nowPlaying.padEnd(22, '.')}:</span> <span id="now-playing" class="hl">{t.nothing}</span>
       </pre>
       {lastFilm?.data.calificacion && <div class="status-rating"><Rating value={lastFilm.data.calificacion} lang={lang} size="sm" /></div>}
     </section>

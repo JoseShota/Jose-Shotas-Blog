@@ -149,6 +149,7 @@ src/components/          → reproductor, curaduría, museo 3D, calificación, f
 src/lib/                 → idiomas (i18n.ts), reproductor (player.js), calificación
 src/data/                → listas de pistas de cada colección
 scripts/enrich-music.mjs → investigador musical
+scripts/escucha.mjs      → diario de escucha (Last.fm, a través de ListenBrainz)
 ```
 
 | Comando | Acción |
