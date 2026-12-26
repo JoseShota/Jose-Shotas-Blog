@@ -167,7 +167,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* Letrero de luz que cuelga del techo donde empieza cada año */
   .letrero { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; }
   .letrero span {
-    display: block; padding: calc(var(--k) * 12px) calc(var(--k) * 34px); backface-visibility: hidden; white-space: nowrap;
+    position: relative; display: block; padding: calc(var(--k) * 12px) calc(var(--k) * 34px); backface-visibility: hidden; white-space: nowrap;
     margin-top: calc(var(--k) * 34px); background: #050505; border: 2px solid var(--color-highlight); color: #8fe3ee;
     font: bold calc(var(--k) * 74px) / 1.1 var(--font-mono); letter-spacing: 0.08em; text-shadow: 0 0 calc(var(--k) * 16px) #23909e;
   }
@@ -175,7 +175,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .letrero span { transition: opacity 0.3s; }
   /* los dos cables */
   .letrero span::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 100%; height: calc(var(--k) * 34px); border: solid #4a4a4a; border-width: 0 2px; }
-  .letrero span + span { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; padding: 0; }
+  .letrero span + span { position: absolute; inset: calc(var(--k) * 34px) 0 0; margin: 0; transform: rotateY(180deg); display: grid; place-items: center; padding: 0; }
   .end-marker { position: absolute; margin: 0; white-space: nowrap; color: #4fc3d2; font: calc(var(--k) * 42px) var(--font-mono); }
 
   .hall-velo { position: fixed; z-index: 2; inset: 0; background: #070707; opacity: 0; pointer-events: none; }
