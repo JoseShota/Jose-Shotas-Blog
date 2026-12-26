@@ -1,0 +1,116 @@
+---
+// Ventana para ver una pieza del Museo. La usan la sala y el mazo:
+// se abre con el evento 'museo:abrir' (detail: { pieza, reproducir }).
+interface Props { lang: 'es' | 'en' }
+const { lang } = Astro.props;
+const es = lang === 'es';
+---
+<dialog class="visor" data-visor data-foto={es ? 'Foto' : 'Photo'} aria-labelledby="visor-titulo">
+  <div class="visor-head">
+    <span class="visor-no">{es ? 'PIEZA' : 'ITEM'} No. <span data-n></span></span>
+    <button type="button" class="visor-close" data-cerrar aria-label={es ? 'Cerrar' : 'Close'}>X</button>
+  </div>
+  <div class="visor-video" data-video></div>
+  <div class="visor-text">
+    <h2 id="visor-titulo" data-titulo></h2>
+    <p data-desc></p>
+    <a class="visor-link" data-enlace target="_blank" rel="noopener" hidden
+      data-foto={es ? 'Ver en Instagram ↗' : 'View on Instagram ↗'} data-reel={es ? '▶ Ver el reel en Instagram ↗' : '▶ Watch the reel on Instagram ↗'}></a>
+    <p class="visor-end">{es ? '>> FIN DEL REGISTRO.' : '>> END OF RECORD.'}</p>
+  </div>
+</dialog>
+
+<script>
+  import type { Pieza } from '../lib/museo/pieza';
+  document.addEventListener('astro:page-load', () => {
+    const visor = document.querySelector<HTMLDialogElement>('[data-visor]');
+    if (!visor) return;
+    const $ = (s: string) => visor.querySelector<HTMLElement>(s)!;
+    const close = () => visor.close();
+    const open = (e: Event) => {
+      const { pieza, reproducir } = (e as CustomEvent<{ pieza: Pieza; reproducir: boolean }>).detail;
+      if (!pieza || visor.open) return;
+      $('[data-n]').textContent = String(pieza.n).padStart(2, '0');
+      $('[data-titulo]').textContent = pieza.titulo;
+      const desc = $('[data-desc]');
+      desc.textContent = pieza.texto;
+      desc.lang = pieza.idioma;
+      const lugar = $('[data-video]'), enlace = visor.querySelector<HTMLAnchorElement>('[data-enlace]')!;
+      visor.classList.toggle('is-foto', pieza.tipo === 'foto');
+      enlace.hidden = !pieza.enlace;
+      if (pieza.enlace) {
+        enlace.href = pieza.enlace;
+        enlace.textContent = pieza.formato === 'reel' ? enlace.dataset.reel! : enlace.dataset.foto!;
+      }
+      if (pieza.tipo === 'foto') {
+        // un álbum se desliza a los lados
+        lugar.replaceChildren(...pieza.imagenes!.map(({ src, w, h }, i) => {
+          const img = new Image(w, h);
+          if (i) img.loading = 'lazy';
+          img.src = src;
+          img.alt = pieza.alt || `${visor.dataset.foto} ${i + 1} / ${pieza.imagenes!.length}`;
+          return img;
+        }));
+        lugar.scrollLeft = 0;
+        lugar.tabIndex = pieza.imagenes!.length > 1 ? 0 : -1;
+        document.documentElement.style.overflow = 'hidden';
+        visor.showModal();
+        visor.scrollTop = 0;
+        return;
+      }
+      lugar.removeAttribute('tabindex');
+      // el reproductor de YouTube solo se carga aquí
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${pieza.id}?playsinline=1&rel=0${reproducir ? '&autoplay=1' : ''}`;
+      iframe.title = pieza.titulo;
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      lugar.replaceChildren(iframe);
+      window.dispatchEvent(new CustomEvent('cueva:pause-music'));
+      document.documentElement.style.overflow = 'hidden';
+      visor.showModal();
+      visor.scrollTop = 0;
+    };
+    visor.addEventListener('close', () => {
+      $('[data-video]').replaceChildren();
+      document.documentElement.style.overflow = '';
+    });
+    visor.addEventListener('click', (e) => { if (e.target === visor) close(); }); // clic en el fondo
+    $('[data-cerrar]').addEventListener('click', close);
+    window.addEventListener('museo:abrir', open);
+    window.addEventListener('cueva:music-play', close);
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('museo:abrir', open);
+      window.removeEventListener('cueva:music-play', close);
+      document.documentElement.style.overflow = '';
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .visor {
+    /* el video manda, pero siempre deja ver el título */
+    width: min(94vw, 900px, calc((100dvh - 14rem) * 16 / 9)); min-width: min(94vw, 420px);
+    max-width: none; max-height: 94dvh; margin: auto; padding: 0; overflow-y: auto;
+    background: #050505; color: var(--color-text-light); font-family: var(--font-mono);
+    border: 1px solid var(--color-highlight);
+  }
+  .visor::backdrop { background: rgba(0, 0, 0, 0.88); }
+  .visor[open] { animation: fade-in 180ms ease-out both; }
+  .visor-head { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.6rem 0.5rem 1rem; border-bottom: 1px solid #333; }
+  .visor-no { color: var(--color-highlight); font-size: 0.8rem; }
+  .visor-close { width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid var(--color-text-accent); color: inherit; font: inherit; cursor: pointer; }
+  .visor-close:hover { border-color: var(--color-highlight); color: var(--color-highlight); }
+  .visor-video { aspect-ratio: 16 / 9; background: #000; }
+  .visor-video :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  /* Fotos: enteras, sin recortar; los álbumes se deslizan a los lados */
+  .is-foto .visor-video { aspect-ratio: auto; height: min(62dvh, 125vw); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .is-foto .visor-video:focus-visible { outline-offset: -4px; }
+  .visor-video :global(img) { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; }
+  .visor.is-foto { width: min(94vw, 720px); }
+  .visor-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.8rem; color: #4fc3d2; }
+  .visor-text { padding: 1.2rem; }
+  .visor-text h2 { font-size: 1.2rem; font-weight: bold; margin: 0 0 0.8rem; line-height: 1.35; }
+  .visor-text p { margin: 0; font-size: 0.95rem; line-height: 1.7; color: #c9c9c9; white-space: pre-line; max-width: 75ch; }
+  .visor-text .visor-end { margin-top: 1.2rem; color: var(--color-highlight); font-size: 0.8rem; }
+</style>
