@@ -33,7 +33,7 @@ const copy = {
 
 type Suelta = Omit<Pieza, 'n'>;
 const videos: Suelta[] = (await getCollection('museo'))
-  .sort((a, b) => a.data.orden - b.data.orden)
+  .sort((a, b) => b.data.orden - a.data.orden) // del más reciente al más viejo
   .map((v) => {
     const id = youtubeId(v.data.youtube) || v.data.youtube;
     const enIngles = lang === 'en' && v.data.descripcionEn;
@@ -65,7 +65,7 @@ const fotos: Suelta[] = publicaciones.map(({ id, data }) => ({
   enlace: data.enlace,
 }));
 
-// Todo cuelga en el mismo pasillo. Los videos, en su orden, van entre las publicaciones más
+// Todo cuelga en el mismo pasillo. Los videos, del más reciente al más viejo, van entre las publicaciones más
 // nuevas, uno cada dos cuando mucho; las demás siguen hasta el fondo, de la más nueva a la más vieja
 const entre = Math.min(fotos.length / videos.length, 2);
 const colgadas = [
