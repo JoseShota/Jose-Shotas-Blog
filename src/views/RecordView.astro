@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import Rating from '../components/Rating.astro';
 import Compartir from '../components/Compartir.astro';
 import { tarjetaUrl } from '../lib/tarjeta';
+import { paginasDe } from '../lib/resena';
 import { tituloDe, fraseDe, resenaEnIngles } from '../lib/cine';
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
@@ -23,6 +24,7 @@ const d = entry.data as any;
 const idioma = (traducida ? 'en' : d.idioma) as keyof typeof LANG_TAG;
 const title = obra ? tituloDe(obra, lang) : d.tema;
 const frase = pelicula ? await fraseDe(pelicula, lang) : '';
+const paginas = pelicula ? await paginasDe(pelicula, lang) : 0;
 const image = kind === 'cine' ? d.poster : kind === 'libros' ? d.portada : null;
 
 const facts: [string, string][] = [];
@@ -75,7 +77,7 @@ const sectionKey = kind as 'cine' | 'libros' | 'estudio';
       <Content />
     </div>
 
-    {kind === 'cine' && <Compartir id={entry.id} titulo={title} lang={lang} url={new URL(localize(`/cine/${entry.id}`, lang), Astro.site).href} />}
+    {kind === 'cine' && <Compartir id={entry.id} titulo={title} lang={lang} paginas={paginas} url={new URL(localize(`/cine/${entry.id}`, lang), Astro.site).href} />}
 
     {kind === 'libros' && d.citas.length > 0 && (
       <section class="quotes">
