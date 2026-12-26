@@ -211,7 +211,7 @@ export const paginasDe = async (entry: Pelicula, lang: Lang) => (await composici
 const dibujarPalabra = (p: Palabra, tam: number, ultima: boolean) =>
   el('div', { marginRight: ultima ? 0 : tam * ESPACIO, flexShrink: 0 }, p.trozos.map((t) => el('div', { ...letra(t), flexShrink: 0 }, t.texto)));
 
-const flecha = (tam: number) => ({ type: 'svg', props: { width: tam * 1.5, height: tam, viewBox: '0 0 36 24', style: { marginLeft: tam * 0.4 },
+const flecha = (tam: number) => ({ type: 'svg', props: { width: tam * 1.5, height: tam, viewBox: '0 0 36 24',
   children: { type: 'path', props: { d: 'M2 12h30M23 4l9 8-9 8', fill: 'none', stroke: C.hi, 'stroke-width': 2.4 } } } });
 
 function dibujarParrafo(p: Parrafo, i: number, tam: number) {
@@ -273,8 +273,7 @@ export async function historiaDeResena(entry: Pelicula, pagina: number, lang: La
     el('div', { justifyContent: 'space-between', alignItems: 'center', fontSize: 30 },
       el('div', { color: C.accent }, siguiente ? (es ? 'joseshota.net/cine' : 'joseshota.net/en/cine') : SITE[lang].name),
       siguiente
-        ? el('div', { alignItems: 'center', color: C.hi },
-            siguiente.spoiler && !spoiler ? (es ? 'sigue con spoilers' : 'spoilers ahead') : (es ? 'sigue' : 'continues'), flecha(26))
+        ? flecha(30)
         : el('div', { color: C.hi }, es ? 'joseshota.net/cine' : 'joseshota.net/en/cine')));
 
   const texto = el('div', { position: 'absolute', left: MARGEN, top: primera ? TEXTO_1 : CABEZA, width: UTIL, flexDirection: 'column',
