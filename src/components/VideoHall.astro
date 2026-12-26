@@ -126,18 +126,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .piece {
     /* will-change: cada pieza se pinta una sola vez, al tamaño en que se lee, y luego solo se mueve */
     position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; will-change: transform; contain: layout style;
-    display: grid; grid-template-columns: calc(var(--k) * 620px) calc(var(--k) * 394px); gap: calc(var(--k) * 46px); align-items: center;
+    display: grid; grid-template-columns: max-content calc(var(--k) * 394px); gap: calc(var(--k) * 46px); align-items: center;
   }
   .piece[hidden] { display: none; }
   .piece-frame {
-    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: calc(var(--k) * 11px);
+    /* sala.ts da el tamaño: cada marco tiene la forma de su obra */
+    position: relative; display: block; width: calc(var(--k) * var(--w, 620) * 1px); height: calc(var(--k) * var(--h, 362) * 1px); box-sizing: border-box; padding: calc(var(--k) * 11px);
     background: #050505; border: 2px solid #4a4a4a; font: inherit; color: inherit; cursor: pointer;
   }
   .piece-frame img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
   .piece-frame:hover, .piece.is-current .piece-frame { border-color: var(--color-highlight); }
   .piece-frame:focus-visible, .piece-more:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 5px; }
-  .is-foto .piece-frame { aspect-ratio: 4 / 5; }
-  .piece.is-foto { grid-template-columns: calc(var(--k) * var(--foto) * 1px) calc(var(--k) * 394px); }
   .piece-count { position: absolute; right: calc(var(--k) * 24px); top: calc(var(--k) * 24px); padding: 0.15rem 0.5rem; font: 13px var(--font-mono); background: rgba(0, 0, 0, 0.82); color: var(--color-text-light); }
   .piece-play, .inspect-hint {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap;
@@ -235,8 +234,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   @media (max-aspect-ratio: 17/20) {
     .hall { --fs: clamp(14px, calc(var(--k) * 26px), 21px); }
     .piece { grid-template-columns: calc(var(--k) * 640px); gap: calc(var(--k) * 28px); }
-    .piece.is-foto { grid-template-columns: calc(var(--k) * 640px); }
-    .is-foto .piece-frame { width: calc(var(--k) * var(--foto) * 1px); justify-self: center; }
+    .piece-frame { justify-self: center; }
     .end-marker { font-size: calc(var(--k) * 40px); }
     .hall-hud { width: min(100vw - 1.5rem, 640px); display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0.5rem; }
     .hud-bar { grid-column: 1 / -1; grid-row: 1; min-height: 44px; }

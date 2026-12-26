@@ -47,6 +47,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
   // ---------------------------------------------------------------- Medidas
   let plano: Plano, vista: Vista, k = 1, tramo = 500, listo = false;
+  let marcoDe = (_i: number): Marco => ({ y: 0, w: 0, h: 0, lampara: 0 }); // el marco de una pieza, con la forma de su obra
   let situar = (_i: number) => {}, medida = 0; // cuelga una pieza en su lugar, con las medidas de esta pantalla
   let escala = 0; // píxeles de pared por píxel de página; 0 = falta medir la tarjeta de video
   const dos = (n: number) => String(n).padStart(2, '0');
@@ -61,36 +62,41 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const libre = Math.max(180, visible - arriba - abajo);
     const cy = arriba + libre / 2;
 
-    // todas las piezas comparten escala; la foto usa el alto que le sobra a la pantalla
-    let mitad: number, piso: number, techo: number, video: Marco, foto: Marco;
+    // todas las piezas comparten escala; cada una se ve completa, tan grande como quepa en su espacio
+    let mitad: number, piso: number, techo: number, ancho: number, altoMax: number;
+    let alturaDe = (_h: number) => 0;
     if (esAlta) {
       k = Math.min((vw * 0.87) / 640, libre / (bajita ? 740 : 700), 2);
       const alto = libre / k, margen = bajita ? 12 : 36;
       const letra = Math.min(21, Math.max(14, k * 26)), cedula = (letra * 8.2 + 44) / k;
-      const h = Math.min(700, Math.max(320, alto - cedula - 28 - 2 * margen));
-      const y = (h: number) => -Math.min(alto / 2 - h / 2 - margen, 280);
+      ancho = 640;
+      altoMax = Math.min(700, Math.max(320, alto - cedula - 28 - 2 * margen));
+      alturaDe = (h) => -Math.min(alto / 2 - h / 2 - margen, 280);
       mitad = 450;
       piso = Math.min(640, Math.max(480, alto / 2 + 40));
       techo = -piso;
-      video = { dx: 0, y: y(360), w: 640, h: 360, lampara: 150 };
-      foto = { dx: 0, y: y(h), w: h * 0.8, h, lampara: 150 };
     } else {
       k = Math.min(Math.min(vw * 0.78, vw - 200) / 1060, libre / 430, 2);
-      const h = Math.min(550, libre / k / 1.12);
+      ancho = 620;
+      altoMax = Math.min(550, libre / k / 1.12);
       mitad = 650; piso = 340; techo = -430;
-      video = { dx: 220, y: 0, w: 620, h: 349, lampara: 265 };
-      foto = { dx: 220, y: 0, w: h * 0.8, h, lampara: 200 };
     }
+    marcoDe = (i) => {
+      const obra = piezas[i].imagenes?.[0] ?? { w: 16, h: 9 };
+      const canto = 2 * (11 + 2 / k); // el margen y el borde del marco (.piece-frame)
+      const w = Math.min(ancho, (altoMax - canto) * obra.w / obra.h + canto);
+      const h = (w - canto) * obra.h / obra.w + canto;
+      return { y: alturaDe(h), w, h, lampara: esAlta ? 150 : 42 + w * 0.36 };
+    };
     const paso = esAlta ? 1000 : 950, primera = esAlta ? 1250 : 1400;
     plano = {
-      mitad, piso, techo, marcos: [video, foto], paso, primera, inicio: -700,
+      mitad, piso, techo, dx: esAlta ? 0 : 220, paso, primera, inicio: -700,
       piezas: marcos.length, fin: primera + (marcos.length - 1) * paso + 1700,
       distancia: esAlta ? 800 : 1050, giro: esAlta ? 76 : 68,
     };
     vista = { w: vw, h: vh, cx: vw / 2, cy, foco: plano.distancia * k };
 
     hall.style.setProperty('--k', String(k));
-    hall.style.setProperty('--foto', String(foto.w));
     const marcas = marcos.length + 1; // en una galería larga, cada raya de la barra vale por varias piezas
     hall.style.setProperty('--tramos', String(marcas / Math.ceil(marcas / 40)));
     museo.style.setProperty('--cabecera', `${cabecera?.offsetHeight ?? 0}px`);
@@ -101,7 +107,9 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
     const px = (n: number) => `${n * k}px`;
     situar = (i) => {
-      const el = marcos[i], lado = i % 2 === 0 ? 1 : -1, marco = piezas[i].tipo === 'foto' ? foto : video;
+      const el = marcos[i], lado = i % 2 === 0 ? 1 : -1, marco = marcoDe(i);
+      el.style.setProperty('--w', marco.w.toFixed(2));
+      el.style.setProperty('--h', marco.h.toFixed(2));
       el.style.transform = `translate3d(${px(lado * (mitad - 4))}, ${px(esAlta ? marco.y - marco.h / 2 : 0)}, ${px(-(primera + i * paso))}) rotateY(${-lado * 90}deg) translate(-50%, ${esAlta ? '0' : '-50%'})`;
       // cuántas líneas caben en la cédula sin tocar el piso ni los controles
       const cedula = el.querySelector<HTMLElement>('.piece-label')!;
@@ -159,8 +167,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       colgadas.add(i);
       if (situada[i] !== medida) { situar(i); situada[i] = medida; }
     }
-    paredes.colorear(c - 15, Array.from({ length: 31 }, (_, j) => c - 15 + j)
-      .map((i) => ({ color: colores[i] ?? PANTALLA_APAGADA, foto: piezas[i]?.tipo === 'foto' })));
+    for (let i = Math.max(0, c - 15); i <= Math.min(marcos.length - 1, c + 15); i++) paredes.vestir(i, marcoDe(i), colores[i] ?? PANTALLA_APAGADA);
+    paredes.estrenar();
   };
 
   const pintar = () => {
@@ -169,10 +177,10 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     paredes.dibujar(c);
     scene.style.transform = `translateZ(${vista.foco}px) rotateY(${c.yaw}rad) translate3d(${-c.x * k}px, ${-c.y * k}px, ${c.d * k}px)`;
 
-    const co = Math.cos(c.yaw), se = Math.sin(c.yaw), ancho = plano.marcos[0].w;
+    const co = Math.cos(c.yaw), se = Math.sin(c.yaw);
     colgadas.forEach((i) => {
       const el = marcos[i], x = (i % 2 === 0 ? 1 : -1) * plano.mitad - c.x, d = plano.primera + i * plano.paso - c.d;
-      const z = x * se + d * co, borde = z + ancho * Math.abs(co);
+      const z = x * se + d * co, borde = z + 640 * Math.abs(co);
       // Detrás de la cámara o muy lejos se apagan, sin salir del orden de lectura; el navegador
       // no dibuja lo apagado. Va por escalones para no tocar el estilo en cada cuadro.
       const o = borde < 40 ? 0 : Math.round(20 * Math.min(1, Math.max(0, (5200 - z) / 3800))) / 20;
@@ -222,12 +230,12 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   // La miniatura chica carga al instante; la de alta resolución la reemplaza ya que te detuviste enfrente.
   const mejoradas = new Set<number>();
   const nitidez = async (i: number) => {
-    if (piezas[i]?.tipo !== 'video' || mejoradas.has(i)) return;
+    if (!piezas[i] || mejoradas.has(i)) return;
     mejoradas.add(i);
-    const hd = new Image();
-    hd.src = `https://i.ytimg.com/vi/${piezas[i].id}/maxresdefault.jpg`;
+    const img = marcos[i].querySelector('img')!, hd = new Image();
+    hd.src = piezas[i].imagenes?.[0].src ?? `https://i.ytimg.com/vi/${piezas[i].id}/maxresdefault.jpg`;
     await hd.decode().catch(() => {});
-    if (hd.naturalWidth > 640) marcos[i].querySelector('img')!.src = hd.src; // YouTube responde 120 px cuando no existe
+    if (hd.naturalWidth > Math.max(640, img.naturalWidth)) img.src = hd.src; // YouTube responde 120 px cuando no existe
   };
 
   const cuadro = (ahora: number) => {
