@@ -158,17 +158,17 @@ const instagram = defineCollection({
       return publicaciones.load(ctx);
     },
   },
-  schema: ({ image }) =>
-    z.object({
-      fecha: z.coerce.date(),
-      usuario: z.string(),
-      enlace: z.string().url(),
-      tipo: z.enum(['foto', 'album', 'reel']),
-      texto: z.string().default(''),
-      alt: z.string().default(''),
-      color: z.array(z.number()).length(3),
-      imagenes: z.array(image()).min(1),
-    }),
+  // las fotos ya vienen listas en public/instagram/<id>/: 1.webp, 2.webp… y mini.webp
+  schema: z.object({
+    fecha: z.coerce.date(),
+    usuario: z.string(),
+    enlace: z.string().url(),
+    tipo: z.enum(['foto', 'album', 'reel']),
+    texto: z.string().default(''),
+    alt: z.string().default(''),
+    color: z.array(z.number()).length(3),
+    fotos: z.array(z.tuple([z.number(), z.number()])).min(1), // ancho y alto de cada una
+  }),
 });
 
 const ajustes = defineCollection({

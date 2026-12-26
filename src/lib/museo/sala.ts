@@ -10,6 +10,8 @@ import type { Color, Pieza } from './pieza';
 const PANTALLA_APAGADA: Color = [0.12, 0.3, 0.33];
 const CUADRO_LIBRE = 5; // milisegundos que las paredes pueden usar de cada cuadro
 const ESCALA_MINIMA = 0.5;
+const CERCA = 7;  // piezas colgadas a cada lado del visitante; más allá, el pasillo ya está oscuro
+const LEJOS = 22; // de aquí en adelante no se camina todo el tramo: se cierra la luz y se abre casi al llegar
 
 /** alMover avisa dónde va el visitante (en piezas desde la entrada) y hacia dónde mira (-1 a 1). */
 export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: number) => void = () => {}): () => void {
@@ -17,8 +19,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   const t = JSON.parse(hall.dataset.textos!) as Record<string, string>;
   const museo = hall.closest<HTMLElement>('[data-museo]')!;
 
-  const piezas = JSON.parse(hall.dataset.piezas!) as Pieza[];
-  const colores = JSON.parse(hall.dataset.colores!) as (Color | null)[];
+  const { piezas, colores } = JSON.parse(museo.querySelector('[data-piezas]')!.textContent!) as { piezas: Pieza[]; colores: (Color | null)[] };
   const marcos = [...hall.querySelectorAll<HTMLElement>('[data-piece]')];
 
   const paredes = crearParedes($<HTMLCanvasElement>('.hall-room'));
@@ -29,7 +30,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     return () => {};
   }
 
-  const view = $('.hall-view'), scene = $('.hall-scene'), front = $('.hall-front'), track = $('.hall-track');
+  const view = $('.hall-view'), scene = $('.hall-scene'), front = $('.hall-front'), track = $('.hall-track'), velo = $('.hall-velo');
   const intro = $('.hall-intro'), fin = $('.end-marker'), linea = $('.hud-line'), pos = $('.hud-pos'), aviso = $('[data-aviso]');
   const barra = $<HTMLInputElement>('.hud-bar input'), principal = $<HTMLButtonElement>('[data-principal]');
   const antes = $<HTMLButtonElement>('[data-step="-1"]'), despues = $<HTMLButtonElement>('[data-step="1"]');
@@ -46,6 +47,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
   // ---------------------------------------------------------------- Medidas
   let plano: Plano, vista: Vista, k = 1, tramo = 500, listo = false;
+  let situar = (_i: number) => {}, medida = 0; // cuelga una pieza en su lugar, con las medidas de esta pantalla
   let escala = 0; // píxeles de pared por píxel de página; 0 = falta medir la tarjeta de video
   const dos = (n: number) => String(n).padStart(2, '0');
 
@@ -89,7 +91,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
     hall.style.setProperty('--k', String(k));
     hall.style.setProperty('--foto', String(foto.w));
-    hall.style.setProperty('--tramos', String(marcos.length + 1));
+    const marcas = marcos.length + 1; // en una galería larga, cada raya de la barra vale por varias piezas
+    hall.style.setProperty('--tramos', String(marcas / Math.ceil(marcas / 40)));
     museo.style.setProperty('--cabecera', `${cabecera?.offsetHeight ?? 0}px`);
     hall.style.setProperty('--letrero', `${(cabecera?.offsetHeight ?? 0) + (vistas?.offsetHeight ?? 0)}px`);
     view.style.perspective = `${vista.foco}px`;
@@ -97,8 +100,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     scene.style.top = `${cy}px`;
 
     const px = (n: number) => `${n * k}px`;
-    marcos.forEach((el, i) => {
-      const lado = i % 2 === 0 ? 1 : -1, marco = piezas[i].tipo === 'foto' ? foto : video;
+    situar = (i) => {
+      const el = marcos[i], lado = i % 2 === 0 ? 1 : -1, marco = piezas[i].tipo === 'foto' ? foto : video;
       el.style.transform = `translate3d(${px(lado * (mitad - 4))}, ${px(esAlta ? marco.y - marco.h / 2 : 0)}, ${px(-(primera + i * paso))}) rotateY(${-lado * 90}deg) translate(-50%, ${esAlta ? '0' : '-50%'})`;
       // cuántas líneas caben en la cédula sin tocar el piso ni los controles
       const cedula = el.querySelector<HTMLElement>('.piece-label')!;
@@ -113,7 +116,9 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
         p.style.setProperty('--lineas', String(Math.max(1, Math.floor((p.offsetHeight - (cedula.offsetHeight - alto)) / renglon))));
         if (p.scrollHeight <= p.clientHeight + 2) mas.hidden = true; // cabía entero sin el botón
       }
-    });
+    };
+    medida++;
+    colgadas.forEach((i) => { situar(i); situada[i] = medida; });
     fin.style.transform = `translate3d(0, 0, ${px(-plano.fin + 4)}) translate(-50%, -50%)`;
 
     rec.usar(plano);
@@ -137,16 +142,36 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
   // ---------------------------------------------------------------- Cuadro por cuadro
   let raf = 0, ultimo = 0, actual = -1, lentos = 0, cuadros = 0, dentro = false;
-  const opacidad: number[] = [];
+
+  // Solo están colgadas las piezas cercanas; las demás esperan ocultas y no le cuestan nada
+  // al navegador, así que la sala camina igual con 20 piezas que con 500.
+  const colgadas = new Set<number>(marcos.flatMap((el, i) => (el.hidden ? [] : [i])));
+  const situada: number[] = [], opacidad: number[] = [];
+  let centro = -99;
+  const colgar = (s: number) => {
+    const c = Math.round(s) - 1;
+    if (c === centro) return;
+    centro = c;
+    for (const i of colgadas) if (Math.abs(i - c) > CERCA) { marcos[i].hidden = true; colgadas.delete(i); }
+    for (let i = Math.max(0, c - CERCA); i <= Math.min(marcos.length - 1, c + CERCA); i++) {
+      if (colgadas.has(i)) continue;
+      marcos[i].hidden = false;
+      colgadas.add(i);
+      if (situada[i] !== medida) { situar(i); situada[i] = medida; }
+    }
+    paredes.colorear(c - 15, Array.from({ length: 31 }, (_, j) => c - 15 + j)
+      .map((i) => ({ color: colores[i] ?? PANTALLA_APAGADA, foto: piezas[i]?.tipo === 'foto' })));
+  };
 
   const pintar = () => {
     const c = rec.camara(), s = rec.s;
+    colgar(s);
     paredes.dibujar(c);
     scene.style.transform = `translateZ(${vista.foco}px) rotateY(${c.yaw}rad) translate3d(${-c.x * k}px, ${-c.y * k}px, ${c.d * k}px)`;
 
     const co = Math.cos(c.yaw), se = Math.sin(c.yaw), ancho = plano.marcos[0].w;
-    marcos.forEach((el, i) => {
-      const x = (i % 2 === 0 ? 1 : -1) * plano.mitad - c.x, d = plano.primera + i * plano.paso - c.d;
+    colgadas.forEach((i) => {
+      const el = marcos[i], x = (i % 2 === 0 ? 1 : -1) * plano.mitad - c.x, d = plano.primera + i * plano.paso - c.d;
       const z = x * se + d * co, borde = z + ancho * Math.abs(co);
       // Detrás de la cámara o muy lejos se apagan, sin salir del orden de lectura; el navegador
       // no dibuja lo apagado. Va por escalones para no tocar el estilo en cada cuadro.
@@ -164,15 +189,16 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     }
     linea.style.setProperty('--avance', (s / rec.ultima).toFixed(4));
 
-    if (rec.destino !== actual) llegar(rec.destino);
-    alMover(s, c.yaw / (plano.giro * Math.PI / 180));
+    if (destino() !== actual) llegar(destino());
+    alMover(s, Math.sin(c.yaw) / Math.sin(plano.giro * Math.PI / 180));
   };
 
   /** Cambió la parada a la que va: actualiza botones, barra y lo que se carga. */
   const llegar = (n: number) => {
+    marcos[actual - 1]?.classList.remove('is-current');
+    marcos[n - 1]?.classList.add('is-current');
     actual = n;
     const pieza = piezas[n - 1];
-    marcos.forEach((el, i) => el.classList.toggle('is-current', i === n - 1));
     hall.classList.toggle('is-entry', n === 0);
     hall.classList.toggle('is-end', n === rec.ultima);
     pos.textContent = pieza ? `${dos(n)} / ${dos(piezas.length)}` : n === 0 ? t.entrance : t.exit;
@@ -186,7 +212,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     if (document.activeElement !== barra) barra.value = String(n);
     barra.setAttribute('aria-valuetext', descripcion(n));
     // las fotos que siguen se piden antes de llegar
-    marcos.slice(Math.max(0, n - 2), n + 4).forEach((el) => { el.querySelector('img')!.loading = 'eager'; });
+    marcos.slice(Math.max(0, n - 4), n + 4).forEach((el) => { el.querySelector('img')!.loading = 'eager'; });
   };
   const descripcion = (n: number) => {
     const p = piezas[n - 1];
@@ -220,6 +246,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
   // ---------------------------------------------------------------- Caminar
   let reposo = 0, dedo = false, espera = 0, anunciado = 0, puesto = -9;
+  let pendiente: number | null = null; // la parada a la que va mientras se cierra la luz
+  const destino = () => pendiente ?? rec.destino;
 
   // La página se pone de una vez en su lugar; la cámara hace el camino
   const ponerPagina = (s: number) => {
@@ -229,19 +257,34 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   };
 
   const ir = (a: number) => {
-    const destino = Math.min(rec.ultima, Math.max(0, a));
+    const n = Math.min(rec.ultima, Math.max(0, a));
     clearTimeout(espera);
-    rec.ir(destino);
-    ponerPagina(destino);
+    if (pendiente !== null) pendiente = n;
+    else if (Math.abs(n - rec.s) > LEJOS && !calma.matches) {
+      pendiente = n;
+      velo.animate({ opacity: [0, 1] }, { duration: 140, fill: 'forwards' }).onfinish = (e) => {
+        (e.target as Animation).cancel();
+        velo.animate({ opacity: [1, 0] }, { duration: 260 });
+        if (ctl.signal.aborted || pendiente === null) return; // la pantalla cambió de tamaño y ya está en su lugar
+        const a = pendiente;
+        pendiente = null;
+        rec.saltar(a - 2.4 * Math.sign(a - rec.s));
+        rec.ir(a);
+        despertar();
+      };
+    } else rec.ir(n);
+    ponerPagina(n);
     despertar();
   };
-  const paso = (dir: number) => ir(rec.vecina(dir));
+  const vecina = (dir: number) => (pendiente === null ? rec.vecina(dir) : pendiente + dir);
+  const paso = (dir: number) => ir(vecina(dir));
 
   // Al terminar de moverse: avisa al lector de pantalla
   const reposar = () => {
+    if (pendiente !== null) return;
     if (Math.abs(window.scrollY - rec.s * tramo) > 1) ponerPagina(rec.s); // venía a pie: la página lo alcanza
     if (!rec.aPie) hall.classList.remove('is-a-pie');
-    const n = rec.destino;
+    const n = destino();
     // si el camino fue a tirones, las paredes bajan de resolución antes del siguiente
     if (cuadros > 20 && lentos / cuadros > 0.2) bajarEscala(0.8);
     lentos = cuadros = 0;
@@ -261,6 +304,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     if (Math.abs(window.scrollY - puesto) < 2) return; // es nuestro propio salto
     puesto = -9;
     const s = window.scrollY / tramo;
+    if (Math.abs(s - rec.s) > LEJOS) rec.saltar(s);
     rec.seguir(s);
     clearTimeout(espera);
     espera = window.setTimeout(acomodar, 110);
@@ -279,20 +323,20 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     if (boton.dataset.step) return paso(Number(boton.dataset.step));
     if (boton.dataset.ir) { ir(Number(boton.dataset.ir)); principal.focus({ preventScroll: true }); return; }
     if (boton === principal) {
-      const n = rec.destino;
+      const n = destino();
       if (n === 0) return ir(1);
       if (n < rec.ultima) return abrir(n - 1, true);
       return ir(0);
     }
     const i = Number(boton.dataset.open);
     // de lejos, el clic te lleva a la pieza; de frente (o con teclado), la abre
-    if (e.detail > 0 && rec.destino !== i + 1) return ir(i + 1);
+    if (e.detail > 0 && (destino() !== i + 1 || (rec.aPie && Math.abs(rec.s - i - 1) > 0.8))) return ir(i + 1);
     abrir(i, !('leer' in boton.dataset));
   }, { signal: ctl.signal });
 
   hall.addEventListener('focusin', (e) => {
     const boton = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
-    if (boton?.matches(':focus-visible') && rec.destino !== Number(boton.dataset.open) + 1) ir(Number(boton.dataset.open) + 1);
+    if (boton?.matches(':focus-visible') && destino() !== Number(boton.dataset.open) + 1) ir(Number(boton.dataset.open) + 1);
   }, { signal: ctl.signal });
   barra.addEventListener('input', () => ir(Number(barra.value)), { signal: ctl.signal });
 
@@ -308,36 +352,39 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       e.preventDefault();
       return pulsar(e, true);
     }
-    if (e.key === 'Enter' && en === document.body) return principal.click();
-    let a: number | null = e.key in dir ? rec.vecina(dir[e.key]) : e.key === 'Home' ? 0 : e.key === 'End' ? rec.ultima : null;
-    if (e.key === ' ' && !en.closest?.('button, a, summary')) a = rec.vecina(e.shiftKey ? -1 : 1);
+    if (e.key === 'Enter' && en === document.body) {
+      e.preventDefault(); // si no, el mismo Enter aprieta el botón de cerrar de la ventana que se abre
+      return principal.click();
+    }
+    let a: number | null = e.key in dir ? vecina(dir[e.key]) : e.key === 'Home' ? 0 : e.key === 'End' ? rec.ultima : null;
+    if (e.key === ' ' && !en.closest?.('button, a, summary')) a = vecina(e.shiftKey ? -1 : 1);
     if (a === null) return;
     e.preventDefault();
     if (e.repeat && rec.viajando) return; // con la tecla apretada, camina pieza por pieza
     ir(a);
   });
 
-  // En laptop se camina a pie: arriba y abajo avanzan mientras estén apretadas, los lados voltean
-  // a cada pared y Shift apura el paso. Al soltar de lado, se detiene frente a la pieza más cercana.
+  // En laptop se camina a pie, mientras las teclas estén apretadas: arriba y abajo avanzan,
+  // los lados giran la vista (se queda donde la sueltes) y Shift apura el paso.
   const pulsadas = new Set<string>();
   const pulsar = (e: KeyboardEvent, abajo: boolean) => {
     if (abajo ? pulsadas.has(e.key) : !pulsadas.delete(e.key)) return;
     if (abajo) pulsadas.add(e.key);
+    if (pendiente !== null) return;
     clearTimeout(espera);
     const hay = (t: string) => Number(pulsadas.has(t));
-    const lado = hay('ArrowRight') - hay('ArrowLeft'), dir = hay('ArrowUp') - hay('ArrowDown');
-    const deLado = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
-    if (deLado && (abajo || dir)) rec.voltear(lado);
+    rec.voltear(hay('ArrowRight') - hay('ArrowLeft'));
+    rec.caminar(hay('ArrowUp') - hay('ArrowDown'), !!hay('Shift'));
     // caminando, Enter abre la pieza que tienes a la vista
-    if (abajo && (deLado || dir) && document.activeElement !== principal && hall.contains(document.activeElement)) principal.focus({ preventScroll: true });
-    rec.caminar(dir, !!hay('Shift'), !lado);
+    if (abajo && e.key !== 'Shift' && document.activeElement !== principal && hall.contains(document.activeElement)) principal.focus({ preventScroll: true });
     hall.classList.toggle('is-a-pie', rec.aPie); // sin botones a los lados mientras caminas
     despertar();
   };
   const soltarTeclas = () => {
     if (!pulsadas.size) return;
     pulsadas.clear();
-    rec.caminar(0, false, false);
+    rec.voltear(0);
+    rec.caminar(0, false);
   };
   oir('keyup', (e: KeyboardEvent) => pulsar(e, false));
   oir('blur', soltarTeclas);
@@ -377,9 +424,9 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   }, { passive: false, signal: ctl.signal });
 
   // ---------------------------------------------------------------- Arranque y cambios de tamaño
-  paredes.colorear(piezas.map((p, i) => ({ color: colores[i] ?? PANTALLA_APAGADA, foto: p.tipo === 'foto' })));
   const acoplar = () => {
-    const lugar = listo ? rec.destino : null;
+    const lugar = listo ? destino() : null;
+    pendiente = null;
     listo = medir();
     if (!listo) { document.body.classList.remove('en-sala'); dentro = false; alMover(0, 0); return; }
     // al girar el dispositivo sigues frente a la misma pieza
@@ -387,7 +434,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     pulsadas.clear();
     ponerPagina(rec.s);
     reposo = anunciado = Math.round(rec.s);
-    actual = -1;
+    marcos[actual - 1]?.classList.remove('is-current');
+    actual = centro = -99;
     opacidad.length = 0;
     pintar();
   };

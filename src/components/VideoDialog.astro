@@ -46,6 +46,7 @@ const es = lang === 'es';
         // un álbum se desliza a los lados
         lugar.replaceChildren(...pieza.imagenes!.map(({ src, w, h }, i) => {
           const img = new Image(w, h);
+          if (i) img.loading = 'lazy';
           img.src = src;
           img.alt = pieza.alt || `${visor.dataset.foto} ${i + 1} / ${pieza.imagenes!.length}`;
           return img;

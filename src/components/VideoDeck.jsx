@@ -100,8 +100,11 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
 };
 
 // --- Main Container ---
-export default function VideoDeck({ piezas = [], lang = 'es' }) {
-  const [cards, setCards] = useState(piezas);
+// La página ya trae la lista completa (VideosView.astro); al construir el sitio bastan las primeras
+const todas = () => JSON.parse(document.querySelector('[data-piezas]').textContent).piezas;
+
+export default function VideoDeck({ primeras = [], total = 0, lang = 'es' }) {
+  const [cards, setCards] = useState(() => (typeof document === 'undefined' ? primeras : todas()));
   const es = lang === 'es';
 
   // dir 1 = siguiente, -1 = anterior
@@ -134,7 +137,7 @@ export default function VideoDeck({ piezas = [], lang = 'es' }) {
         <div className="deck-controls">
           <button type="button" onClick={() => move(-1)}>← {es ? 'Anterior' : 'Previous'}</button>
           <span role="status">
-            {String(front?.n ?? 0).padStart(2, '0')} / {String(cards.length).padStart(2, '0')}
+            {String(front?.n ?? 0).padStart(2, '0')} / {String(total).padStart(2, '0')}
             <span className="sr-only">: {front?.titulo}</span>
           </span>
           <button type="button" onClick={() => move(1)}>{es ? 'Siguiente' : 'Next'} →</button>

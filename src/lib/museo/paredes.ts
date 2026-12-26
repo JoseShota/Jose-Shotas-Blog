@@ -1,6 +1,6 @@
 // Dibuja la sala del Museo con WebGL: paredes, piso con cuadrícula, techo,
 // lámparas y el reflejo de los videos en el piso. Cada pixel calcula qué parte
-// del pasillo ve, así que cuesta lo mismo con 7 videos que con 30.
+// del pasillo ve, así que cuesta lo mismo con 7 piezas que con 500.
 // Las piezas (marco, cédula) no se dibujan aquí: son HTML encima.
 
 export type Medidas = {
@@ -12,7 +12,7 @@ export type Medidas = {
 export type Marco = { dx: number; y: number; w: number; h: number; lampara: number };
 export type Camara = { x: number; y: number; d: number; yaw: number };
 export type Vista = { w: number; h: number; cx: number; cy: number; foco: number };
-export const MAX_COLORES = 32;
+const MAX_COLORES = 32; // las que alcanzan a verse, y de sobra
 
 const VERT = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -227,9 +227,11 @@ export function crearParedes(canvas: HTMLCanvasElement) {
   return {
     ajustar,
     dibujar,
-    /** El color de cada pieza, para su halo y su reflejo. */
-    colorear(lista: { color: [number, number, number]; foto: boolean }[]) {
-      lista.slice(0, MAX_COLORES).forEach(({ color, foto }, i) => colores.set([...color, foto ? 1 : 0], i * 4));
+    /** El color de las piezas cercanas, para su halo y su reflejo. Cada una ocupa siempre el mismo lugar (su número módulo MAX_COLORES). */
+    colorear(desde: number, lista: { color: [number, number, number]; foto: boolean }[]) {
+      lista.forEach(({ color, foto }, j) => {
+        if (desde + j >= 0) colores.set([...color, foto ? 1 : 0], ((desde + j) % MAX_COLORES) * 4);
+      });
       gl.uniform4fv(u.uColor, colores);
     },
     /** Cuántos milisegundos le cuesta un cuadro a esta tarjeta de video. */
