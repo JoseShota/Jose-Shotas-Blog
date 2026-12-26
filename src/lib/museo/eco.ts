@@ -9,14 +9,17 @@
 
 const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/** Cómo suena a cierta distancia (en piezas desde la entrada). */
-export function distancia(lejos: number) {
-  const q = Math.max(0, lejos);
-  const u = 1 - Math.exp(-q / 5.5); // 0 en la entrada, 1 muy lejos
-  const pasillo = (1 - Math.exp(-q / 2.5)) / (1 + q / 5); // aparece al entrar y luego también se aleja
+/**
+ * Cómo suena a cierta distancia (en piezas desde la entrada). Se estira con el largo del
+ * pasillo: a la mitad la canción todavía se reconoce y al fondo queda su eco, nunca silencio.
+ */
+export function distancia(lejos: number, largo: number) {
+  const q = Math.max(0, lejos), c = Math.max(2, largo / 5);
+  const u = Math.min(1, Math.log1p(q / c) / Math.log1p(largo / c)); // 0 en la entrada, 1 al fondo
+  const pasillo = (1 - Math.exp(-q / 2.5)) / Math.pow(1 + q / (2 * c), 1.1); // aparece al entrar y luego también se aleja
   return {
-    directo: Math.pow(1 - u, 1.35),
-    agudos: 18000 * Math.pow(0.04, u), // de 18 kHz a unos 700 Hz
+    directo: Math.pow(1 + q / c, -1.4),
+    agudos: 18000 * Math.pow(0.05, u), // de 18 kHz a unos 900 Hz
     sala: 0.42 * pasillo,
     eco: 0.36 * pasillo,
     repite: mezclar(0.2, 0.58, u),     // cuántas veces rebota
@@ -63,8 +66,8 @@ export function crearEco(ctx: BaseAudioContext, fuente: AudioNode, salida: Audio
   nodo.tope.connect(salida);
 
   /** mirada: -1 a 1. Con la entrada a la espalda, voltear a la derecha la deja del lado derecho. */
-  const mover = (lejos: number, mirada: number, suavidad = 0.12) => {
-    const v = distancia(lejos), t = ctx.currentTime;
+  const mover = (lejos: number, mirada: number, largo: number, suavidad = 0.12) => {
+    const v = distancia(lejos, largo), t = ctx.currentTime;
     const a = (p: AudioParam, x: number) => (suavidad ? p.setTargetAtTime(x, t, suavidad) : p.setValueAtTime(x, t));
     a(nodo.directo.gain, v.directo);
     a(nodo.agudos.frequency, v.agudos);
@@ -73,6 +76,6 @@ export function crearEco(ctx: BaseAudioContext, fuente: AudioNode, salida: Audio
     a(nodo.repite.gain, v.repite);
     a(nodo.lado.pan, mirada * 0.6 * Math.min(1, lejos));
   };
-  mover(0, 0, 0);
+  mover(0, 0, 1, 0);
   return { mover };
 }
