@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MusicGallery from '../components/MusicGallery.jsx';
+import Escucha from '../components/Escucha.astro';
 import { getCollection } from 'astro:content';
 import { TRACKS, mediaUrl } from '../lib/player.js';
 import { SECTIONS, type Lang } from '../lib/i18n';
@@ -51,4 +52,5 @@ const copy = {
   <div class="section-body">
     <MusicGallery client:load collections={collections} lang={lang} />
   </div>
+  <Escucha lang={lang} />
 </Layout>

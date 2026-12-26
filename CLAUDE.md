@@ -24,7 +24,7 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 | Biblioteca | `libros` | Lo que lee y leyó | Avance en %, fechas, calificación al terminar, citas con página |
 | Estudio | `estudio` | Su plan de aprendizaje | Tema, área, avance en %, recursos |
 | Recomendaciones | `recomendaciones` | Música, cine, libros, lugares, sitios, objetos | Por qué lo recomienda |
-| Curaduría | `curaduria` (YAML) | Colecciones de música | Por qué está cada canción |
+| Curaduría | `curaduria` (YAML) | Colecciones de música y, debajo, su diario de escucha | Por qué está cada canción |
 | Museo | `museo` (YAML) | Videos | Enlace de YouTube |
 | Lobby y Sobre | `ajustes`, `sobre` | Bienvenida y presentación | |
 
@@ -47,6 +47,16 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 - Necesita una cuenta de Creador o Empresa y el permiso guardado en GitHub como secreto `INSTAGRAM_TOKEN`. Ese permiso nunca va en el repositorio ni en el chat.
 - El permiso sale de una app de Meta con el caso de uso de Instagram ("Unified login", el único que Meta da a las apps nuevas). Ese permiso no caduca. Si la tarea falla porque Jose lo quitó o cambió algo en Meta, genera uno nuevo y reemplaza el secreto.
 - GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios; se vuelve a encender en la pestaña Actions.
+
+## Diario de escucha (Last.fm)
+
+Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los últimos 30 días y los últimos 12 meses. El Lobby muestra su última canción en `ÚLTIMA_ESCUCHA`; `SONANDO` es otra cosa: lo que el visitante pone en el reproductor.
+
+- Jose registra su música en Last.fm (`Jose_Shota`). Desde el 1 de diciembre de 2026, Last.fm pide una cuenta Pro para leer datos desde otra página y no permite usar sus portadas. Por eso eligió leerlos de ListenBrainz, que es gratis y copia solo lo que llega a su Last.fm. No hace falta ninguna clave.
+- La tarea `.github/workflows/escucha.yml` corre cada mañana `scripts/escucha.mjs`, que escribe `src/data/escucha.json` y `public/escucha/`. No los edites a mano. Si ese archivo no existe, el sitio no muestra el diario.
+- El orden es por los días distintos en que volvió a cada disco, artista o canción, no por la cantidad de reproducciones, porque es de escucha lenta.
+- Si dejan de llegar canciones, revisa primero que su Last.fm siga conectado en https://listenbrainz.org/settings/music-services/details/ y que no tenga oculta su actividad reciente en Last.fm.
+- El diseño está en `src/components/Escucha.astro`.
 
 ## Cinemateca (películas)
 
@@ -103,7 +113,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 Actualiza esta lista al terminar algo.
 
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
-- [ ] **Lo siguiente:** mostrar en el sitio la música que escucha, con su cuenta de Last.fm. El plan y las preguntas para empezar están en `docs/musica-lastfm.md`.
+- [ ] Diario de escucha: conectar su cuenta de ListenBrainz (falta su usuario en `scripts/escucha.mjs`) y revisar con él los primeros datos.
 - [x] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [ ] Museo: conectar la cuenta de Instagram (falta el secreto `INSTAGRAM_TOKEN`).
 - [ ] Bitácora: publicar ideas y poemas.
