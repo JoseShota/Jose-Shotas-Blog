@@ -9,6 +9,7 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
   
   // The Gatekeeper: Tracks if we are currently dragging
   const isDragging = useRef(false);
+  const obra = video.imagenes?.[0]; // las fotos se ven completas, con su propia forma
 
   return (
     <motion.div
@@ -71,7 +72,7 @@ const Card = ({ video, index, total, onSwipe, isFront, onExpand, lang }) => {
            <span className="cueva-mono cueva-accent text-xs">{lang === 'es' ? 'PIEZA' : 'ITEM'} No. {String(video.n).padStart(2, '0')}</span>
         </div>
 
-        <div className={`video-container ${video.tipo === 'foto' ? 'is-foto' : ''}`}>
+        <div className={`video-container ${obra ? 'is-foto' : ''} ${obra && obra.w > obra.h * 1.4 ? 'es-ancha' : ''}`} style={obra && { '--forma': obra.w / obra.h }}>
             {/* THUMBNAIL ONLY - Massive speed boost */}
             <img 
                 src={video.imagen}
@@ -149,7 +150,8 @@ export default function VideoDeck({ primeras = [], total = 0, lang = 'es' }) {
                 position: relative;
                 width: 85%;
                 max-width: 340px; 
-                height: clamp(350px, 100dvh - 25rem, 520px);
+                --carta: clamp(350px, 100dvh - 25rem, 520px);
+                height: var(--carta);
             }
             .deck-card {
                 position: absolute;
@@ -188,9 +190,9 @@ export default function VideoDeck({ primeras = [], total = 0, lang = 'es' }) {
                 justify-content: center;
                 overflow: hidden;
             }
-            .video-container.is-foto { aspect-ratio: auto; flex: 1 1 60%; min-height: 0; }
-            .video-container.is-foto + .card-content { flex: 0 1 auto; }
+            .video-container.is-foto { width: min(100%, (var(--carta) - 13.8rem) * var(--forma)); aspect-ratio: var(--forma); margin-inline: auto; flex: none; }
             .video-container.is-foto + .card-content .deck-desc { -webkit-line-clamp: 3; }
+            @media (min-height: 900px) { .video-container.es-ancha + .card-content .deck-desc { -webkit-line-clamp: 8; } }
             .video-thumb {
                 width: 100%;
                 height: 100%;
