@@ -4,6 +4,7 @@
 //    historia    1080×1920  (Instagram / WhatsApp / Facebook Stories)
 //    publicacion 1080×1350  (publicación de Instagram)
 //    enlace      1200×630   (vista previa al pegar el enlace)
+//  La reseña completa, en una o varias historias, está en src/lib/resena.ts.
 //  Se generan solas para cada película publicada: no hay que subir nada.
 // =====================================================================
 import { readFile, readdir } from 'node:fs/promises';
@@ -26,22 +27,26 @@ export const tarjetaNombre = (id: string, formato: Formato, lang: Lang) => `${id
 export const tarjetaUrl = (id: string, formato: Formato, lang: Lang) => `/tarjetas/cine/${tarjetaNombre(id, formato, lang)}.jpg`;
 
 // Mismos colores que src/styles/global.css
-const C = { bg: '#111111', text: '#dddddd', accent: '#8a8a8a', line: '#2e2e2e', tick: '#555555', hi: '#23909e' };
+export const C = { bg: '#111111', text: '#dddddd', accent: '#8a8a8a', line: '#2e2e2e', tick: '#555555', hi: '#23909e', aviso: '#ef8d8d' };
 
 // ---------- Archivos ----------
 const fuente = (paquete: string, archivo: string) =>
   readFile(join(process.cwd(), 'node_modules/@fontsource', paquete, 'files', archivo));
 
 let fuentes: Promise<any[]> | undefined;
-const cargarFuentes = () => (fuentes ??= Promise.all([
+export const cargarFuentes = () => (fuentes ??= Promise.all([
   fuente('courier-prime', 'courier-prime-latin-400-normal.woff').then((data) => ({ name: 'Mono', data, weight: 400, style: 'normal' })),
   fuente('courier-prime', 'courier-prime-latin-ext-400-normal.woff').then((data) => ({ name: 'MonoExt', data, weight: 400, style: 'normal' })),
   fuente('gelasio', 'gelasio-latin-400-italic.woff').then((data) => ({ name: 'Lectura', data, weight: 400, style: 'italic' })),
   fuente('gelasio', 'gelasio-latin-ext-400-italic.woff').then((data) => ({ name: 'LecturaExt', data, weight: 400, style: 'italic' })),
+  fuente('gelasio', 'gelasio-latin-400-normal.woff').then((data) => ({ name: 'Lectura', data, weight: 400, style: 'normal' })),
+  fuente('gelasio', 'gelasio-latin-ext-400-normal.woff').then((data) => ({ name: 'LecturaExt', data, weight: 400, style: 'normal' })),
+  fuente('gelasio', 'gelasio-latin-600-normal.woff').then((data) => ({ name: 'Lectura', data, weight: 600, style: 'normal' })),
+  fuente('gelasio', 'gelasio-latin-ext-600-normal.woff').then((data) => ({ name: 'LecturaExt', data, weight: 600, style: 'normal' })),
 ]));
 
 /** El póster que se subió en el editor, listo para incrustarse. */
-async function posterDe(entry: CollectionEntry<'cine'>, w: number, h: number) {
+export async function posterDe(entry: CollectionEntry<'cine'>, w: number, h: number) {
   if (!entry.data.poster) return null;
   const dir = join(process.cwd(), 'src/assets/cine', entry.id);
   const archivo = (await readdir(dir).catch(() => [] as string[])).find((f) => /^poster\.(jpe?g|png|webp|avif)$/i.test(f));
@@ -51,15 +56,15 @@ async function posterDe(entry: CollectionEntry<'cine'>, w: number, h: number) {
 }
 
 // ---------- Piezas ----------
-type Nodo = { type: string; props: Record<string, any> };
-const el = (type: string, style: Record<string, any>, ...children: any[]): Nodo => {
+export type Nodo = { type: string; props: Record<string, any> };
+export const el = (type: string, style: Record<string, any>, ...children: any[]): Nodo => {
   const hijos = children.flat().filter((c) => c !== null && c !== undefined && c !== false);
   return { type, props: { style: { display: 'flex', boxSizing: 'border-box', ...style }, children: hijos.length === 1 ? hijos[0] : hijos } };
 };
-const mono = { fontFamily: 'Mono, MonoExt' };
+export const mono = { fontFamily: 'Mono, MonoExt' };
 
 /** La misma recta con estrella del sitio. */
-function recta(valor: number, ancho: number, estrella: number, numero: number) {
+export function recta(valor: number, ancho: number, estrella: number, numero: number) {
   const x = (ratingPosition(valor) / 100) * ancho;
   return el('div', { alignItems: 'center' },
     el('div', { position: 'relative', width: ancho, height: estrella },
@@ -96,6 +101,11 @@ function ajustarTitulo(titulo: string, ancho: number, max: number, alto: number)
   return { partes, tam };
 }
 const tamFrase = (f: string, base: number) => Math.round(base * (f.length <= 80 ? 1 : f.length <= 150 ? 0.86 : 0.74));
+
+export async function aJpg(arbol: Nodo, width: number, height: number) {
+  const svg = await satori(arbol as any, { width, height, fonts: await cargarFuentes() });
+  return sharp(Buffer.from(svg)).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toBuffer();
+}
 
 // ---------- Plantillas ----------
 export async function tarjeta(entry: CollectionEntry<'cine'>, formato: Formato, lang: Lang) {
@@ -160,6 +170,5 @@ export async function tarjeta(entry: CollectionEntry<'cine'>, formato: Formato, 
     );
   }
 
-  const svg = await satori(arbol as any, { width: w, height: h, fonts: await cargarFuentes() });
-  return sharp(Buffer.from(svg)).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toBuffer();
+  return aJpg(arbol, w, h);
 }
