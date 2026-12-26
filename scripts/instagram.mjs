@@ -12,7 +12,10 @@
 // (así no hay que procesarlas cada vez que se construye). Solo se bajan las que faltan,
 // y las que se borran de Instagram o se quitan de la lista se quitan del sitio.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { promisify } from 'node:util';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
@@ -32,6 +35,7 @@ const FOTOS_POR_ALBUM = 10;
 const TEXTOS = 'src/content/instagram';
 const FOTOS = 'public/instagram';
 const guardado = process.env.TOKEN_RENOVADO;
+const correr = promisify(execFile);
 
 const original = process.env.INSTAGRAM_TOKEN?.trim();
 if (!original) {
@@ -118,7 +122,8 @@ const elegida = (fecha) => {
   const dia = new Date(fecha).toLocaleDateString('sv-SE', { timeZone: 'America/Cancun' }); // AAAA-MM-DD
   return ELEGIDAS.some(([desde, hasta = desde]) => desde <= dia && dia <= hasta);
 };
-const imagenDe = (m) => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
+// A veces un video llega sin portada: entonces se baja el video y se le saca un cuadro
+const imagenDe = (m) => m.thumbnail_url ?? m.media_url;
 const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) => ({
   id: m.id,
   tipo: m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'foto',
@@ -131,9 +136,7 @@ const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) 
 
 // Instagram a veces no entrega la imagen (por ejemplo, por derechos de autor): se avisa, para no perderla en silencio
 for (const m of data) {
-  if (!elegida(m.timestamp) || publicaciones.some((p) => p.id === m.id)) continue;
-  const solo = await pedir(`/${VERSION}/${m.id}`, { fields: 'id,media_type,media_product_type,media_url,thumbnail_url' }).catch((e) => ({ error: e.message }));
-  console.log(`::warning::Instagram no dio la imagen de ${m.permalink ?? m.id} (${m.timestamp}, ${m.media_type}). Dio: ${Object.keys(m)}. Pidiéndola sola: ${solo.error ?? Object.keys(solo)}`);
+  if (elegida(m.timestamp) && !publicaciones.some((p) => p.id === m.id)) console.log(`::warning::Instagram no dio la imagen de ${m.permalink ?? m.id} (${m.timestamp}, ${m.media_type})`);
 }
 if (!publicaciones.length) {
   console.log('Instagram no devolvió ninguna de las publicaciones elegidas. Dejo el Museo como está.');
@@ -143,6 +146,26 @@ if (!publicaciones.length) {
 await mkdir(TEXTOS, { recursive: true });
 let nuevas = 0;
 const fallas = [];
+
+/** El cuadro más representativo del principio de un video. */
+async function cuadroDe(video) {
+  const carpeta = await mkdtemp(join(tmpdir(), 'reel-'));
+  const entrada = join(carpeta, 'video.mp4'), salida = join(carpeta, 'cuadro.png');
+  const sacar = () => correr('ffmpeg', ['-v', 'error', '-i', entrada, '-vf', 'thumbnail=300', '-frames:v', '1', salida]);
+  try {
+    await writeFile(entrada, video);
+    await sacar().catch(async (e) => {
+      if (e.code !== 'ENOENT' || !process.env.GITHUB_ACTIONS) throw e;
+      // casi nunca hace falta, así que se instala solo cuando toca
+      await correr('sudo', ['apt-get', 'update', '-q']);
+      await correr('sudo', ['apt-get', 'install', '-yq', '--no-install-recommends', 'ffmpeg']);
+      await sacar();
+    });
+    return await readFile(salida);
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+}
 
 // La portada de un video puede venir totalmente negra
 const esNegra = async (foto) => (await sharp(foto).stats()).channels.slice(0, 3).every((c) => c.max < 32);
@@ -166,7 +189,8 @@ async function bajar(p) {
   for (const url of p.urls) {
     const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
     if (!r.ok) throw new ErrorDeInstagram(`una foto respondió ${r.status}`);
-    const bajada = Buffer.from(await r.arrayBuffer());
+    const archivo = Buffer.from(await r.arrayBuffer());
+    const bajada = r.headers.get('content-type')?.startsWith('video/') ? await cuadroDe(archivo) : archivo;
     const foto = p.tipo === 'reel' ? await sinBarras(bajada) : bajada;
     bajadas.push({ foto, negra: await esNegra(foto) });
   }
