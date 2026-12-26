@@ -1,7 +1,7 @@
 ---
 // "Diario": lo que Jose escucha, debajo de sus colecciones en la Curaduría.
-import { diario, LASTFM, type Volvi } from '../lib/escucha';
-import { formatDate, type Lang } from '../lib/i18n';
+import { anuarios, cuenta, diario, nombreMedida, tapaDe, LASTFM, MEDIDAS } from '../lib/escucha';
+import { formatDate, localize, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,64 +9,76 @@ const { lang } = Astro.props;
 const t = {
   es: {
     kicker: 'DIARIO / LO_QUE_ESCUCHO',
-    intro: 'Lo que he estado escuchando. El orden es por los días en que volví a cada cosa, no por cuántas veces sonó.',
-    periodo: 'Periodo', mes: '30 días', anio: '12 meses',
-    veces: ['reproducción', 'reproducciones'], canciones: ['canción', 'canciones'], dias: ['día', 'días'], conMusica: ['día con música', 'días con música'],
-    artistas: ['artista', 'artistas'], albumes: ['disco', 'discos'],
-    ritmo: { mes: 'Canciones por día', anio: 'Canciones por mes' },
+    intro: 'Lo que he estado escuchando.',
+    disco: (a: number) => `Mi ${a} en vinilo`, discoNota: 'El resumen de mi año, en un disco',
+    periodo: 'Periodo', mes: '30 días', anio: '12 meses', medida: 'Contar por',
+    ritmo: { mes: 'por día', anio: 'por mes' }, conMusica: 'Días con música', sin: 'sin música',
     listas: { albumes: 'Discos', artistas: 'Artistas', canciones: 'Canciones' },
-    pie: 'Se actualiza cada mañana.', perfil: 'Mi Last.fm', datos: 'Datos', portadas: 'Portadas',
+    minutos: 'Los minutos son aproximados.', pie: 'Se actualiza cada mañana.', perfil: 'Mi Last.fm', datos: 'Datos', portadas: 'Portadas',
   },
   en: {
     kicker: 'DIARY / WHAT_I_LISTEN_TO',
-    intro: "What I've been listening to. The order is by the days I came back to each thing, not by how many times it played.",
-    periodo: 'Period', mes: '30 days', anio: '12 months',
-    veces: ['play', 'plays'], canciones: ['song', 'songs'], dias: ['day', 'days'], conMusica: ['day with music', 'days with music'],
-    artistas: ['artist', 'artists'], albumes: ['album', 'albums'],
-    ritmo: { mes: 'Songs per day', anio: 'Songs per month' },
+    intro: "What I've been listening to.",
+    disco: (a: number) => `My ${a} on vinyl`, discoNota: 'My year in review, on a record',
+    periodo: 'Period', mes: '30 days', anio: '12 months', medida: 'Count by',
+    ritmo: { mes: 'per day', anio: 'per month' }, conMusica: 'Days with music', sin: 'no music',
     listas: { albumes: 'Albums', artistas: 'Artists', canciones: 'Songs' },
-    pie: 'Updated every morning.', perfil: 'My Last.fm', datos: 'Data', portadas: 'Covers',
+    minutos: 'Minutes are approximate.', pie: 'Updated every morning.', perfil: 'My Last.fm', datos: 'Data', portadas: 'Covers',
   },
 }[lang];
 
-const cuenta = (n: number, [uno, varios]: string[]) => `${n.toLocaleString(lang === 'es' ? 'es-MX' : 'en-US')} ${n === 1 ? uno : varios}`;
-const periodos = (['mes', 'anio'] as const).flatMap((id) => {
-  const p = diario?.[id];
-  if (!p?.escuchadas) return [];
-  const tope = Math.max(...p.ritmo.map(([, n]) => n));
-  const fecha = (c: string) => id === 'mes'
+const periodos = (['mes', 'anio'] as const).filter((id) => diario?.[id].veces);
+const paneles = periodos.flatMap((id) => MEDIDAS.map((medida, m) => {
+  const p = diario![id];
+  const fecha = (c: string, corta = false) => id === 'mes'
     ? formatDate(new Date(c), lang, { year: undefined })
-    : formatDate(new Date(`${c}-01`), lang, { day: undefined, month: 'long' });
-  const corta = (c: string) => id === 'mes' ? fecha(c) : formatDate(new Date(`${c}-01`), lang, { day: undefined });
-  return [{
-    id, p,
-    resumen: [cuenta(p.escuchadas, t.veces), id === 'mes' && cuenta(p.dias, t.conMusica), cuenta(p.totalAlbumes, t.albumes), cuenta(p.totalArtistas, t.artistas)].filter(Boolean).join(' · '),
-    barras: p.ritmo.map(([c, n]) => ({ alto: (n / tope) * 100, texto: `${fecha(c)}: ${cuenta(n, t.canciones)}` })),
-    extremos: [p.ritmo[0][0], p.ritmo.at(-1)![0]].map(corta),
-  }];
-});
-const listas = (p: { artistas: Volvi[]; canciones: Volvi[] }) => [
-  { titulo: t.listas.artistas, filas: p.artistas },
-  { titulo: t.listas.canciones, filas: p.canciones },
-];
+    : formatDate(new Date(`${c}-01`), lang, { day: undefined, month: corta ? 'short' : 'long' });
+  const tope = Math.max(...p.ritmo.map((c) => c[m + 1] as number));
+  const porDia = id === 'mes' && medida === 'dias'; // un día tuvo música o no
+  return {
+    id, medida,
+    resumen: [cuenta(p[medida], medida === 'dias' ? 'conMusica' : medida, lang), cuenta(p.totalAlbumes, 'discos', lang), cuenta(p.totalArtistas, 'artistas', lang)].join(' · '),
+    titulo: medida === 'dias' ? t.conMusica : `${nombreMedida[lang][medida]} ${t.ritmo[id]}`,
+    barras: p.ritmo.map((c) => {
+      const n = c[m + 1] as number;
+      return { alto: (n / tope) * 100, texto: `${fecha(c[0])}: ${porDia ? (n ? cuenta(c[1], 'canciones', lang) : t.sin) : cuenta(n, medida, lang)}` };
+    }),
+    extremos: [p.ritmo[0][0], p.ritmo.at(-1)![0]].map((c) => fecha(c, true)),
+    discos: p.albumes[medida],
+    listas: (['artistas', 'canciones'] as const).map((l) => ({ titulo: t.listas[l], filas: p[l][medida] })),
+  };
+}));
 ---
-{periodos.length > 0 && (
+{paneles.length > 0 && (
   <section class="diario" id="diario" aria-labelledby="diario-titulo">
     <h2 class="section-kicker" id="diario-titulo">&gt; {t.kicker}</h2>
     <p class="section-intro">{t.intro}</p>
 
-    {periodos.length > 1 && (
-      <div class="chip-row" role="group" aria-label={t.periodo}>
-        {periodos.map(({ id }, i) => <button class="chip" type="button" data-periodo={id} aria-pressed={i === 0 ? 'true' : 'false'}>{t[id]}</button>)}
-      </div>
-    )}
+    {anuarios.map(({ anio }) => (
+      <a class="puerta" href={localize(`/musica/${anio}`, lang)}>
+        <img src={`/tarjetas/musica/${anio}-surco-chico.webp`} alt="" width="228" height="228" loading="lazy" decoding="async" />
+        <span><span class="puerta-titulo">{t.disco(anio)}</span><span class="menor">{t.discoNota}</span></span>
+        <span class="flecha" aria-hidden="true">→</span>
+      </a>
+    ))}
 
-    {periodos.map(({ id, p, resumen, barras, extremos }, i) => (
-      <div data-panel={id} hidden={i > 0}>
+    <div class="mandos">
+      {periodos.length > 1 && (
+        <div class="chip-row" role="group" aria-label={t.periodo} data-elige="periodo">
+          {periodos.map((id, i) => <button class="chip" type="button" value={id} aria-pressed={i === 0 ? 'true' : 'false'}>{t[id]}</button>)}
+        </div>
+      )}
+      <div class="chip-row" role="group" aria-label={t.medida} data-elige="medida">
+        {MEDIDAS.map((m, i) => <button class="chip" type="button" value={m} aria-pressed={i === 0 ? 'true' : 'false'}>{nombreMedida[lang][m]}</button>)}
+      </div>
+    </div>
+
+    {paneles.map(({ id, medida, resumen, titulo, barras, extremos, discos, listas }, i) => (
+      <div data-periodo={id} data-medida={medida} hidden={i > 0}>
         <p class="resumen">{resumen}</p>
 
         <figure class="ritmo">
-          <figcaption>{t.ritmo[id]}</figcaption>
+          <figcaption>{titulo}</figcaption>
           <ol>
             {barras.map((b, n) => (
               <li class:list={{ final: n >= barras.length / 2 }}>
@@ -78,20 +90,20 @@ const listas = (p: { artistas: Volvi[]; canciones: Volvi[] }) => [
           <p class="extremos" aria-hidden="true"><span>{extremos[0]}</span><span>{extremos[1]}</span></p>
         </figure>
 
-        {p.albumes.length > 0 && (
+        {discos.length > 0 && (
           <>
             <h3>{t.listas.albumes}</h3>
             <ol class="discos">
-              {p.albumes.map((a) => (
+              {discos.map((d) => (
                 <li>
                   <div class="tapa">
-                    {a.portada
-                      ? <img src={`/escucha/${a.portada}`} alt="" width="440" height="440" loading="lazy" decoding="async" />
-                      : <span aria-hidden="true">{a.nombre.slice(0, 1)}</span>}
+                    {tapaDe(d)
+                      ? <img src={tapaDe(d)} alt="" width="360" height="360" loading="lazy" decoding="async" />
+                      : <span aria-hidden="true">{d.nombre.slice(0, 1)}</span>}
                   </div>
-                  <p class="nombre">{a.nombre}</p>
-                  <p class="menor">{a.artista}</p>
-                  <p class="veces">{cuenta(a.dias, t.dias)}</p>
+                  <p class="nombre">{d.nombre}</p>
+                  <p class="menor">{d.artista}</p>
+                  <p class="veces">{cuenta(d[medida], medida, lang)}</p>
                 </li>
               ))}
             </ol>
@@ -99,14 +111,14 @@ const listas = (p: { artistas: Volvi[]; canciones: Volvi[] }) => [
         )}
 
         <div class="listas">
-          {listas(p).map(({ titulo, filas }) => (
+          {listas.map((l) => (
             <div>
-              <h3>{titulo}</h3>
+              <h3>{l.titulo}</h3>
               <ol>
-                {filas.map((f) => (
+                {l.filas.map((f) => (
                   <li>
                     <span class="fila"><span class="nombre">{f.nombre}</span>{f.artista && <span class="menor">{f.artista}</span>}</span>
-                    <span class="veces">{cuenta(f.dias, t.dias)}</span>
+                    <span class="veces">{cuenta(f[medida], medida, lang)}</span>
                   </li>
                 ))}
               </ol>
@@ -117,7 +129,7 @@ const listas = (p: { artistas: Volvi[]; canciones: Volvi[] }) => [
     ))}
 
     <p class="fuentes">
-      {t.pie}{' '}<a href={LASTFM} target="_blank" rel="noopener">{t.perfil} ↗</a> ·
+      {t.pie}{' '}{t.minutos}{' '}<a href={LASTFM} target="_blank" rel="noopener">{t.perfil} ↗</a> ·
       {t.datos}: <a href="https://listenbrainz.org" target="_blank" rel="noopener">ListenBrainz</a> ·
       {t.portadas}: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>
     </p>
@@ -125,13 +137,17 @@ const listas = (p: { artistas: Volvi[]; canciones: Volvi[] }) => [
 )}
 
 <script>
-  // Cambiar entre 30 días y 12 meses sin recargar
+  // Cambiar de periodo y de medida sin recargar
   document.addEventListener('astro:page-load', () => {
     const diario = document.querySelector('.diario');
-    const botones = diario?.querySelectorAll<HTMLButtonElement>('[data-periodo]');
-    botones?.forEach((b) => b.addEventListener('click', () => {
-      botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      diario!.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.periodo; });
+    const grupos = [...diario?.querySelectorAll<HTMLElement>('[data-elige]') ?? []];
+    const elegidos = () => Object.fromEntries(grupos.map((g) => [g.dataset.elige!, g.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!.value]));
+    grupos.forEach((g) => g.addEventListener('click', (e) => {
+      const boton = (e.target as Element).closest('button');
+      if (!boton) return;
+      g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+      const quiere = Object.entries(elegidos());
+      diario!.querySelectorAll<HTMLElement>('[data-periodo]').forEach((p) => { p.hidden = quiere.some(([que, valor]) => p.dataset[que] !== valor); });
     }));
   });
 </script>
@@ -142,7 +158,20 @@ const listas = (p: { artistas: Volvi[]; canciones: Volvi[] }) => [
   .diario ol { list-style: none; margin: 0; padding: 0; }
   .diario p { margin: 0; }
   .diario h3 { font-weight: normal; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-accent); margin: 0 0 0.9rem; }
+  .mandos { display: flex; flex-wrap: wrap; gap: 0.7rem 2rem; margin-bottom: 1.2rem; }
   .resumen { font-size: 0.85rem; }
+
+  /* la entrada al disco del año */
+  .puerta { display: flex; align-items: center; gap: 1.2rem; max-width: 34rem; margin-bottom: 2rem; padding: 0.9rem 1.2rem 0.9rem 0.9rem; border: 1px dashed var(--color-line); text-decoration: none; color: var(--color-text-light); }
+  .puerta:hover { border-color: var(--color-highlight); }
+  .puerta img { width: 76px; height: 76px; flex: none; border-radius: 50%; }
+  .puerta > span { display: flex; flex-direction: column; }
+  .puerta-titulo { font-size: 1.05rem; }
+  .flecha { margin-left: auto; color: var(--color-highlight); }
+  @media (prefers-reduced-motion: no-preference) {
+    .puerta:hover img { animation: girar 1.8s linear infinite; } /* 33⅓ vueltas por minuto */
+    @keyframes girar { to { transform: rotate(360deg); } }
+  }
 
   .ritmo { margin: 1.5rem 0 2.5rem; }
   .ritmo figcaption { font-size: 0.7rem; color: var(--color-text-accent); margin-bottom: 0.6rem; }

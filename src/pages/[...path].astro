@@ -6,10 +6,12 @@
 import type { GetStaticPaths } from 'astro';
 import { LANGS, type Lang } from '../lib/i18n';
 import { published } from '../lib/content';
+import { anuarios } from '../lib/escucha';
 import LobbyView from '../views/LobbyView.astro';
 import BitacoraView from '../views/BitacoraView.astro';
 import PostView from '../views/PostView.astro';
 import MusicaView from '../views/MusicaView.astro';
+import AnuarioView from '../views/AnuarioView.astro';
 import VideosView from '../views/VideosView.astro';
 import CineView from '../views/CineView.astro';
 import LibrosView from '../views/LibrosView.astro';
@@ -31,6 +33,7 @@ export const getStaticPaths = (async () => {
     add('', 'lobby');
     add('bitacora', 'bitacora');
     add('musica', 'musica');
+    for (const disco of anuarios) add(`musica/${disco.anio}`, 'anuario', { disco });
     add('videos', 'videos');
     add('cine', 'cine');
     add('libros', 'libros');
@@ -45,12 +48,13 @@ export const getStaticPaths = (async () => {
   return routes;
 }) satisfies GetStaticPaths;
 
-const { view, lang, post, entry } = Astro.props as { view: string; lang: Lang; post?: any; entry?: any };
+const { view, lang, post, entry, disco } = Astro.props as { view: string; lang: Lang; post?: any; entry?: any; disco?: any };
 ---
 {view === 'lobby' && <LobbyView lang={lang} />}
 {view === 'bitacora' && <BitacoraView lang={lang} />}
 {view === 'post' && <PostView lang={lang} post={post} />}
 {view === 'musica' && <MusicaView lang={lang} />}
+{view === 'anuario' && <AnuarioView lang={lang} disco={disco} />}
 {view === 'videos' && <VideosView lang={lang} />}
 {view === 'cine' && <CineView lang={lang} />}
 {view === 'libros' && <LibrosView lang={lang} />}

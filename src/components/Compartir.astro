@@ -6,11 +6,16 @@ import { tarjetaUrl } from '../lib/tarjeta';
 import { resenaUrl } from '../lib/resena';
 import type { Lang } from '../lib/i18n';
 
-interface Props { id: string; titulo: string; lang: Lang; url: string; paginas: number }
-const { id, titulo, lang, url, paginas } = Astro.props;
+interface Imagen { src: string; nombre: string }
+interface Props {
+  titulo: string; lang: Lang; url: string;
+  id?: string; paginas?: number;                  // una reseña de la Cinemateca
+  piezas?: { texto: string; imagenes: Imagen[] }[]; // o cualquier otra cosa, con sus propias imágenes
+}
+const { id, titulo, lang, url, paginas = 0, piezas } = Astro.props;
 const es = lang === 'es';
 // La reseña completa, en una o varias historias
-const resena = Array.from({ length: paginas }, (_, i) => ({ src: resenaUrl(id, i + 1, lang), nombre: `${id}-resena-${i + 1}.jpg` }));
+const resena = Array.from({ length: paginas }, (_, i) => ({ src: resenaUrl(id!, i + 1, lang), nombre: `${id}-resena-${i + 1}.jpg` }));
 const t = {
   kicker: es ? 'compartir' : 'share',
   historia: es ? 'Historia' : 'Story',
@@ -27,12 +32,12 @@ const t = {
   otraVez: es ? 'Imagen lista. Toca otra vez para compartir.' : 'Image ready. Tap again to share.',
   error: es ? 'No se pudo cargar la imagen. Intenta de nuevo.' : 'Could not load the image. Try again.',
 };
+const botones = piezas ?? (['historia', 'publicacion'] as const).map((f) => ({ texto: t[f], imagenes: [{ src: tarjetaUrl(id!, f, lang), nombre: `${id}-${f}.jpg` }] }));
 ---
 <section class="compartir" data-compartir data-url={url} data-textos={JSON.stringify(t)} aria-label={t.kicker}>
   <span class="kicker" aria-hidden="true">&gt; {t.kicker}</span>
   <div class="chip-row">
-    <button class="chip" type="button" data-imagenes={JSON.stringify([{ src: tarjetaUrl(id, 'historia', lang), nombre: `${id}-historia.jpg` }])} aria-label={`${t.historia}: ${titulo}`}>{t.historia}</button>
-    <button class="chip" type="button" data-imagenes={JSON.stringify([{ src: tarjetaUrl(id, 'publicacion', lang), nombre: `${id}-publicacion.jpg` }])} aria-label={`${t.publicacion}: ${titulo}`}>{t.publicacion}</button>
+    {botones.map((b) => <button class="chip" type="button" data-imagenes={JSON.stringify(b.imagenes)} aria-label={`${b.texto}: ${titulo}`}>{b.texto}</button>)}
     <button class="chip" type="button" data-copiar>{t.enlace}</button>
   </div>
   {resena.length > 0 && (
