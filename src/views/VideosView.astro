@@ -32,14 +32,15 @@ const copy = {
 }[lang];
 
 type Suelta = Omit<Pieza, 'n'>;
-const videos: Suelta[] = (await getCollection('museo'))
-  .sort((a, b) => b.data.orden - a.data.orden) // del más reciente al más viejo
-  .map((v) => {
+const anio = (fecha: Date, timeZone: string) => Number(fecha.toLocaleDateString('en', { year: 'numeric', timeZone }));
+const enYoutube = await getCollection('museo');
+const videos: Suelta[] = enYoutube.map((v) => {
     const id = youtubeId(v.data.youtube) || v.data.youtube;
     const enIngles = lang === 'en' && v.data.descripcionEn;
     return {
       tipo: 'video',
       id,
+      anio: anio(v.data.fecha, 'UTC'),
       titulo: v.data.titulo,
       texto: enIngles || v.data.descripcion,
       // los textos personales se quedan en español; así el lector de pantalla los pronuncia bien
@@ -51,11 +52,12 @@ const videos: Suelta[] = (await getCollection('museo'))
 const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
 
 // Las publicaciones de Instagram las trae la tarea automática (scripts/instagram.mjs)
-const publicaciones = (await getCollection('instagram')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+const publicaciones = await getCollection('instagram');
 const fotos: Suelta[] = publicaciones.map(({ id, data }) => ({
   tipo: 'foto' as const,
   formato: data.tipo,
   id,
+  anio: anio(data.fecha, 'America/Cancun'),
   titulo: formatDate(data.fecha, lang, { month: 'long', timeZone: 'America/Cancun' }),
   texto: data.texto,
   idioma: 'es' as const,
@@ -65,13 +67,11 @@ const fotos: Suelta[] = publicaciones.map(({ id, data }) => ({
   enlace: data.enlace,
 }));
 
-// Todo cuelga en el mismo pasillo. Los videos, del más reciente al más viejo, van entre las publicaciones más
-// nuevas, uno cada dos cuando mucho; las demás siguen hasta el fondo, de la más nueva a la más vieja
-const entre = Math.min(fotos.length / videos.length, 2);
+// Todo cuelga en el mismo pasillo, de lo más nuevo a lo más viejo: caminar es regresar en el tiempo
 const colgadas = [
-  ...videos.map((pieza, i) => ({ pieza, color: colores[i] as Color | null, lugar: i * entre })),
-  ...fotos.map((pieza, i) => ({ pieza, color: publicaciones[i].data.color as Color, lugar: i + 0.5 })),
-].sort((a, b) => a.lugar - b.lugar);
+  ...videos.map((pieza, i) => ({ pieza, color: colores[i] as Color | null, fecha: enYoutube[i].data.fecha })),
+  ...fotos.map((pieza, i) => ({ pieza, color: publicaciones[i].data.color as Color, fecha: publicaciones[i].data.fecha })),
+].sort((a, b) => b.fecha.getTime() - a.fecha.getTime());
 const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }));
 // la sala, el mazo y la ventana leen la misma lista
 const datos = JSON.stringify({ piezas, colores: colgadas.map((x) => x.color) }).replaceAll('<', '\\u003c');
