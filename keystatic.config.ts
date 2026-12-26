@@ -340,11 +340,11 @@ export default config({
       slugField: 'titulo',
       path: 'src/content/museo/*',
       format: { data: 'yaml' },
-      columns: ['titulo', 'orden'],
+      columns: ['titulo', 'fecha'],
       schema: {
         titulo: fields.slug({ name: { label: 'Título' } }),
         youtube: fields.text({ label: 'Enlace o ID de YouTube' }),
-        orden: fields.integer({ label: 'Orden', description: 'El número más alto sale primero.', defaultValue: 1 }),
+        fecha: fecha('Fecha en que salió en YouTube'),
         descripcion: fields.text({ label: 'Descripción', multiline: true }),
         descripcionEn: fields.text({ label: 'Descripción en inglés (opcional)', multiline: true }),
       },

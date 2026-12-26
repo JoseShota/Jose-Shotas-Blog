@@ -6,6 +6,7 @@
 export type Medidas = {
   mitad: number; piso: number; techo: number; inicio: number; fin: number; // la caja del pasillo
   primera: number; paso: number; piezas: number; // dónde cuelga cada pieza
+  umbrales: number[]; // dónde empieza cada año
   dx: number; // del centro de la pieza al de su marco
 };
 /** El marco de una pieza: su altura en la pared, su tamaño y la separación entre sus dos lámparas. */
@@ -24,6 +25,7 @@ uniform vec4 uCam;     // x, y, d, yaw
 uniform vec4 uCaja;    // mitad, piso, techo, fin
 uniform float uInicio;
 uniform vec3 uPiezas;  // primera, paso, cuántas
+uniform vec4 uUmbral;  // dónde empiezan los cuatro años más cercanos
 uniform float uDx;     // del centro de la pieza al de su marco
 uniform vec4 uMarco[${CUPO}]; // y, medio ancho, medio alto, separación de lámparas
 uniform vec3 uColor[${CUPO}];
@@ -160,6 +162,13 @@ void main() {
     c += TEAL * 0.22 * raya(p.y - uCaja.z, 2.0, fy);
   }
 
+  // aro de luz donde empieza cada año
+  if (t != abs(td)) {
+    vec4 a = abs(vec4(p.z) - uUmbral);
+    float z = min(min(a.x, a.y), min(a.z, a.w));
+    c += TEAL * (0.75 * raya(z, 2.6, fw.y) + 0.10 * exp(-z / 45.0));
+  }
+
   c = mix(vec3(0.026, 0.028, 0.030), c, exp(-lejos / 3000.0));
   // grano mínimo: evita las bandas en los degradados oscuros
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -168,6 +177,7 @@ void main() {
 
 /** Devuelve null si el navegador no tiene WebGL2. */
 export function crearParedes(canvas: HTMLCanvasElement) {
+  let umbrales: number[] = [];
   const colores = new Float32Array(CUPO * 3), marcos = new Float32Array(CUPO * 4);
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl) return null;
@@ -187,7 +197,7 @@ export function crearParedes(canvas: HTMLCanvasElement) {
     gl.useProgram(prog);
     gl.bindVertexArray(gl.createVertexArray());
     u = {};
-    for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uCam', 'uCaja', 'uInicio', 'uPiezas', 'uDx', 'uMarco', 'uColor']) {
+    for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uCam', 'uCaja', 'uInicio', 'uPiezas', 'uUmbral', 'uDx', 'uMarco', 'uColor']) {
       u[n] = gl.getUniformLocation(prog, n);
     }
     gl.uniform3fv(u.uColor, colores);
@@ -199,6 +209,7 @@ export function crearParedes(canvas: HTMLCanvasElement) {
   /** Medidas de la sala y la pantalla. escala: píxeles dibujados por píxel de página. */
   const ajustar = (m: Medidas, v: Vista, escala: number) => {
     medidas = [m, v, escala];
+    umbrales = m.umbrales;
     const w = Math.round(v.w * escala), h = Math.round(v.h * escala);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
@@ -214,6 +225,8 @@ export function crearParedes(canvas: HTMLCanvasElement) {
   };
   const dibujar = (cam: Camara) => {
     camara = cam;
+    const cerca = [...umbrales].sort((a, b) => Math.abs(a - cam.d) - Math.abs(b - cam.d));
+    gl.uniform4f(u.uUmbral, cerca[0] ?? 1e6, cerca[1] ?? 1e6, cerca[2] ?? 1e6, cerca[3] ?? 1e6);
     gl.uniform4f(u.uCam, cam.x, cam.y, cam.d, cam.yaw);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
