@@ -53,11 +53,18 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los últimos 30 días y los últimos 12 meses. El Lobby muestra su última canción en `ÚLTIMA_ESCUCHA`; `SONANDO` es otra cosa: lo que el visitante pone en el reproductor.
 
 - Jose registra su música en Last.fm (`Jose_Shota`). Desde el 1 de diciembre de 2026, Last.fm pide una cuenta Pro para leer datos desde otra página y no permite usar sus portadas. Por eso eligió leerlos de ListenBrainz, que es gratis y copia solo lo que llega a su Last.fm. No hace falta ninguna clave. Su usuario ahí es `joseshota`.
-- La tarea `.github/workflows/escucha.yml` corre cada mañana `scripts/escucha.mjs`, que escribe `src/data/escucha.json` y `public/escucha/`. No los edites a mano. Si ese archivo no existe, el sitio no muestra el diario.
-- El orden es por los días distintos en que volvió a cada disco, artista o canción, no por la cantidad de reproducciones, porque es de escucha lenta.
-- Lo que escucha en YouTube llega sucio: canciones registradas dos veces, noticias y nombres de canales. `ordenarCrudas()` lo limpia: solo cuenta lo que tiene disco o ficha en MusicBrainz, o es de un artista que sí los tiene. Si algo sale mal atribuido, se corrige ahí, no en los datos.
+- La tarea `.github/workflows/escucha.yml` corre cada mañana `scripts/escucha.mjs`, que escribe `src/data/escucha.json`, `src/data/anuario/` y `public/escucha/`. No los edites a mano. Si esos archivos no existen, el sitio no muestra nada de esto.
+- Se puede contar por reproducciones, por días distintos en que volvió a algo o por minutos. Los minutos son aproximados: salen de lo que dura cada grabación, o del tiempo hasta la siguiente.
+- Si repite una canción de verdad, cuenta cada vez. Solo se descarta el registro doble: la misma canción otra vez en menos de 30 segundos.
+- Lo que escucha en YouTube llega sucio: canciones registradas dos veces, noticias y nombres de canales. `ordenarCrudas()`, en `scripts/escucha/limpiar.mjs`, lo limpia: solo cuenta lo que tiene disco o ficha en MusicBrainz, o es de un artista que sí los tiene. Si algo sale mal atribuido, se corrige ahí, no en los datos.
 - Si dejan de llegar canciones, revisa primero que su Last.fm siga conectado en https://listenbrainz.org/settings/music-services/details/ y que no tenga oculta su actividad reciente en Last.fm.
 - El diseño está en `src/components/Escucha.astro`.
+
+**El disco del año** (`/musica/2026`) es su resumen anual, pensado para melómanos: un vinilo donde cada vuelta es una semana y el brillo son las canciones de cada hora, con Lado A y Lado B. Se arma solo cada diciembre, se cierra la primera semana de enero y ya no cambia; cada año tiene su propia página, y se entra desde el diario.
+
+- Las cuentas están en `scripts/escucha/anuario.mjs`, el dibujo en `src/lib/surco.ts`, la página en `src/views/AnuarioView.astro` y las tres historias para Instagram en `src/lib/historiasMusica.ts`.
+- Un disco cuenta "de principio a fin" si sonaron seguidas al menos 9 de cada 10 pistas. Los países, los años y el número de pistas vienen de MusicBrainz, que contesta despacio; si falla, se queda lo del día anterior.
+- Las portadas vienen de Cover Art Archive. Un disco que no está ahí sale con su inicial.
 
 ## Cinemateca (películas)
 
@@ -114,7 +121,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 Actualiza esta lista al terminar algo.
 
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
-- [x] Diario de escucha: lo que oye en Last.fm, en la Curaduría y en el Lobby.
+- [x] Diario de escucha: lo que oye en Last.fm, en la Curaduría y en el Lobby, y el disco de su 2026.
 - [x] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [x] Museo: conectar la cuenta de Instagram.
 - [ ] Bitácora: publicar ideas y poemas.

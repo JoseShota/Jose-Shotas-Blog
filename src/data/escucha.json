@@ -5,361 +5,999 @@
   "dia": "2026-12-25"
  },
  "mes": {
-  "escuchadas": 1728,
+  "veces": 1728,
   "dias": 28,
-  "totalArtistas": 554,
-  "totalAlbumes": 607,
+  "minutos": 5899,
+  "totalArtistas": 551,
+  "totalAlbumes": 604,
   "ritmo": [
    [
     "2026-11-27",
-    65
+    65,
+    1,
+    216
    ],
    [
     "2026-11-28",
-    58
+    58,
+    1,
+    179
    ],
    [
     "2026-11-29",
+    0,
+    0,
     0
    ],
    [
     "2026-11-30",
-    77
+    77,
+    1,
+    235
    ],
    [
     "2026-12-01",
-    142
+    142,
+    1,
+    392
    ],
    [
     "2026-12-02",
-    121
+    121,
+    1,
+    420
    ],
    [
     "2026-12-03",
-    91
+    91,
+    1,
+    240
    ],
    [
     "2026-12-04",
-    53
+    53,
+    1,
+    210
    ],
    [
     "2026-12-05",
-    11
+    11,
+    1,
+    50
    ],
    [
     "2026-12-06",
-    17
+    17,
+    1,
+    58
    ],
    [
     "2026-12-07",
-    86
+    86,
+    1,
+    232
    ],
    [
     "2026-12-08",
-    79
+    79,
+    1,
+    281
    ],
    [
     "2026-12-09",
-    65
+    65,
+    1,
+    244
    ],
    [
     "2026-12-10",
-    100
+    100,
+    1,
+    379
    ],
    [
     "2026-12-11",
-    85
+    85,
+    1,
+    346
    ],
    [
     "2026-12-12",
-    18
+    18,
+    1,
+    62
    ],
    [
     "2026-12-13",
-    7
+    7,
+    1,
+    25
    ],
    [
     "2026-12-14",
-    112
+    112,
+    1,
+    304
    ],
    [
     "2026-12-15",
-    39
+    39,
+    1,
+    149
    ],
    [
     "2026-12-16",
-    94
+    94,
+    1,
+    311
    ],
    [
     "2026-12-17",
-    88
+    88,
+    1,
+    310
    ],
    [
     "2026-12-18",
-    31
+    31,
+    1,
+    145
    ],
    [
     "2026-12-19",
-    19
+    19,
+    1,
+    74
    ],
    [
     "2026-12-20",
-    75
+    75,
+    1,
+    304
    ],
    [
     "2026-12-21",
-    30
+    30,
+    1,
+    121
    ],
    [
     "2026-12-22",
-    104
+    104,
+    1,
+    378
    ],
    [
     "2026-12-23",
-    9
+    9,
+    1,
+    40
    ],
    [
     "2026-12-24",
-    39
+    39,
+    1,
+    144
    ],
    [
     "2026-12-25",
-    13
+    13,
+    1,
+    50
    ],
    [
     "2026-12-26",
+    0,
+    0,
     0
    ]
   ],
-  "albumes": [
-   {
-    "nombre": "Blonde",
-    "artista": "Frank Ocean",
-    "dias": 10,
-    "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
-   },
-   {
-    "nombre": "Se Amaba Así",
-    "artista": "Buscabulla",
-    "dias": 7,
-    "portada": "a9c830bb-1f5a-4288-be0d-abf3edc0dc9c.webp"
-   },
-   {
-    "nombre": "Automatic for the People",
-    "artista": "R.E.M.",
-    "dias": 7,
-    "portada": "0712fd61-a60e-42b8-ae88-d96f4f834d17.webp"
-   },
-   {
-    "nombre": "Louder Than Bombs",
-    "artista": "The Smiths",
-    "dias": 6,
-    "portada": "570a6cda-e907-4d8f-b5b2-9b6098bce117.webp"
-   },
-   {
-    "nombre": "Lying Has To Stop",
-    "artista": "Soft Hair",
-    "dias": 6,
-    "portada": "f2789176-2328-4965-8b7e-d924472d9aec.webp"
-   },
-   {
-    "nombre": "channel ORANGE",
-    "artista": "Frank Ocean",
-    "dias": 5,
-    "portada": "a93dbb10-9c28-4900-8372-062bd810b4b9.webp"
-   }
-  ],
-  "artistas": [
-   {
-    "nombre": "Cráneo",
-    "dias": 16
-   },
-   {
-    "nombre": "R.E.M.",
-    "dias": 14
-   },
-   {
-    "nombre": "Frank Ocean",
-    "dias": 13
-   },
-   {
-    "nombre": "Ed Maverick",
-    "dias": 12
-   },
-   {
-    "nombre": "Made in M",
-    "dias": 10
-   }
-  ],
-  "canciones": [
-   {
-    "nombre": "Así Fue",
-    "artista": "Ed Maverick",
-    "dias": 11
-   },
-   {
-    "nombre": "Nights",
-    "artista": "Frank Ocean",
-    "dias": 11
-   },
-   {
-    "nombre": "Sweetness Follows",
-    "artista": "R.E.M.",
-    "dias": 9
-   },
-   {
-    "nombre": "Reset (Prod. Khotton)",
-    "artista": "Cráneo",
-    "dias": 8
-   },
-   {
-    "nombre": "🔋⚡ ENERGIZATE",
-    "artista": "Cráneo •  TAYKO • Veztalone",
-    "dias": 8
-   }
-  ]
+  "albumes": {
+   "veces": [
+    {
+     "nombre": "Gelatina",
+     "artista": "CRÁNEO",
+     "veces": 38,
+     "dias": 4,
+     "minutos": 92,
+     "portada": null
+    },
+    {
+     "nombre": "Enchanted Instrumentals and Whispers",
+     "artista": "Windows彡96",
+     "veces": 32,
+     "dias": 4,
+     "minutos": 105,
+     "portada": "107e0b05-d878-4835-be9e-697e65efd404.webp"
+    },
+    {
+     "nombre": "tapping in on the depths of inner passion",
+     "artista": "creative_reality17",
+     "veces": 22,
+     "dias": 2,
+     "minutos": 53,
+     "portada": "73d473c5-c3e7-4e34-beb3-d6c3bbd67686.webp"
+    },
+    {
+     "nombre": "t r u e 酸 l o v e // s i m u l a t o r",
+     "artista": "F a c e s w a p",
+     "veces": 21,
+     "dias": 3,
+     "minutos": 35,
+     "portada": "bd935e8c-b64c-49ba-9b63-85102901d2c2.webp"
+    },
+    {
+     "nombre": "SuperStorm '93",
+     "artista": "cumulonimbus",
+     "veces": 21,
+     "dias": 2,
+     "minutos": 19,
+     "portada": "c28765a3-b540-455c-9c34-b5f47202e026.webp"
+    },
+    {
+     "nombre": "Surfing the Internet",
+     "artista": "creative_reality17",
+     "veces": 20,
+     "dias": 2,
+     "minutos": 54,
+     "portada": "40998862-9300-46f2-b69c-5fb3cbbfcf7f.webp"
+    }
+   ],
+   "dias": [
+    {
+     "nombre": "Blonde",
+     "artista": "Frank Ocean",
+     "veces": 19,
+     "dias": 10,
+     "minutos": 80,
+     "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
+    },
+    {
+     "nombre": "Se Amaba Así",
+     "artista": "Buscabulla",
+     "veces": 8,
+     "dias": 7,
+     "minutos": 26,
+     "portada": "a9c830bb-1f5a-4288-be0d-abf3edc0dc9c.webp"
+    },
+    {
+     "nombre": "Automatic for the People",
+     "artista": "R.E.M.",
+     "veces": 7,
+     "dias": 7,
+     "minutos": 30,
+     "portada": "0712fd61-a60e-42b8-ae88-d96f4f834d17.webp"
+    },
+    {
+     "nombre": "Louder Than Bombs",
+     "artista": "The Smiths",
+     "veces": 7,
+     "dias": 6,
+     "minutos": 25,
+     "portada": "570a6cda-e907-4d8f-b5b2-9b6098bce117.webp"
+    },
+    {
+     "nombre": "Lying Has To Stop",
+     "artista": "Soft Hair",
+     "veces": 7,
+     "dias": 6,
+     "minutos": 34,
+     "portada": "f2789176-2328-4965-8b7e-d924472d9aec.webp"
+    },
+    {
+     "nombre": "channel ORANGE",
+     "artista": "Frank Ocean",
+     "veces": 13,
+     "dias": 5,
+     "minutos": 39,
+     "portada": "a93dbb10-9c28-4900-8372-062bd810b4b9.webp"
+    }
+   ],
+   "minutos": [
+    {
+     "nombre": "Enchanted Instrumentals and Whispers",
+     "artista": "Windows彡96",
+     "veces": 32,
+     "dias": 4,
+     "minutos": 105,
+     "portada": "107e0b05-d878-4835-be9e-697e65efd404.webp"
+    },
+    {
+     "nombre": "Gelatina",
+     "artista": "CRÁNEO",
+     "veces": 38,
+     "dias": 4,
+     "minutos": 92,
+     "portada": null
+    },
+    {
+     "nombre": "Blonde",
+     "artista": "Frank Ocean",
+     "veces": 19,
+     "dias": 10,
+     "minutos": 80,
+     "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
+    },
+    {
+     "nombre": "t r a n s p a r e n t m e t a l",
+     "artista": "dystopian exoplanet",
+     "veces": 13,
+     "dias": 1,
+     "minutos": 74,
+     "portada": null
+    },
+    {
+     "nombre": "Currents",
+     "artista": "Tame Impala",
+     "veces": 15,
+     "dias": 3,
+     "minutos": 70,
+     "portada": "8e7746ca-7832-41b2-a731-de5b0010f37d.webp"
+    },
+    {
+     "nombre": "TERRA ATLANTIS  OST",
+     "artista": "BABEFAKE & SAMSUNG W4ṪER",
+     "veces": 17,
+     "dias": 3,
+     "minutos": 57,
+     "portada": null
+    }
+   ]
+  },
+  "artistas": {
+   "veces": [
+    {
+     "nombre": "Cráneo",
+     "veces": 173,
+     "dias": 16,
+     "minutos": 487
+    },
+    {
+     "nombre": "creative_reality17",
+     "veces": 62,
+     "dias": 6,
+     "minutos": 147
+    },
+    {
+     "nombre": "Windows彡96",
+     "veces": 36,
+     "dias": 7,
+     "minutos": 120
+    },
+    {
+     "nombre": "Bad Bunny",
+     "veces": 36,
+     "dias": 6,
+     "minutos": 131
+    },
+    {
+     "nombre": "Sofía Gabanna",
+     "veces": 35,
+     "dias": 7,
+     "minutos": 124
+    }
+   ],
+   "dias": [
+    {
+     "nombre": "Cráneo",
+     "veces": 173,
+     "dias": 16,
+     "minutos": 487
+    },
+    {
+     "nombre": "R.E.M.",
+     "veces": 29,
+     "dias": 14,
+     "minutos": 128
+    },
+    {
+     "nombre": "Frank Ocean",
+     "veces": 34,
+     "dias": 13,
+     "minutos": 128
+    },
+    {
+     "nombre": "Ed Maverick",
+     "veces": 16,
+     "dias": 12,
+     "minutos": 91
+    },
+    {
+     "nombre": "Made in M",
+     "veces": 20,
+     "dias": 10,
+     "minutos": 44
+    }
+   ],
+   "minutos": [
+    {
+     "nombre": "Cráneo",
+     "veces": 173,
+     "dias": 16,
+     "minutos": 487
+    },
+    {
+     "nombre": "creative_reality17",
+     "veces": 62,
+     "dias": 6,
+     "minutos": 147
+    },
+    {
+     "nombre": "Chet Baker",
+     "veces": 18,
+     "dias": 3,
+     "minutos": 133
+    },
+    {
+     "nombre": "Bad Bunny",
+     "veces": 36,
+     "dias": 6,
+     "minutos": 131
+    },
+    {
+     "nombre": "R.E.M.",
+     "veces": 29,
+     "dias": 14,
+     "minutos": 128
+    }
+   ]
+  },
+  "canciones": {
+   "veces": [
+    {
+     "nombre": "Así Fue",
+     "artista": "Ed Maverick",
+     "veces": 15,
+     "dias": 11,
+     "minutos": 86
+    },
+    {
+     "nombre": "Nights",
+     "artista": "Frank Ocean",
+     "veces": 13,
+     "dias": 11,
+     "minutos": 67
+    },
+    {
+     "nombre": "Sweetness Follows",
+     "artista": "R.E.M.",
+     "veces": 10,
+     "dias": 9,
+     "minutos": 49
+    },
+    {
+     "nombre": "Supadupafly",
+     "artista": "CRÁNEO",
+     "veces": 10,
+     "dias": 4,
+     "minutos": 32
+    },
+    {
+     "nombre": "Reset (Prod. Khotton)",
+     "artista": "Cráneo",
+     "veces": 9,
+     "dias": 8,
+     "minutos": 22
+    }
+   ],
+   "dias": [
+    {
+     "nombre": "Así Fue",
+     "artista": "Ed Maverick",
+     "veces": 15,
+     "dias": 11,
+     "minutos": 86
+    },
+    {
+     "nombre": "Nights",
+     "artista": "Frank Ocean",
+     "veces": 13,
+     "dias": 11,
+     "minutos": 67
+    },
+    {
+     "nombre": "Sweetness Follows",
+     "artista": "R.E.M.",
+     "veces": 10,
+     "dias": 9,
+     "minutos": 49
+    },
+    {
+     "nombre": "Reset (Prod. Khotton)",
+     "artista": "Cráneo",
+     "veces": 9,
+     "dias": 8,
+     "minutos": 22
+    },
+    {
+     "nombre": "🔋⚡ ENERGIZATE",
+     "artista": "Cráneo •  TAYKO • Veztalone",
+     "veces": 8,
+     "dias": 8,
+     "minutos": 31
+    }
+   ],
+   "minutos": [
+    {
+     "nombre": "Así Fue",
+     "artista": "Ed Maverick",
+     "veces": 15,
+     "dias": 11,
+     "minutos": 86
+    },
+    {
+     "nombre": "Nights",
+     "artista": "Frank Ocean",
+     "veces": 13,
+     "dias": 11,
+     "minutos": 67
+    },
+    {
+     "nombre": "Sweetness Follows",
+     "artista": "R.E.M.",
+     "veces": 10,
+     "dias": 9,
+     "minutos": 49
+    },
+    {
+     "nombre": "BbY WOW",
+     "artista": "KAROL G, Judeline, rusowsky",
+     "veces": 8,
+     "dias": 7,
+     "minutos": 38
+    },
+    {
+     "nombre": "Lying Has To Stop",
+     "artista": "Soft Hair",
+     "veces": 8,
+     "dias": 7,
+     "minutos": 38
+    }
+   ]
+  }
  },
  "anio": {
-  "escuchadas": 31032,
+  "veces": 30734,
   "dias": 346,
-  "totalArtistas": 2657,
-  "totalAlbumes": 3670,
+  "minutos": 103500,
+  "totalArtistas": 2583,
+  "totalAlbumes": 3602,
   "ritmo": [
    [
     "2026-01",
-    1600
+    1599,
+    25,
+    4130
    ],
    [
     "2026-02",
-    2616
+    2512,
+    28,
+    7389
    ],
    [
     "2026-03",
-    4003
+    3892,
+    31,
+    12197
    ],
    [
     "2026-04",
-    3960
+    3935,
+    30,
+    12629
    ],
    [
     "2026-05",
-    2693
+    2665,
+    31,
+    10146
    ],
    [
     "2026-06",
-    2797
+    2770,
+    30,
+    9801
    ],
    [
     "2026-07",
-    3061
+    3061,
+    31,
+    10960
    ],
    [
     "2026-08",
-    2804
+    2803,
+    28,
+    9557
    ],
    [
     "2026-09",
-    2273
+    2272,
+    29,
+    8068
    ],
    [
     "2026-10",
-    1674
+    1674,
+    30,
+    6366
    ],
    [
     "2026-11",
-    2023
+    2023,
+    28,
+    6988
    ],
    [
     "2026-12",
-    1528
+    1528,
+    25,
+    5269
    ]
   ],
-  "albumes": [
-   {
-    "nombre": "Plastic Beach",
-    "artista": "Gorillaz",
-    "dias": 70,
-    "portada": "28ddf022-0a8a-4ecd-bf18-d80af26c3aff.webp"
-   },
-   {
-    "nombre": "Texas Moon",
-    "artista": "Khruangbin & Leon Bridges",
-    "dias": 64,
-    "portada": "880cd41b-943c-43b0-ba4b-f9490b65747f.webp"
-   },
-   {
-    "nombre": "Jassbusters",
-    "artista": "Connan Mockasin",
-    "dias": 60,
-    "portada": "11ac0a00-9802-419a-a363-8b35bb1a51fd.webp"
-   },
-   {
-    "nombre": "Hipernáutica",
-    "artista": "CRÁNEO",
-    "dias": 54,
-    "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
-   },
-   {
-    "nombre": "A La Sala",
-    "artista": "Khruangbin",
-    "dias": 51,
-    "portada": "ef72b5f2-1bd6-4e0a-afd1-e97886fb47e7.webp"
-   },
-   {
-    "nombre": "Another Side Of Skinshape",
-    "artista": "Skinshape",
-    "dias": 51,
-    "portada": "03b17a55-ec4d-4f79-868c-0bf6f55371fa.webp"
-   }
-  ],
-  "artistas": [
-   {
-    "nombre": "Cráneo",
-    "dias": 186
-   },
-   {
-    "nombre": "Khruangbin",
-    "dias": 169
-   },
-   {
-    "nombre": "Leon Bridges",
-    "dias": 104
-   },
-   {
-    "nombre": "Ariel Pink",
-    "dias": 89
-   },
-   {
-    "nombre": "Skinshape",
-    "dias": 89
-   }
-  ],
-  "canciones": [
-   {
-    "nombre": "YUZU (Prod. Zavalah)",
-    "artista": "Mi Compa el Chino x Cráneo",
-    "dias": 62
-   },
-   {
-    "nombre": "Mariella",
-    "artista": "Khruangbin & Leon Bridges",
-    "dias": 59
-   },
-   {
-    "nombre": "Charlotte's Thong",
-    "artista": "Connan Mockasin",
-    "dias": 51
-   },
-   {
-    "nombre": "Cryogen",
-    "artista": "Cráneo x $kyhook",
-    "dias": 51
-   },
-   {
-    "nombre": "May Ninth",
-    "artista": "Khruangbin",
-    "dias": 50
-   }
-  ]
+  "albumes": {
+   "veces": [
+    {
+     "nombre": "Diablos y Bermudas",
+     "artista": "CRÁNEO",
+     "veces": 688,
+     "dias": 48,
+     "minutos": 1825,
+     "portada": null
+    },
+    {
+     "nombre": "Hipernáutica",
+     "artista": "CRÁNEO",
+     "veces": 464,
+     "dias": 98,
+     "minutos": 1284,
+     "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
+    },
+    {
+     "nombre": "Plastic Beach",
+     "artista": "Gorillaz",
+     "veces": 421,
+     "dias": 70,
+     "minutos": 1427,
+     "portada": "28ddf022-0a8a-4ecd-bf18-d80af26c3aff.webp"
+    },
+    {
+     "nombre": "Al Final De Este Viaje...",
+     "artista": "Silvio Rodríguez",
+     "veces": 352,
+     "dias": 40,
+     "minutos": 1113,
+     "portada": "722b36d1-56c5-4dc2-83ea-a4ffe1ebaa59.webp"
+    },
+    {
+     "nombre": "The Doldrums",
+     "artista": "Ariel Pink",
+     "veces": 340,
+     "dias": 49,
+     "minutos": 1339,
+     "portada": "84a11bf5-4944-3350-93f0-6457a79130ca.webp"
+    },
+    {
+     "nombre": "A La Sala",
+     "artista": "Khruangbin",
+     "veces": 315,
+     "dias": 51,
+     "minutos": 955,
+     "portada": "ef72b5f2-1bd6-4e0a-afd1-e97886fb47e7.webp"
+    }
+   ],
+   "dias": [
+    {
+     "nombre": "Hipernáutica",
+     "artista": "CRÁNEO",
+     "veces": 464,
+     "dias": 98,
+     "minutos": 1284,
+     "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
+    },
+    {
+     "nombre": "Plastic Beach",
+     "artista": "Gorillaz",
+     "veces": 421,
+     "dias": 70,
+     "minutos": 1427,
+     "portada": "28ddf022-0a8a-4ecd-bf18-d80af26c3aff.webp"
+    },
+    {
+     "nombre": "Texas Moon",
+     "artista": "Khruangbin & Leon Bridges",
+     "veces": 115,
+     "dias": 64,
+     "minutos": 479,
+     "portada": "880cd41b-943c-43b0-ba4b-f9490b65747f.webp"
+    },
+    {
+     "nombre": "Jassbusters",
+     "artista": "Connan Mockasin",
+     "veces": 255,
+     "dias": 60,
+     "minutos": 1141,
+     "portada": "11ac0a00-9802-419a-a363-8b35bb1a51fd.webp"
+    },
+    {
+     "nombre": "A La Sala",
+     "artista": "Khruangbin",
+     "veces": 315,
+     "dias": 51,
+     "minutos": 955,
+     "portada": "ef72b5f2-1bd6-4e0a-afd1-e97886fb47e7.webp"
+    },
+    {
+     "nombre": "Another Side Of Skinshape",
+     "artista": "Skinshape",
+     "veces": 102,
+     "dias": 51,
+     "minutos": 472,
+     "portada": "03b17a55-ec4d-4f79-868c-0bf6f55371fa.webp"
+    }
+   ],
+   "minutos": [
+    {
+     "nombre": "Diablos y Bermudas",
+     "artista": "CRÁNEO",
+     "veces": 688,
+     "dias": 48,
+     "minutos": 1825,
+     "portada": null
+    },
+    {
+     "nombre": "Plastic Beach",
+     "artista": "Gorillaz",
+     "veces": 421,
+     "dias": 70,
+     "minutos": 1427,
+     "portada": "28ddf022-0a8a-4ecd-bf18-d80af26c3aff.webp"
+    },
+    {
+     "nombre": "The Doldrums",
+     "artista": "Ariel Pink",
+     "veces": 340,
+     "dias": 49,
+     "minutos": 1339,
+     "portada": "84a11bf5-4944-3350-93f0-6457a79130ca.webp"
+    },
+    {
+     "nombre": "Hipernáutica",
+     "artista": "CRÁNEO",
+     "veces": 464,
+     "dias": 98,
+     "minutos": 1284,
+     "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
+    },
+    {
+     "nombre": "Jassbusters",
+     "artista": "Connan Mockasin",
+     "veces": 255,
+     "dias": 60,
+     "minutos": 1141,
+     "portada": "11ac0a00-9802-419a-a363-8b35bb1a51fd.webp"
+    },
+    {
+     "nombre": "Al Final De Este Viaje...",
+     "artista": "Silvio Rodríguez",
+     "veces": 352,
+     "dias": 40,
+     "minutos": 1113,
+     "portada": "722b36d1-56c5-4dc2-83ea-a4ffe1ebaa59.webp"
+    }
+   ]
+  },
+  "artistas": {
+   "veces": [
+    {
+     "nombre": "Cráneo",
+     "veces": 2458,
+     "dias": 194,
+     "minutos": 7006
+    },
+    {
+     "nombre": "Khruangbin",
+     "veces": 1273,
+     "dias": 169,
+     "minutos": 5088
+    },
+    {
+     "nombre": "Lasser",
+     "veces": 545,
+     "dias": 99,
+     "minutos": 1522
+    },
+    {
+     "nombre": "Gorillaz",
+     "veces": 468,
+     "dias": 79,
+     "minutos": 1686
+    },
+    {
+     "nombre": "Ariel Pink",
+     "veces": 425,
+     "dias": 89,
+     "minutos": 1699
+    }
+   ],
+   "dias": [
+    {
+     "nombre": "Cráneo",
+     "veces": 2458,
+     "dias": 194,
+     "minutos": 7006
+    },
+    {
+     "nombre": "Khruangbin",
+     "veces": 1273,
+     "dias": 169,
+     "minutos": 5088
+    },
+    {
+     "nombre": "Leon Bridges",
+     "veces": 264,
+     "dias": 104,
+     "minutos": 1176
+    },
+    {
+     "nombre": "Lasser",
+     "veces": 545,
+     "dias": 99,
+     "minutos": 1522
+    },
+    {
+     "nombre": "Ariel Pink",
+     "veces": 425,
+     "dias": 89,
+     "minutos": 1699
+    }
+   ],
+   "minutos": [
+    {
+     "nombre": "Cráneo",
+     "veces": 2458,
+     "dias": 194,
+     "minutos": 7006
+    },
+    {
+     "nombre": "Khruangbin",
+     "veces": 1273,
+     "dias": 169,
+     "minutos": 5088
+    },
+    {
+     "nombre": "Sade",
+     "veces": 424,
+     "dias": 75,
+     "minutos": 1863
+    },
+    {
+     "nombre": "Ariel Pink",
+     "veces": 425,
+     "dias": 89,
+     "minutos": 1699
+    },
+    {
+     "nombre": "Gorillaz",
+     "veces": 468,
+     "dias": 79,
+     "minutos": 1686
+    }
+   ]
+  },
+  "canciones": {
+   "veces": [
+    {
+     "nombre": "Cryogen",
+     "artista": "Cráneo x $kyhook",
+     "veces": 89,
+     "dias": 72,
+     "minutos": 283
+    },
+    {
+     "nombre": "YUZU (Prod. Zavalah)",
+     "artista": "Mi Compa el Chino x Cráneo",
+     "veces": 84,
+     "dias": 62,
+     "minutos": 271
+    },
+    {
+     "nombre": "La Frontera",
+     "artista": "Cráneo x $kyhook x Fntxy",
+     "veces": 78,
+     "dias": 55,
+     "minutos": 286
+    },
+    {
+     "nombre": "Ananda",
+     "artista": "Skinshape",
+     "veces": 75,
+     "dias": 41,
+     "minutos": 359
+    },
+    {
+     "nombre": "La Era Está Pariendo Un Corazón",
+     "artista": "Silvio Rodríguez",
+     "veces": 74,
+     "dias": 33,
+     "minutos": 224
+    }
+   ],
+   "dias": [
+    {
+     "nombre": "Cryogen",
+     "artista": "Cráneo x $kyhook",
+     "veces": 89,
+     "dias": 72,
+     "minutos": 283
+    },
+    {
+     "nombre": "YUZU (Prod. Zavalah)",
+     "artista": "Mi Compa el Chino x Cráneo",
+     "veces": 84,
+     "dias": 62,
+     "minutos": 271
+    },
+    {
+     "nombre": "Mariella",
+     "artista": "Khruangbin & Leon Bridges",
+     "veces": 71,
+     "dias": 59,
+     "minutos": 357
+    },
+    {
+     "nombre": "La Frontera",
+     "artista": "Cráneo x $kyhook x Fntxy",
+     "veces": 78,
+     "dias": 55,
+     "minutos": 286
+    },
+    {
+     "nombre": "Charlotte's Thong",
+     "artista": "Connan Mockasin",
+     "veces": 65,
+     "dias": 51,
+     "minutos": 498
+    }
+   ],
+   "minutos": [
+    {
+     "nombre": "Charlotte's Thong",
+     "artista": "Connan Mockasin",
+     "veces": 65,
+     "dias": 51,
+     "minutos": 498
+    },
+    {
+     "nombre": "Ananda",
+     "artista": "Skinshape",
+     "veces": 75,
+     "dias": 41,
+     "minutos": 359
+    },
+    {
+     "nombre": "Mariella",
+     "artista": "Khruangbin & Leon Bridges",
+     "veces": 71,
+     "dias": 59,
+     "minutos": 357
+    },
+    {
+     "nombre": "Nights",
+     "artista": "Frank Ocean",
+     "veces": 71,
+     "dias": 48,
+     "minutos": 309
+    },
+    {
+     "nombre": "La Frontera",
+     "artista": "Cráneo x $kyhook x Fntxy",
+     "veces": 78,
+     "dias": 55,
+     "minutos": 286
+    }
+   ]
+  }
  }
 }
