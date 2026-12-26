@@ -52,9 +52,10 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 
 Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los últimos 30 días y los últimos 12 meses. El Lobby muestra su última canción en `ÚLTIMA_ESCUCHA`; `SONANDO` es otra cosa: lo que el visitante pone en el reproductor.
 
-- Jose registra su música en Last.fm (`Jose_Shota`). Desde el 1 de diciembre de 2026, Last.fm pide una cuenta Pro para leer datos desde otra página y no permite usar sus portadas. Por eso eligió leerlos de ListenBrainz, que es gratis y copia solo lo que llega a su Last.fm. No hace falta ninguna clave.
+- Jose registra su música en Last.fm (`Jose_Shota`). Desde el 1 de diciembre de 2026, Last.fm pide una cuenta Pro para leer datos desde otra página y no permite usar sus portadas. Por eso eligió leerlos de ListenBrainz, que es gratis y copia solo lo que llega a su Last.fm. No hace falta ninguna clave. Su usuario ahí es `joseshota`.
 - La tarea `.github/workflows/escucha.yml` corre cada mañana `scripts/escucha.mjs`, que escribe `src/data/escucha.json` y `public/escucha/`. No los edites a mano. Si ese archivo no existe, el sitio no muestra el diario.
 - El orden es por los días distintos en que volvió a cada disco, artista o canción, no por la cantidad de reproducciones, porque es de escucha lenta.
+- Lo que escucha en YouTube llega sucio: canciones registradas dos veces, noticias y nombres de canales. `ordenarCrudas()` lo limpia: solo cuenta lo que tiene disco o ficha en MusicBrainz, o es de un artista que sí los tiene. Si algo sale mal atribuido, se corrige ahí, no en los datos.
 - Si dejan de llegar canciones, revisa primero que su Last.fm siga conectado en https://listenbrainz.org/settings/music-services/details/ y que no tenga oculta su actividad reciente en Last.fm.
 - El diseño está en `src/components/Escucha.astro`.
 
@@ -113,7 +114,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 Actualiza esta lista al terminar algo.
 
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
-- [ ] Diario de escucha: conectar su cuenta de ListenBrainz (falta su usuario en `scripts/escucha.mjs`) y revisar con él los primeros datos.
+- [x] Diario de escucha: lo que oye en Last.fm, en la Curaduría y en el Lobby.
 - [x] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [ ] Museo: conectar la cuenta de Instagram (falta el secreto `INSTAGRAM_TOKEN`).
 - [ ] Bitácora: publicar ideas y poemas.

@@ -1,0 +1,365 @@
+{
+ "ultima": {
+  "cancion": "Labios rotos",
+  "artista": "Zoé",
+  "dia": "2026-12-25"
+ },
+ "mes": {
+  "escuchadas": 1728,
+  "dias": 28,
+  "totalArtistas": 554,
+  "totalAlbumes": 607,
+  "ritmo": [
+   [
+    "2026-11-27",
+    65
+   ],
+   [
+    "2026-11-28",
+    58
+   ],
+   [
+    "2026-11-29",
+    0
+   ],
+   [
+    "2026-11-30",
+    77
+   ],
+   [
+    "2026-12-01",
+    142
+   ],
+   [
+    "2026-12-02",
+    121
+   ],
+   [
+    "2026-12-03",
+    91
+   ],
+   [
+    "2026-12-04",
+    53
+   ],
+   [
+    "2026-12-05",
+    11
+   ],
+   [
+    "2026-12-06",
+    17
+   ],
+   [
+    "2026-12-07",
+    86
+   ],
+   [
+    "2026-12-08",
+    79
+   ],
+   [
+    "2026-12-09",
+    65
+   ],
+   [
+    "2026-12-10",
+    100
+   ],
+   [
+    "2026-12-11",
+    85
+   ],
+   [
+    "2026-12-12",
+    18
+   ],
+   [
+    "2026-12-13",
+    7
+   ],
+   [
+    "2026-12-14",
+    112
+   ],
+   [
+    "2026-12-15",
+    39
+   ],
+   [
+    "2026-12-16",
+    94
+   ],
+   [
+    "2026-12-17",
+    88
+   ],
+   [
+    "2026-12-18",
+    31
+   ],
+   [
+    "2026-12-19",
+    19
+   ],
+   [
+    "2026-12-20",
+    75
+   ],
+   [
+    "2026-12-21",
+    30
+   ],
+   [
+    "2026-12-22",
+    104
+   ],
+   [
+    "2026-12-23",
+    9
+   ],
+   [
+    "2026-12-24",
+    39
+   ],
+   [
+    "2026-12-25",
+    13
+   ],
+   [
+    "2026-12-26",
+    0
+   ]
+  ],
+  "albumes": [
+   {
+    "nombre": "Blonde",
+    "artista": "Frank Ocean",
+    "dias": 10,
+    "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
+   },
+   {
+    "nombre": "Se Amaba Así",
+    "artista": "Buscabulla",
+    "dias": 7,
+    "portada": "a9c830bb-1f5a-4288-be0d-abf3edc0dc9c.webp"
+   },
+   {
+    "nombre": "Automatic for the People",
+    "artista": "R.E.M.",
+    "dias": 7,
+    "portada": "0712fd61-a60e-42b8-ae88-d96f4f834d17.webp"
+   },
+   {
+    "nombre": "Louder Than Bombs",
+    "artista": "The Smiths",
+    "dias": 6,
+    "portada": "570a6cda-e907-4d8f-b5b2-9b6098bce117.webp"
+   },
+   {
+    "nombre": "Lying Has To Stop",
+    "artista": "Soft Hair",
+    "dias": 6,
+    "portada": "f2789176-2328-4965-8b7e-d924472d9aec.webp"
+   },
+   {
+    "nombre": "channel ORANGE",
+    "artista": "Frank Ocean",
+    "dias": 5,
+    "portada": "a93dbb10-9c28-4900-8372-062bd810b4b9.webp"
+   }
+  ],
+  "artistas": [
+   {
+    "nombre": "Cráneo",
+    "dias": 16
+   },
+   {
+    "nombre": "R.E.M.",
+    "dias": 14
+   },
+   {
+    "nombre": "Frank Ocean",
+    "dias": 13
+   },
+   {
+    "nombre": "Ed Maverick",
+    "dias": 12
+   },
+   {
+    "nombre": "Made in M",
+    "dias": 10
+   }
+  ],
+  "canciones": [
+   {
+    "nombre": "Así Fue",
+    "artista": "Ed Maverick",
+    "dias": 11
+   },
+   {
+    "nombre": "Nights",
+    "artista": "Frank Ocean",
+    "dias": 11
+   },
+   {
+    "nombre": "Sweetness Follows",
+    "artista": "R.E.M.",
+    "dias": 9
+   },
+   {
+    "nombre": "Reset (Prod. Khotton)",
+    "artista": "Cráneo",
+    "dias": 8
+   },
+   {
+    "nombre": "🔋⚡ ENERGIZATE",
+    "artista": "Cráneo •  TAYKO • Veztalone",
+    "dias": 8
+   }
+  ]
+ },
+ "anio": {
+  "escuchadas": 31032,
+  "dias": 346,
+  "totalArtistas": 2657,
+  "totalAlbumes": 3670,
+  "ritmo": [
+   [
+    "2026-01",
+    1600
+   ],
+   [
+    "2026-02",
+    2616
+   ],
+   [
+    "2026-03",
+    4003
+   ],
+   [
+    "2026-04",
+    3960
+   ],
+   [
+    "2026-05",
+    2693
+   ],
+   [
+    "2026-06",
+    2797
+   ],
+   [
+    "2026-07",
+    3061
+   ],
+   [
+    "2026-08",
+    2804
+   ],
+   [
+    "2026-09",
+    2273
+   ],
+   [
+    "2026-10",
+    1674
+   ],
+   [
+    "2026-11",
+    2023
+   ],
+   [
+    "2026-12",
+    1528
+   ]
+  ],
+  "albumes": [
+   {
+    "nombre": "Plastic Beach",
+    "artista": "Gorillaz",
+    "dias": 70,
+    "portada": "28ddf022-0a8a-4ecd-bf18-d80af26c3aff.webp"
+   },
+   {
+    "nombre": "Texas Moon",
+    "artista": "Khruangbin & Leon Bridges",
+    "dias": 64,
+    "portada": "880cd41b-943c-43b0-ba4b-f9490b65747f.webp"
+   },
+   {
+    "nombre": "Jassbusters",
+    "artista": "Connan Mockasin",
+    "dias": 60,
+    "portada": "11ac0a00-9802-419a-a363-8b35bb1a51fd.webp"
+   },
+   {
+    "nombre": "Hipernáutica",
+    "artista": "CRÁNEO",
+    "dias": 54,
+    "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
+   },
+   {
+    "nombre": "A La Sala",
+    "artista": "Khruangbin",
+    "dias": 51,
+    "portada": "ef72b5f2-1bd6-4e0a-afd1-e97886fb47e7.webp"
+   },
+   {
+    "nombre": "Another Side Of Skinshape",
+    "artista": "Skinshape",
+    "dias": 51,
+    "portada": "03b17a55-ec4d-4f79-868c-0bf6f55371fa.webp"
+   }
+  ],
+  "artistas": [
+   {
+    "nombre": "Cráneo",
+    "dias": 186
+   },
+   {
+    "nombre": "Khruangbin",
+    "dias": 169
+   },
+   {
+    "nombre": "Leon Bridges",
+    "dias": 104
+   },
+   {
+    "nombre": "Ariel Pink",
+    "dias": 89
+   },
+   {
+    "nombre": "Skinshape",
+    "dias": 89
+   }
+  ],
+  "canciones": [
+   {
+    "nombre": "YUZU (Prod. Zavalah)",
+    "artista": "Mi Compa el Chino x Cráneo",
+    "dias": 62
+   },
+   {
+    "nombre": "Mariella",
+    "artista": "Khruangbin & Leon Bridges",
+    "dias": 59
+   },
+   {
+    "nombre": "Charlotte's Thong",
+    "artista": "Connan Mockasin",
+    "dias": 51
+   },
+   {
+    "nombre": "Cryogen",
+    "artista": "Cráneo x $kyhook",
+    "dias": 51
+   },
+   {
+    "nombre": "May Ninth",
+    "artista": "Khruangbin",
+    "dias": 50
+   }
+  ]
+ }
+}
