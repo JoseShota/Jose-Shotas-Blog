@@ -13,8 +13,8 @@ const ESCALA_MINIMA = 0.5;
 const CERCA = 7;  // piezas colgadas a cada lado del visitante; más allá, el pasillo ya está oscuro
 const LEJOS = 22; // de aquí en adelante no se camina todo el tramo: se cierra la luz y se abre casi al llegar
 
-/** alMover avisa dónde va el visitante (en piezas desde la entrada) y hacia dónde mira (-1 a 1). */
-export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: number) => void = () => {}): () => void {
+/** alMover avisa dónde va el visitante (en piezas desde la entrada), hacia dónde mira (-1 a 1) y qué tan largo es el pasillo. */
+export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: number, largo: number) => void = () => {}): () => void {
   const $ = <T extends Element = HTMLElement>(s: string) => hall.querySelector<T>(s)!;
   const t = JSON.parse(hall.dataset.textos!) as Record<string, string>;
   const museo = hall.closest<HTMLElement>('[data-museo]')!;
@@ -198,7 +198,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     linea.style.setProperty('--avance', (s / rec.ultima).toFixed(4));
 
     if (destino() !== actual) llegar(destino());
-    alMover(s, Math.sin(c.yaw) / Math.sin(plano.giro * Math.PI / 180));
+    alMover(s, Math.sin(c.yaw) / Math.sin(plano.giro * Math.PI / 180), rec.ultima);
   };
 
   /** Cambió la parada a la que va: actualiza botones, barra y lo que se carga. */
@@ -436,7 +436,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const lugar = listo ? destino() : null;
     pendiente = null;
     listo = medir();
-    if (!listo) { document.body.classList.remove('en-sala'); dentro = false; alMover(0, 0); return; }
+    if (!listo) { document.body.classList.remove('en-sala'); dentro = false; alMover(0, 0, 1); return; }
     // al girar el dispositivo sigues frente a la misma pieza
     rec.saltar(lugar ?? window.scrollY / tramo);
     pulsadas.clear();
