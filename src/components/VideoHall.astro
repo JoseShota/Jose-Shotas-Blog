@@ -1,336 +1,267 @@
 ---
-// Sala 3D del museo (escritorio). Las miniaturas se cargan al instante y el
-// reproductor de YouTube solo aparece al inspeccionar una pieza.
-interface Props { videos: { id: string; n: number; title: string; desc: string }[]; lang: 'es' | 'en' }
-const { videos, lang } = Astro.props;
-const Z_SPACING = 800; // profundidad entre videos
-const X_OFFSET = 350;  // separación izquierda/derecha
-const inspect = lang === 'es' ? '[ INSPECCIONAR ]' : '[ INSPECT DATA ]';
-const endLabel = lang === 'es' ? '[ FIN DEL ARCHIVO ]' : '[ END OF ARCHIVE ]';
+// La sala del Museo: un pasillo que se recorre caminando.
+//   src/lib/museo/paredes.ts    dibuja paredes, piso, luz y reflejos
+//   src/lib/museo/recorrido.ts  mueve la cámara
+//   src/lib/museo/sala.ts       une todo: piezas, botones, teclado y dedo
+// Las piezas son HTML real (se leen, se enfocan y se tocan) colgado en la pared.
+import type { Lang } from '../lib/i18n';
+import type { Pieza } from '../lib/museo/pieza';
+
+interface Props { piezas: Pieza[]; lang: Lang }
+const { piezas, lang } = Astro.props;
+const es = lang === 'es';
+const t = {
+  intro: es ? '>> ACCEDIENDO AL ARCHIVO...' : '>> ACCESSING ARCHIVE...',
+  scroll: es ? 'Desliza hacia abajo para entrar a la sala virtual.' : 'Scroll down to enter the Virtual Hall.',
+  walk: es ? 'para caminar' : 'to walk',
+  look: es ? 'para mirar a los lados' : 'to look around',
+  inspect: es ? '[ INSPECCIONAR ]' : '[ INSPECT DATA ]',
+  more: es ? '[ LEER COMPLETO ]' : '[ READ IT ALL ]',
+  end: es ? '[ FIN DEL ARCHIVO ]' : '[ END OF ARCHIVE ]',
+  prev: es ? 'Anterior' : 'Previous',
+  next: es ? 'Siguiente' : 'Next',
+  controls: es ? 'Recorrer la sala' : 'Walk the hall',
+  slider: es ? 'Tu lugar en la sala' : 'Your place in the hall',
+  entrance: es ? 'Entrada' : 'Entrance',
+  exit: es ? 'Fin' : 'End',
+  piece: es ? 'Pieza' : 'Item',
+  of: es ? 'de' : 'of',
+  enter: es ? 'Entrar a la sala' : 'Enter the hall',
+  watch: es ? 'Ver video' : 'Watch video',
+  post: es ? 'Ver publicación' : 'View post',
+  restart: es ? 'Volver a la entrada' : 'Back to the entrance',
+};
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<div class="hall-container">
-  <div class="hall-scene" id="hallScene">
-    <div class="floor-grid"></div>
-
-    {videos.map((video, index) => {
-      const isLeft = index % 2 === 0;
-      const xPos = isLeft ? X_OFFSET : -X_OFFSET;
-      const rotationY = isLeft ? -15 : 15;
-      const zPos = index * -Z_SPACING;
-      return (
-        <div
-          class="video-frame"
-          id={`frame-${index}`}
-          data-z={zPos}
-          data-yt={video.id}
-          style={`--base-transform: translate3d(${xPos}px, 0, ${zPos}px) rotateY(${rotationY}deg);`}
-        >
-          <button type="button" class="click-overlay" data-focus={index} aria-label={`${inspect} ${video.title}`}>
-            <span class="inspect-hint">{inspect}</span>
-          </button>
-
-          <div class="video-wrapper">
-            <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" loading={index < 2 ? 'eager' : 'lazy'} />
-          </div>
-
-          <div class="video-meta">
-            <span class="index-marker">No. {String(video.n).padStart(2, '0')}</span>
-            <h3>{video.title}</h3>
-            <p class="cueva-muted desc-text">{video.desc}</p>
-          </div>
-        </div>
-      );
-    })}
-
-    <div class="end-marker" style={`transform: translate3d(0, 0, ${(videos.length * -Z_SPACING) - 500}px)`}>
-      {endLabel}
+<div class="hall is-entry" data-hall data-textos={JSON.stringify(t)}>
+  <div class="hall-view">
+    <canvas class="hall-room" aria-hidden="true"></canvas>
+    <div class="hall-scene">
+      <ol class="hall-list">
+        {piezas.map((v, i) => (
+          <li class:list={['piece', `is-${v.tipo}`]} data-piece={i} hidden={i > 7}>
+            <button type="button" class="piece-frame" data-open={i} aria-label={`${t.inspect} ${v.titulo}${v.alt ? `. ${v.alt}` : ''}`}>
+              <img src={v.imagen} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+              {v.tipo === 'video' || v.formato === 'reel' ? <span class="piece-play" aria-hidden="true">▶</span> : null}
+              {v.formato === 'album' && <span class="piece-count" aria-hidden="true">1/{v.imagenes!.length}</span>}
+              <span class="inspect-hint" aria-hidden="true">{t.inspect}</span>
+            </button>
+            <div class="piece-label">
+              <span class="index-marker">No. {pad(v.n)}{v.tipo === 'foto' && ' · Instagram'}</span>
+              <h2>{v.titulo}</h2>
+              <p lang={v.idioma}>{v.texto}</p>
+              <button type="button" class="piece-more" data-open={i} data-leer hidden aria-label={`${t.more} ${v.titulo}`}>{t.more}</button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="end-marker">{t.end}</p>
     </div>
   </div>
+
+  <div class="hall-velo" aria-hidden="true"></div>
+
+  <div class="hall-front">
+    <div class="hall-intro">
+      <h2>{t.intro}</h2>
+      <p>{t.scroll}</p>
+      <p class="hall-keys"><kbd>↑</kbd> <kbd>↓</kbd> {t.walk} · <kbd>←</kbd> <kbd>→</kbd> {t.look}</p>
+      <div class="arrow" aria-hidden="true">↓</div>
+    </div>
+    <button type="button" class="hall-out hud-btn" data-ir="0" aria-label={t.restart}>↑<span>{t.entrance}</span></button>
+  </div>
+
+  <div class="hall-hud" role="group" aria-label={t.controls}>
+    <button type="button" class="hud-btn hud-prev" data-step="-1"><span class="hud-arrow" aria-hidden="true">←</span><span>{t.prev}</span></button>
+    <div class="hud-bar">
+      <span class="hud-line" aria-hidden="true">
+        <span class="hud-fill"></span>
+        <span class="hud-ticks"></span>
+        <span class="hud-cursor"><svg class="hud-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg></span>
+      </span>
+      <input type="range" min="0" max={piezas.length + 1} step="1" value="0" aria-label={t.slider} />
+      <span class="hud-pos" aria-hidden="true">{t.entrance}</span>
+    </div>
+    <button type="button" class="hud-btn hud-main" data-principal>{t.enter}</button>
+    <button type="button" class="hud-btn hud-next" data-step="1"><span class="hud-arrow" aria-hidden="true">→</span><span>{t.next}</span></button>
+  </div>
+  <p class="sr-only" role="status" data-aviso></p>
+
+  <div class="hall-track" aria-hidden="true"></div>
 </div>
 
-<style is:global>
-  /* When inspecting, we hide the Intro Text in the parent page */
-  body.inspecting-mode .intro-overlay {
-    opacity: 0;
-    filter: blur(10px); /* Retro "Signal Lost" effect */
-    transform: scale(0.9);
-    pointer-events: none;
-    transition: all 0.5s ease-out;
-  }
-  /* --- NEW: HIDE OTHER FRAMES WHEN INSPECTING --- */
-  /* Select all frames that are NOT the currently focused one */
-  body.inspecting-mode .video-frame:not(.is-focused) {
-    /* Move them far up (negative Y) and tilt them back slightly */
-    transform: translateY(-150vh) rotateX(20deg) !important; 
-    /* Fade them out */
-    opacity: 0;
-    /* Make them unclickable while gone */
-    pointer-events: none;
-    /* A slower, smoother transition for the "fly away" effect */
-    transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
-  }
-  
-  /* Ensure the intro text has a transition by default so it comes back smoothly */
-  .intro-overlay {
-    transition: all 0.5s ease-in;
-  }
-</style>
-
 <script>
-  // Motor de la sala: scroll -> profundidad; clic -> inspeccionar.
-  // Se inicializa en cada visita y se limpia al salir (navegación sin recarga).
+  import { iniciarSala } from '../lib/museo/sala';
+  import { player } from '../lib/player.js';
   document.addEventListener('astro:page-load', () => {
-    const scene = document.getElementById('hallScene');
-    if (!scene) return;
-    const speedFactor = 2.5;
-    let current: number | null = null;
+    const hall = document.querySelector<HTMLElement>('[data-hall]');
+    if (!hall) return;
+    const cerrar = iniciarSala(hall, (lejos, mirada) => player.enMuseo.mover(lejos, mirada));
 
-    const onScroll = () => { scene.style.transform = `translateZ(${window.scrollY * speedFactor}px)`; };
+    // La música suena desde la entrada (src/lib/museo/eco.ts). Se prepara cuando hay algo sonando;
+    // si el navegador pide un gesto antes, lo intenta de nuevo con el siguiente clic o tecla.
+    const ctl = new AbortController();
+    const entrar = () => { if (player.getState().isPlaying) player.enMuseo.entrar(); };
+    for (const ev of ['pointerup', 'keydown']) window.addEventListener(ev, entrar, { signal: ctl.signal, passive: true });
+    let sonaba = false;
+    const dejar = player.subscribe(({ isPlaying }: { isPlaying: boolean }) => { if (isPlaying && !sonaba) entrar(); sonaba = isPlaying; });
+    entrar();
 
-    const frameOf = (i: number) => document.getElementById(`frame-${i}`) as HTMLElement | null;
-
-    const reset = (i: number) => {
-      const frame = frameOf(i);
-      if (!frame) return;
-      frame.classList.remove('is-focused');
-      frame.style.transform = '';
-      frame.style.zIndex = 'auto';
-      frame.querySelector('iframe')?.remove();
-      frame.querySelector<HTMLElement>('.video-wrapper img')?.removeAttribute('hidden');
-      const overlay = frame.querySelector<HTMLElement>('.click-overlay');
-      setTimeout(() => { if (overlay) { overlay.style.pointerEvents = 'auto'; overlay.style.opacity = '1'; } }, 100);
-    };
-
-    const close = () => {
-      if (current === null) return;
-      const idx = current;
-      current = null;
-      reset(idx);
-      document.body.classList.remove('inspecting-mode');
-      frameOf(idx)?.querySelector<HTMLElement>('.click-overlay')?.focus({ preventScroll: true });
-    };
-
-    const focus = (i: number) => {
-      if (current === i) return;
-      if (current !== null) reset(current);
-      const frame = frameOf(i);
-      if (!frame) return;
-      current = i;
-      frame.classList.add('is-focused');
-      document.body.classList.add('inspecting-mode');
-      const overlay = frame.querySelector<HTMLElement>('.click-overlay')!;
-      overlay.style.pointerEvents = 'none';
-      overlay.style.opacity = '0';
-      const z = Number(frame.dataset.z);
-      frame.style.transform = `translate3d(0px, 0px, ${z + 350}px) rotateY(0deg) scale(1.1)`;
-      frame.style.zIndex = '100';
-      // carga el reproductor real solo ahora
-      const wrapper = frame.querySelector('.video-wrapper')!;
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.yt}?autoplay=1`;
-      iframe.title = frame.querySelector('h3')?.textContent || 'YouTube';
-      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
-      iframe.allowFullscreen = true;
-      wrapper.querySelector('img')?.setAttribute('hidden', '');
-      wrapper.appendChild(iframe);
-      window.dispatchEvent(new CustomEvent('cueva:pause-music'));
-    };
-
-    const onClick = (e: MouseEvent) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-focus]');
-      if (btn) { e.stopPropagation(); focus(Number(btn.dataset.focus)); return; }
-      if (current !== null && !frameOf(current)?.contains(e.target as Node)) close();
-    };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('cueva:music-play', close);
-    onScroll();
-
-    document.addEventListener('astro:before-swap', () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('cueva:music-play', close);
-      document.body.classList.remove('inspecting-mode');
-    }, { once: true });
+    document.addEventListener('astro:before-swap', () => { cerrar(); ctl.abort(); dejar(); player.enMuseo.salir(); }, { once: true });
   });
 </script>
 
 <style>
-  /* --- BASE --- */
-  .hall-container {
-    height: 100vh;
-    width: 100%;
-    position: fixed;
-    top: 0;
-    left: 0;
-    overflow: hidden;
-    perspective: 1000px; 
-    z-index: 1; 
-    pointer-events: none; 
+  /* --k (unidad de la sala en píxeles) y --lh-max las calcula sala.ts:
+     de frente a una pieza, un píxel de la sala es un píxel de la pantalla,
+     así que los textos se ven nítidos y con su tamaño real. */
+  .hall { --k: 1; --abajo: calc(1rem + env(safe-area-inset-bottom)); --fs: clamp(14px, calc(var(--k) * 16px), 21px); touch-action: pan-y; }
+  .hall-view { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; z-index: 1; background: #070707; user-select: none; -webkit-user-select: none; }
+  .hall-room { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hall-scene { position: absolute; left: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+  .hall-list { list-style: none; margin: 0; padding: 0; transform-style: preserve-3d; }
+
+  /* --- Pieza colgada: marco + cédula --- */
+  .piece {
+    /* will-change: cada pieza se pinta una sola vez, al tamaño en que se lee, y luego solo se mueve */
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; will-change: transform; contain: layout style;
+    display: grid; grid-template-columns: calc(var(--k) * 620px) calc(var(--k) * 394px); gap: calc(var(--k) * 46px); align-items: center;
+  }
+  .piece[hidden] { display: none; }
+  .piece-frame {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: calc(var(--k) * 11px);
+    background: #050505; border: 2px solid #4a4a4a; font: inherit; color: inherit; cursor: pointer;
+  }
+  .piece-frame img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  .piece-frame:hover, .piece.is-current .piece-frame { border-color: var(--color-highlight); }
+  .piece-frame:focus-visible, .piece-more:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 5px; }
+  .is-foto .piece-frame { aspect-ratio: 4 / 5; }
+  .piece.is-foto { grid-template-columns: calc(var(--k) * var(--foto) * 1px) calc(var(--k) * 394px); }
+  .piece-count { position: absolute; right: calc(var(--k) * 24px); top: calc(var(--k) * 24px); padding: 0.15rem 0.5rem; font: 13px var(--font-mono); background: rgba(0, 0, 0, 0.82); color: var(--color-text-light); }
+  .piece-play, .inspect-hint {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+    color: #4fc3d2; background: rgba(0, 0, 0, 0.82); border: 1px dashed var(--color-highlight); opacity: 0;
+  }
+  .piece-play { width: 64px; height: 64px; display: grid; place-items: center; font-size: 24px; }
+  .inspect-hint { font: bold 15px var(--font-mono); padding: 10px 16px; }
+  .piece.is-current .piece-play { opacity: 1; }
+  .piece-frame:focus-visible .inspect-hint { opacity: 1; }
+  .piece-frame:focus-visible .piece-play { opacity: 0; }
+  @media (hover: hover) {
+    .piece-frame:hover .inspect-hint { opacity: 1; }
+    .piece-frame:hover .piece-play { opacity: 0; }
   }
 
-  .hall-scene {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    top: 50%;
-    left: 50%;
-    transform-style: preserve-3d;
-    will-change: transform;
+  .piece-label { background: #050505; border: 1px solid #3a3a3a; padding: calc(var(--fs) * 1.1); font-family: var(--font-mono); font-size: var(--fs); user-select: text; -webkit-user-select: text; }
+  .index-marker { display: block; font-size: 0.86em; line-height: 1.3; color: var(--color-text-accent); border-bottom: 1px dashed #3a3a3a; padding-bottom: 0.4em; }
+  .piece-label h2 { font-size: 1.2em; line-height: 1.3; margin: 0.6em 0; color: var(--color-text-light); overflow-wrap: anywhere; }
+  .piece-label p {
+    line-height: 1.55; margin: 0; color: #c0c0c0; white-space: pre-line;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lineas, 14); overflow: hidden;
   }
+  .piece-more { min-height: 44px; margin: 0.3em 0 -0.6em; padding: 0; background: none; border: 0; color: #4fc3d2; font: inherit; font-size: 0.92em; cursor: pointer; }
+  .piece-more:hover { color: var(--color-text-light); }
 
-  .floor-grid {
-    position: absolute;
-    width: 200vw;
-    height: 20000px; 
-    background: 
-      linear-gradient(var(--color-text-accent) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-text-accent) 1px, transparent 1px);
-    background-size: 50px 50px;
-    background-position: center;
-    transform: rotateX(90deg) translateZ(300px) translateY(-50%);
-    opacity: 0.1;
-  }
+  .end-marker { position: absolute; margin: 0; white-space: nowrap; color: #4fc3d2; font: calc(var(--k) * 42px) var(--font-mono); }
 
-  /* --- CARD --- */
-  .video-frame {
-    position: absolute;
-    width: 420px; 
-    left: -210px; 
-    top: -180px; /* Adjusted slightly up to center better */
-    background: #050505;
-    border: 1px solid #333;
-    padding: 10px;
-    pointer-events: auto; 
-    
-    transform: var(--base-transform);
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                border-color 0.3s, 
-                box-shadow 0.3s;
-  }
+  .hall-velo { position: fixed; z-index: 2; inset: 0; background: #070707; opacity: 0; pointer-events: none; }
 
-  .video-frame:hover {
-    border-color: var(--color-text-accent);
+  /* --- Letrero de la entrada --- */
+  .hall-front { position: fixed; z-index: 3; inset: 0 0 auto; height: 100vh; height: 100svh; pointer-events: none; }
+  .hall-intro {
+    position: absolute; left: 50%; top: max(calc(var(--letrero, 160px) + 1rem), 40%); transform: translateX(-50%);
+    width: min(92vw, 34rem); text-align: center; transition: opacity 0.2s, visibility 0.2s;
   }
+  .hall-intro.is-off { opacity: 0; visibility: hidden; }
+  .hall-intro h2, .hall-intro p { width: fit-content; margin: 0 auto; background: var(--color-bg); }
+  .hall-intro h2 { padding: 0.5rem 0.8rem; font-size: 1rem; border: 1px solid var(--color-highlight); color: #4fc3d2; }
+  .hall-intro p { padding: 0.45rem 0.8rem; }
+  .hall-keys { font-size: 0.8rem; color: #a8a8a8; }
+  .hall-keys kbd { font: inherit; border: 1px solid #555; padding: 0 0.4rem; color: var(--color-text-light); }
+  @media not ((hover: hover) and (pointer: fine)) { .hall-keys { display: none; } }
+  .arrow { font-size: 1.8rem; line-height: 1; margin-top: 0.8rem; animation: bounce 2s 5; }
+  @media (max-height: 480px) { .arrow, .hall-keys { display: none; } .hall-intro { top: calc(var(--cabecera, 100px) + 0.7rem); } }
+  @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: none; } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
 
-  .video-frame.is-focused {
-    border-color: var(--color-highlight);
-    box-shadow: 0 0 60px rgba(35, 144, 158, 0.25);
+  /* --- Controles --- */
+  .hud-btn {
+    min-height: 48px; padding: 0 1rem; box-sizing: border-box; pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; white-space: nowrap;
+    background: rgba(5, 5, 5, 0.92); border: 1px solid #6a6a6a; color: var(--color-text-light);
+    font: 0.85rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s, opacity 0.3s, visibility 0.3s; -webkit-tap-highlight-color: transparent;
   }
+  .hud-btn:active { background: var(--color-highlight); color: #000; }
+  @media (hover: hover) { .hud-btn:hover { border-color: #4fc3d2; color: #4fc3d2; } }
+  .hud-btn:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
+  .hud-btn.is-off, .is-a-pie .hud-prev, .is-a-pie .hud-next { opacity: 0; visibility: hidden; }
+  .hud-main { background: var(--color-highlight); border-color: var(--color-highlight); color: #000; font-weight: bold; }
+  .hud-main:active { background: #fff; }
+  @media (hover: hover) { .hud-main:hover { background: #2bb0c0; border-color: #2bb0c0; color: #000; } }
+  .hud-arrow { font-size: 1.25rem; line-height: 1; }
 
-  /* --- GLASS OVERLAY (UPDATED) --- */
-  .click-overlay {
-    border: 0;
-    padding: 0;
-    font: inherit;
-    width: 100%;
-    position: absolute;
-    inset: 0; /* Covers EVERYTHING inside the border */
-    z-index: 50;
-    cursor: pointer;
-    background: rgba(0, 0, 0, 0.01); /* Basically transparent but registers clicks */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.3s;
-  }
-  
-  .click-overlay:hover {
-    background: rgba(35, 144, 158, 0.05); /* Very subtle tint on hover */
-  }
+  .hall-out { position: absolute; left: 1rem; top: calc(1rem + env(safe-area-inset-top)); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+  .hall.is-inside .hall-out { opacity: 1; visibility: visible; }
 
-  .inspect-hint {
-    color: var(--color-highlight);
-    font-family: var(--font-mono);
-    font-weight: bold;
-    opacity: 0;
-    transform: scale(0.8);
-    transition: all 0.2s;
-    background: #000;
-    padding: 5px 12px;
-    border: 1px dashed var(--color-highlight);
-    box-shadow: 0 0 10px #000;
+  .hall-hud {
+    position: fixed; z-index: 4; left: 50%; bottom: var(--abajo); transform: translateX(-50%);
+    display: flex; align-items: stretch; gap: 0.6rem; pointer-events: none; /* el hueco no tapa el botón Entrada */
   }
+  /* deja libre el reproductor de música cuando está abierto */
+  :global(body:has(.gp)) .hall { --abajo: calc(76px + env(safe-area-inset-bottom)); }
+  .hud-bar { position: relative; pointer-events: auto; display: flex; align-items: center; gap: 1rem; padding: 0 1.1rem; background: rgba(5, 5, 5, 0.92); border: 1px solid #3a3a3a; }
+  .hud-line { position: relative; width: clamp(150px, 20vw, 280px); height: 2px; background: #4a4a4a; }
+  .hud-fill { position: absolute; inset: 0; background: var(--color-highlight); transform-origin: 0 0; transform: scaleX(var(--avance, 0)); will-change: transform; }
+  .hud-ticks { position: absolute; inset: -3px 0; background: repeating-linear-gradient(90deg, #7a7a7a 0 1px, transparent 1px calc((100% - 1px) / var(--tramos, 8))); }
+  .hud-cursor { position: absolute; inset: 0; transform: translateX(calc(var(--avance, 0) * 100%)); will-change: transform; }
+  .hud-star { position: absolute; top: 50%; left: 0; width: 20px; height: 20px; transform: translate(-50%, -50%); fill: #4fc3d2; stroke: #050505; stroke-width: 1.5; }
+  .hud-bar input { position: absolute; left: 1.1rem; top: 0; width: clamp(150px, 20vw, 280px); height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
+  .hud-bar:has(input:focus-visible) { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
+  .hud-pos { min-width: 5rem; text-align: center; font-size: 0.85rem; color: #b4b4b4; }
 
-  .click-overlay:hover .inspect-hint,
-  .click-overlay:focus-visible .inspect-hint {
-    opacity: 1;
-    transform: scale(1);
+  /* Pantalla ancha (laptop, iPad horizontal): las flechas van a los lados, a la altura de los ojos */
+  @media (min-aspect-ratio: 17/20) {
+    .hud-main { min-width: 15.5rem; }
+    .hud-prev, .hud-next { position: absolute; top: calc(-50vh + var(--abajo) + 100% - 44px); top: calc(-50svh + var(--abajo) + 100% - 44px); flex-direction: column; gap: 0.35rem; width: clamp(58px, 7vw, 96px); height: 88px; padding: 0; font-size: 0.7rem; letter-spacing: 0; }
+    .hud-prev { left: calc(-50vw + 50% + 0.75rem); }
+    .hud-next { left: auto; right: calc(-50vw + 50% + 0.75rem); }
+    .hud-arrow { font-size: 1.7rem; }
   }
+  @media (min-aspect-ratio: 17/20) and (max-width: 1100px) { .hud-prev span:last-child, .hud-next span:last-child { font-size: 0.62rem; } }
+  @media (min-aspect-ratio: 17/20) and (max-width: 900px) { .hud-prev span:last-child, .hud-next span:last-child { display: none; } .hud-main { min-width: 13rem; } }
 
-  /* --- CONTENT --- */
-  .video-wrapper {
-    position: relative;
-    padding-bottom: 56.25%;
-    height: 0;
-    overflow: hidden;
-    background: #000;
-    margin-bottom: 1rem;
-    pointer-events: none; /* Default: video not clickable until focused */
+  /* Pantalla alta (teléfono, iPad vertical): todo abajo, al alcance del pulgar */
+  @media (max-aspect-ratio: 17/20) {
+    .hall { --fs: clamp(14px, calc(var(--k) * 26px), 21px); }
+    .piece { grid-template-columns: calc(var(--k) * 640px); gap: calc(var(--k) * 28px); }
+    .piece.is-foto { grid-template-columns: calc(var(--k) * 640px); }
+    .is-foto .piece-frame { width: calc(var(--k) * var(--foto) * 1px); justify-self: center; }
+    .end-marker { font-size: calc(var(--k) * 40px); }
+    .hall-hud { width: min(100vw - 1.5rem, 640px); display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0.5rem; }
+    .hud-bar { grid-column: 1 / -1; grid-row: 1; min-height: 44px; }
+    .hud-line, .hud-bar input { flex: 1; width: auto; }
+    .hud-bar input { right: 7.2rem; width: calc(100% - 8.3rem); }
+    .hud-pos { min-width: 5rem; }
+    .hud-btn { min-height: 54px; padding: 0 0.3rem; letter-spacing: 0; }
+    .hud-main { white-space: normal; line-height: 1.2; }
+    .hud-next { flex-direction: row-reverse; }
+    /* en la entrada solo hay un botón, a todo lo ancho */
+    .is-entry .hud-prev, .is-entry .hud-next { display: none; }
+    .is-entry .hud-main { grid-column: 1 / -1; }
+    .is-end .hud-next { display: none; }
+    .is-end .hud-main { grid-column: 2 / -1; }
+    /* la salida comparte renglón con la barra, para dejarle toda la altura a la pieza */
+    .hall-out { top: auto; left: calc(50% - min(50vw - 0.75rem, 320px)); bottom: calc(var(--abajo) + 54px + 0.5rem); width: 6.6rem; min-height: 44px; padding: 0; }
+    .is-inside .hud-bar { margin-left: 7.1rem; }
   }
-  
-  /* When focused, the wrapper allows pointer events (handled by removing overlay) */
-  .video-frame.is-focused .video-wrapper {
-     pointer-events: auto;
-  }
-
-  .video-wrapper img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85;
-  }
-
-  .video-wrapper iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .video-meta {
-    font-family: var(--font-mono);
-    text-align: left;
-    position: relative;
-    z-index: 40; /* Ensure text is below glass usually, but readable */
-  }
-
-  .index-marker {
-    display: block;
-    font-size: 0.7rem;
-    color: var(--color-text-accent);
-    margin-bottom: 0.2rem;
-    border-bottom: 1px dashed #333;
-    padding-bottom: 2px;
-  }
-
-  .video-meta h3 {
-    font-size: 1rem;
-    margin: 0.5rem 0;
-    color: var(--color-text-light);
-  }
-  
-  .desc-text {
-    font-size: 0.8rem;
-    transition: all 0.5s ease;
-  }
-
-  /* Text Glow Effect */
-  .video-frame.is-focused .desc-text {
-    color: #fff;
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
-  }
-
-  .end-marker {
-    position: absolute;
-    color: var(--color-highlight);
-    font-family: var(--font-mono);
-    font-size: 1.5rem;
-    left: -100px;
-    width: 200px;
-    text-align: center;
+  @media (max-width: 420px) { .hall-hud .hud-btn { font-size: 0.78rem; gap: 0.35rem; } }
+  @media (max-width: 350px) { .hall-hud .hud-btn { font-size: 0.68rem; gap: 0.2rem; } .hall .hall-out { width: 44px; } .hall-out span { display: none; } .is-inside .hud-bar { margin-left: calc(44px + 0.5rem); } }
+  /* Teléfono acostado: poca altura, así que la salida baja a la fila de los controles */
+  @media (min-aspect-ratio: 17/20) and (max-height: 480px) {
+    .hall-out { top: auto; left: 0.75rem; bottom: var(--abajo); width: 48px; padding: 0; }
+    .hall-out span { display: none; }
+    .hall-intro { width: min(27rem, 100vw - 22rem); }
+    .hall-intro p { padding-block: 0.2rem; font-size: 0.85rem; }
   }
 </style>
