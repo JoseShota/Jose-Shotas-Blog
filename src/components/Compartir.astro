@@ -3,15 +3,22 @@
 // con la imagen lista (Instagram, WhatsApp…) y copian el enlace, para pegarlo
 // en el sticker de enlace. En computadora descargan la imagen.
 import { tarjetaUrl } from '../lib/tarjeta';
+import { resenaUrl } from '../lib/resena';
 import type { Lang } from '../lib/i18n';
 
-interface Props { id: string; titulo: string; lang: Lang; url: string }
-const { id, titulo, lang, url } = Astro.props;
+interface Props { id: string; titulo: string; lang: Lang; url: string; paginas: number }
+const { id, titulo, lang, url, paginas } = Astro.props;
 const es = lang === 'es';
+// La reseña completa, en una o varias historias
+const resena = Array.from({ length: paginas }, (_, i) => ({ src: resenaUrl(id, i + 1, lang), nombre: `${id}-resena-${i + 1}.jpg` }));
 const t = {
   kicker: es ? 'compartir' : 'share',
   historia: es ? 'Historia' : 'Story',
   publicacion: es ? 'Publicación' : 'Post',
+  resena: es ? 'Reseña completa' : 'Full review',
+  parte: es ? 'Historia' : 'Story',
+  sueltas: es ? 'o una por una' : 'or one by one',
+  descargadas: es ? 'Imágenes descargadas y enlace copiado.' : 'Images downloaded and link copied.',
   enlace: es ? 'Copiar enlace' : 'Copy link',
   compartida: es ? 'Enlace copiado: pégalo en el sticker de enlace.' : 'Link copied: paste it in the link sticker.',
   descargada: es ? 'Imagen descargada y enlace copiado.' : 'Image downloaded and link copied.',
@@ -24,16 +31,30 @@ const t = {
 <section class="compartir" data-compartir data-url={url} data-textos={JSON.stringify(t)} aria-label={t.kicker}>
   <span class="kicker" aria-hidden="true">&gt; {t.kicker}</span>
   <div class="chip-row">
-    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'historia', lang)} data-nombre={`${id}-historia.jpg`} aria-label={`${t.historia}: ${titulo}`}>{t.historia}</button>
-    <button class="chip" type="button" data-imagen={tarjetaUrl(id, 'publicacion', lang)} data-nombre={`${id}-publicacion.jpg`} aria-label={`${t.publicacion}: ${titulo}`}>{t.publicacion}</button>
+    <button class="chip" type="button" data-imagenes={JSON.stringify([{ src: tarjetaUrl(id, 'historia', lang), nombre: `${id}-historia.jpg` }])} aria-label={`${t.historia}: ${titulo}`}>{t.historia}</button>
+    <button class="chip" type="button" data-imagenes={JSON.stringify([{ src: tarjetaUrl(id, 'publicacion', lang), nombre: `${id}-publicacion.jpg` }])} aria-label={`${t.publicacion}: ${titulo}`}>{t.publicacion}</button>
     <button class="chip" type="button" data-copiar>{t.enlace}</button>
   </div>
+  {resena.length > 0 && (
+    <div class="chip-row">
+      <button class="chip" type="button" data-imagenes={JSON.stringify(resena)} aria-label={`${t.resena}: ${titulo}`}>{t.resena}{resena.length > 1 && ` (${resena.length})`}</button>
+    </div>
+  )}
+  {resena.length > 1 && (
+    <div class="chip-row">
+      <span class="sueltas">{t.sueltas}</span>
+      {resena.map((r, i) => (
+        <button class="chip" type="button" data-imagenes={JSON.stringify([r])} aria-label={`${t.resena}, ${t.parte.toLowerCase()} ${i + 1}: ${titulo}`}>{i + 1}</button>
+      ))}
+    </div>
+  )}
   <p class="estado" role="status" aria-live="polite"></p>
 </section>
 <style>
   .compartir { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px dashed var(--color-line); max-width: 68ch; }
   .kicker { display: block; color: var(--color-highlight); font-size: 0.9rem; margin-bottom: 0.8rem; }
   .chip-row { margin-bottom: 0.7rem; }
+  .sueltas { align-self: center; font-size: 0.75rem; color: var(--color-text-accent); }
   .chip { padding: 0.65rem 1rem; }
   .estado { margin: 0; min-height: 1.6em; font-size: 0.8rem; color: var(--color-text-accent); overflow-wrap: anywhere; }
 </style>
@@ -56,31 +77,39 @@ const t = {
     // El menú de compartir exige responder al toque de inmediato, así que las
     // imágenes se preparan en cuanto los botones se acercan a la pantalla.
     const listas = new Map<string, File>();
-    const preparar = async (b: HTMLButtonElement) => {
-      const src = b.dataset.imagen!;
-      const previa = listas.get(src);
-      if (previa) return previa;
-      const r = await fetch(src);
-      if (!r.ok) throw new Error(String(r.status));
-      const archivo = new File([await r.blob()], b.dataset.nombre!, { type: 'image/jpeg' });
-      listas.set(src, archivo);
-      return archivo;
+    type Imagen = { src: string; nombre: string };
+    const imagenesDe = (b: HTMLButtonElement): Imagen[] => JSON.parse(b.dataset.imagenes!);
+    const pedidas = new Map<string, Promise<File>>();
+    const preparar = ({ src, nombre }: Imagen) => {
+      let pedida = pedidas.get(src);
+      if (!pedida) {
+        pedida = (async () => {
+          const r = await fetch(src);
+          if (!r.ok) throw new Error(String(r.status));
+          const archivo = new File([await r.blob()], nombre, { type: 'image/jpeg' });
+          listas.set(src, archivo);
+          return archivo;
+        })();
+        pedida.catch(() => pedidas.delete(src)); // para poder reintentar
+        pedidas.set(src, pedida);
+      }
+      return pedida;
     };
-    const botones = [...caja.querySelectorAll<HTMLButtonElement>('button[data-imagen]')];
+    const botones = [...caja.querySelectorAll<HTMLButtonElement>('button[data-imagenes]')];
     if (comparte) {
       const io = new IntersectionObserver((e) => {
         if (!e.some((x) => x.isIntersecting)) return;
         io.disconnect();
-        botones.forEach((b) => preparar(b).catch(() => {}));
+        botones.flatMap(imagenesDe).forEach((i) => preparar(i).catch(() => {}));
       }, { rootMargin: '600px' });
       io.observe(caja);
     }
 
-    const compartir = async (archivo: File) => {
+    const compartir = async (archivos: File[]) => {
       const copiado = copiar(); // antes de abrir el menú
       try {
-        // Solo la imagen: si se manda también texto, Instagram no ofrece Historias
-        await navigator.share({ files: [archivo] });
+        // Solo las imágenes: si se manda también texto, Instagram no ofrece Historias
+        await navigator.share({ files: archivos });
         decir((await copiado) ? t.compartida : `${t.copiaFallo} ${url}`);
       } catch (e) {
         if ((e as Error).name === 'NotAllowedError') decir(t.otraVez);
@@ -89,18 +118,22 @@ const t = {
     };
 
     botones.forEach((b) => b.addEventListener('click', async () => {
-      const lista = listas.get(b.dataset.imagen!);
-      if (comparte && lista) return compartir(lista);
+      const imagenes = imagenesDe(b);
+      const lista = imagenes.map((i) => listas.get(i.src)).filter((f) => f !== undefined);
+      if (comparte && lista.length === imagenes.length) return compartir(lista);
       try {
         const copiado = comparte ? null : copiar();
-        const archivo = await preparar(b);
-        if (comparte) return compartir(archivo);
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(archivo);
-        a.download = archivo.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-        decir((await copiado) ? t.descargada : `${t.copiaFallo} ${url}`);
+        const archivos = await Promise.all(imagenes.map(preparar));
+        if (comparte) return compartir(archivos);
+        for (const [i, archivo] of archivos.entries()) {
+          if (i) await new Promise((r) => setTimeout(r, 300)); // el navegador ignora descargas simultáneas
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(archivo);
+          a.download = archivo.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+        }
+        decir((await copiado) ? (archivos.length > 1 ? t.descargadas : t.descargada) : `${t.copiaFallo} ${url}`);
       } catch { decir(t.error); }
     }));
     caja.querySelector('[data-copiar]')!.addEventListener('click', async () => {

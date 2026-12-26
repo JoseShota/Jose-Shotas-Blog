@@ -69,6 +69,8 @@ Toda reseña lleva su traducción. El español va en `src/content/cine/<slug>.md
 
 Cada reseña genera sola tres imágenes al construir el sitio: historia, publicación y vista previa del enlace. La plantilla está en `src/lib/tarjeta.ts` y los botones en `src/components/Compartir.astro`. No hay que subir nada a mano; si cambias la plantilla, revisa títulos cortos y largos, con póster y sin póster.
 
+También se genera la reseña completa en historias de Instagram, con estilo editorial (`src/lib/resena.ts`). Si el texto es largo se reparte en varias, y los spoilers van en páginas aparte con su aviso. Lo primero es que el texto se lea completo.
+
 ## Antes de publicar
 
 1. Trae lo último de `main`: Jose también edita desde `/keystatic`.
