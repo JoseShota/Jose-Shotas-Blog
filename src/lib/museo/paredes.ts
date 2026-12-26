@@ -6,13 +6,13 @@
 export type Medidas = {
   mitad: number; piso: number; techo: number; inicio: number; fin: number; // la caja del pasillo
   primera: number; paso: number; piezas: number; // dónde cuelga cada pieza
-  marcos: [Marco, Marco]; // video y foto
+  dx: number; // del centro de la pieza al de su marco
 };
-/** El marco dentro de la pieza, y la separación entre sus dos lámparas. */
-export type Marco = { dx: number; y: number; w: number; h: number; lampara: number };
+/** El marco de una pieza: su altura en la pared, su tamaño y la separación entre sus dos lámparas. */
+export type Marco = { y: number; w: number; h: number; lampara: number };
 export type Camara = { x: number; y: number; d: number; yaw: number };
 export type Vista = { w: number; h: number; cx: number; cy: number; foco: number };
-const MAX_COLORES = 32; // las que alcanzan a verse, y de sobra
+const CUPO = 32; // piezas que las paredes conocen a la vez: las que alcanzan a verse, y de sobra
 
 const VERT = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -24,9 +24,9 @@ uniform vec4 uCam;     // x, y, d, yaw
 uniform vec4 uCaja;    // mitad, piso, techo, fin
 uniform float uInicio;
 uniform vec3 uPiezas;  // primera, paso, cuántas
-uniform vec4 uMarco[2]; // video y foto: dx, y, medio ancho, medio alto
-uniform vec2 uLampara; // video y foto: separación de lámparas
-uniform vec4 uColor[${MAX_COLORES}]; // color, y 0 = video, 1 = foto
+uniform float uDx;     // del centro de la pieza al de su marco
+uniform vec4 uMarco[${CUPO}]; // y, medio ancho, medio alto, separación de lámparas
+uniform vec3 uColor[${CUPO}];
 out vec4 salida;
 
 const vec3 TEAL = vec3(0.137, 0.565, 0.620);
@@ -52,7 +52,7 @@ float foco(vec3 p, float lado, float d) {
   return cono * 0.62 * (122500.0 + uCaja.z * uCaja.z) / (r * r + 60000.0);
 }
 
-vec4 de(float i) { return uColor[int(i) % ${MAX_COLORES}]; }
+int de(float i) { return int(i) % ${CUPO}; }
 
 vec3 pared(vec3 p, float lado) {
   float i = pieza(lado, p.z);
@@ -60,16 +60,16 @@ vec3 pared(vec3 p, float lado) {
   // un poco más clara arriba del zócalo, para que no se sienta plana
   c *= 1.0 + 0.25 * smoothstep(uCaja.y, uCaja.z, p.y);
   if (i >= 0.0) {
-    vec4 col = de(i);
-    vec4 marco = uMarco[int(col.a)];
-    float d0 = uPiezas.x + i * uPiezas.y, sep = uLampara[int(col.a)];
-    c += 0.185 * (foco(p, lado, d0 + sep) + foco(p, lado, d0 - sep)) * LUZ;
-    vec2 q = vec2(p.z - d0 - lado * marco.x, p.y - marco.y);
+    vec3 col = uColor[de(i)];
+    vec4 marco = uMarco[de(i)];
+    float d0 = uPiezas.x + i * uPiezas.y;
+    c += 0.185 * (foco(p, lado, d0 + marco.w) + foco(p, lado, d0 - marco.w)) * LUZ;
+    vec2 q = vec2(p.z - d0 - lado * uDx, p.y - marco.x);
     // sombra del marco sobre la pared
-    c *= mix(0.32, 1.0, smoothstep(-20.0, 62.0, caja(q - vec2(0.0, 26.0), marco.zw)));
+    c *= mix(0.32, 1.0, smoothstep(-20.0, 62.0, caja(q - vec2(0.0, 26.0), marco.yz)));
     // la pantalla tiñe la pared a su alrededor
-    float m = caja(q, marco.zw);
-    c = m < 0.0 ? col.rgb * 0.85 : c + col.rgb * 0.20 * exp(-m / 95.0);
+    float m = caja(q, marco.yz);
+    c = m < 0.0 ? col * 0.85 : c + col * 0.20 * exp(-m / 95.0);
   }
   return c;
 }
@@ -78,11 +78,10 @@ vec3 pared(vec3 p, float lado) {
 vec3 reflejo(vec3 p, float lado, float borroso) {
   float i = pieza(lado, p.z);
   if (i < 0.0) return vec3(0.09);
-  vec4 col = de(i);
-  vec4 marco = uMarco[int(col.a)];
+  vec4 marco = uMarco[de(i)];
   float d = p.z - uPiezas.x - i * uPiezas.y;
   vec3 c = vec3(0.09) + 0.10 * LUZ * exp(-d * d / 160000.0);
-  return mix(c, col.rgb * 0.85, smoothstep(borroso, -borroso, caja(vec2(d - lado * marco.x, p.y - marco.y), marco.zw)));
+  return mix(c, uColor[de(i)] * 0.85, smoothstep(borroso, -borroso, caja(vec2(d - lado * uDx, p.y - marco.x), marco.yz)));
 }
 
 void main() {
@@ -112,7 +111,7 @@ void main() {
     float i = pieza(lado, p.z);
     if (i >= 0.0) {
       vec2 q = vec2((uCaja.x - abs(p.x)) / 330.0, (p.z - uPiezas.x - i * uPiezas.y) / 520.0);
-      c += (0.050 * LUZ + de(i).rgb * 0.05) * exp(-dot(q, q) * 1.6);
+      c += (0.050 * LUZ + uColor[de(i)] * 0.05) * exp(-dot(q, q) * 1.6);
     }
     // reflejo pulido de las paredes
     vec3 rd = vec3(dir.x, -dir.y, dir.z);
@@ -134,7 +133,7 @@ void main() {
     c += vec3(0.10) * raya(riel, 5.0, fw.x);
     float i = pieza(lado, p.z);
     if (i >= 0.0) {
-      float z = abs(p.z - uPiezas.x - i * uPiezas.y) - uLampara[int(de(i).a)];
+      float z = abs(p.z - uPiezas.x - i * uPiezas.y) - uMarco[de(i)].w;
       float r2 = riel * riel + z * z;
       c += LUZ * (0.85 * smoothstep(20.0 + fw.x, 14.0, sqrt(r2)) + 0.20 * exp(-r2 / 5200.0));
     }
@@ -169,7 +168,7 @@ void main() {
 
 /** Devuelve null si el navegador no tiene WebGL2. */
 export function crearParedes(canvas: HTMLCanvasElement) {
-  const colores = new Float32Array(MAX_COLORES * 4);
+  const colores = new Float32Array(CUPO * 3), marcos = new Float32Array(CUPO * 4);
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
@@ -188,10 +187,11 @@ export function crearParedes(canvas: HTMLCanvasElement) {
     gl.useProgram(prog);
     gl.bindVertexArray(gl.createVertexArray());
     u = {};
-    for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uCam', 'uCaja', 'uInicio', 'uPiezas', 'uMarco', 'uLampara', 'uColor']) {
+    for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uCam', 'uCaja', 'uInicio', 'uPiezas', 'uDx', 'uMarco', 'uColor']) {
       u[n] = gl.getUniformLocation(prog, n);
     }
-    gl.uniform4fv(u.uColor, colores);
+    gl.uniform3fv(u.uColor, colores);
+    gl.uniform4fv(u.uMarco, marcos);
     if (medidas) ajustar(...medidas);
     return true;
   };
@@ -209,8 +209,7 @@ export function crearParedes(canvas: HTMLCanvasElement) {
     gl.uniform4f(u.uCaja, m.mitad, m.piso, m.techo, m.fin);
     gl.uniform1f(u.uInicio, m.inicio);
     gl.uniform3f(u.uPiezas, m.primera, m.paso, m.piezas);
-    gl.uniform4fv(u.uMarco, m.marcos.flatMap((x) => [x.dx, x.y, x.w / 2, x.h / 2]));
-    gl.uniform2f(u.uLampara, m.marcos[0].lampara, m.marcos[1].lampara);
+    gl.uniform1f(u.uDx, m.dx);
     if (camara) dibujar(camara); // cambiar de tamaño borra el lienzo
   };
   const dibujar = (cam: Camara) => {
@@ -227,12 +226,15 @@ export function crearParedes(canvas: HTMLCanvasElement) {
   return {
     ajustar,
     dibujar,
-    /** El color de las piezas cercanas, para su halo y su reflejo. Cada una ocupa siempre el mismo lugar (su número módulo MAX_COLORES). */
-    colorear(desde: number, lista: { color: [number, number, number]; foto: boolean }[]) {
-      lista.forEach(({ color, foto }, j) => {
-        if (desde + j >= 0) colores.set([...color, foto ? 1 : 0], ((desde + j) % MAX_COLORES) * 4);
-      });
-      gl.uniform4fv(u.uColor, colores);
+    /** El marco y el color de una pieza, para su luz, su halo y su reflejo. Cada una ocupa siempre el mismo lugar (su número módulo CUPO). */
+    vestir(i: number, { y, w, h, lampara }: Marco, color: [number, number, number]) {
+      colores.set(color, (i % CUPO) * 3);
+      marcos.set([y, w / 2, h / 2, lampara], (i % CUPO) * 4);
+    },
+    /** Manda a la tarjeta de video lo que se vistió. */
+    estrenar() {
+      gl.uniform3fv(u.uColor, colores);
+      gl.uniform4fv(u.uMarco, marcos);
     },
     /** Cuántos milisegundos le cuesta un cuadro a esta tarjeta de video. */
     cronometrar(cam: Camara) {
