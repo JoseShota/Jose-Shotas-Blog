@@ -45,7 +45,7 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 **Instagram:** su cuenta es @eljosepromedio. La tarea `.github/workflows/instagram.yml` trae cuatro veces al día todas sus publicaciones, porque quiere la galería completa; las que él borra de Instagram se quitan. No edites a mano `src/content/instagram/` ni `public/instagram/`: los escribe la tarea.
 
 - Necesita una cuenta de Creador o Empresa y el permiso guardado en GitHub como secreto `INSTAGRAM_TOKEN`. Ese permiso nunca va en el repositorio ni en el chat.
-- El permiso sale de una app de Meta con el caso de uso de Instagram ("Unified login", el único que Meta da a las apps nuevas). La página de la app dice si vence y cuándo. Si la tarea falla por permiso vencido, Jose genera uno nuevo y reemplaza el secreto.
+- El permiso sale de una app de Meta con el caso de uso de Instagram ("Unified login", el único que Meta da a las apps nuevas). Ese permiso no caduca. Si la tarea falla porque Jose lo quitó o cambió algo en Meta, genera uno nuevo y reemplaza el secreto.
 - GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios; se vuelve a encender en la pestaña Actions.
 
 ## Cinemateca (películas)
