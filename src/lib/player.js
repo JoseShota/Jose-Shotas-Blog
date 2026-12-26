@@ -69,11 +69,11 @@ function createPlayer() {
   let directo = null;
   let sala = null; // { audio, ctx, eco } una vez creada
   let enSala = false;
-  let lugar = { lejos: 0, mirada: 0 };
+  let lugar = { lejos: 0, mirada: 0, largo: 1 };
 
   const urlPara = (a, track) => (a === sala?.audio ? ecoUrl(track.src) : mediaUrl(track.src));
   // Si la sala de sonido no se puede usar, al menos la música se aleja
-  const volumenPara = (a) => state.volume * (enSala && a === directo ? 1 / (1 + lugar.lejos * 0.45) : 1);
+  const volumenPara = (a) => state.volume * (enSala && a === directo ? 1 / (1 + lugar.lejos / Math.max(2, lugar.largo / 6)) : 1);
 
   function getAudio() {
     if (!audio) audio = directo = crearAudio();
@@ -156,7 +156,7 @@ function createPlayer() {
       }
       await Promise.race([sala.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
       if (sala.ctx.state !== 'running' || !enSala) return;
-      sala.eco.mover(lugar.lejos, lugar.mirada, 0);
+      sala.eco.mover(lugar.lejos, lugar.mirada, lugar.largo, 0);
       await pasarA(sala.audio);
       if (!enSala) await salirDeSala();
     })().catch(() => {}).finally(() => { intento = null; });
@@ -166,9 +166,9 @@ function createPlayer() {
   /** Vuelve al sonido normal. */
   async function salirDeSala(fallo = false) {
     enSala = fallo;
-    if (!fallo) lugar = { lejos: 0, mirada: 0 };
+    if (!fallo) lugar = { lejos: 0, mirada: 0, largo: 1 };
     if (sala && audio === sala.audio) {
-      sala.eco.mover(lugar.lejos, lugar.mirada);
+      sala.eco.mover(lugar.lejos, lugar.mirada, lugar.largo);
       if (fallo) { audio = directo ||= crearAudio(); load(state.collectionId, state.index, { autoplay: state.isPlaying || state.isLoading, startAt: state.time }); }
       else await pasarA(directo ||= crearAudio());
     }
@@ -181,11 +181,11 @@ function createPlayer() {
     get listo() { return !!sala && audio === sala.audio; },
     entrar() { if (!sala?.rota && !this.listo) entrarASala(); else enSala = true; },
     salir() { return salirDeSala(); },
-    /** lejos: piezas desde la entrada. mirada: -1 izquierda, 0 al frente, 1 derecha. */
-    mover(lejos, mirada) {
+    /** lejos: piezas desde la entrada. mirada: -1 izquierda, 0 al frente, 1 derecha. largo: piezas de todo el pasillo. */
+    mover(lejos, mirada, largo) {
       if (Math.abs(lejos - lugar.lejos) + Math.abs(mirada - lugar.mirada) < 0.04) return; // no se oiría
-      lugar = { lejos, mirada };
-      if (this.listo) sala.eco.mover(lejos, mirada);
+      lugar = { lejos, mirada, largo };
+      if (this.listo) sala.eco.mover(lejos, mirada, largo);
       else if (directo) directo.volume = volumenPara(directo);
     },
   };

@@ -344,7 +344,7 @@ export default config({
       schema: {
         titulo: fields.slug({ name: { label: 'Título' } }),
         youtube: fields.text({ label: 'Enlace o ID de YouTube' }),
-        orden: fields.integer({ label: 'Orden', defaultValue: 1 }),
+        orden: fields.integer({ label: 'Orden', description: 'El número más alto sale primero.', defaultValue: 1 }),
         descripcion: fields.text({ label: 'Descripción', multiline: true }),
         descripcionEn: fields.text({ label: 'Descripción en inglés (opcional)', multiline: true }),
       },
