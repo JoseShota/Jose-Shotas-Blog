@@ -1,4 +1,4 @@
-// Trae las últimas publicaciones de Instagram al Museo.
+// Trae todas las publicaciones de Instagram al Museo.
 // La corre sola la tarea .github/workflows/instagram.yml; no hace falta correrla a mano.
 //
 //   INSTAGRAM_TOKEN   permiso de la cuenta (secreto de GitHub). Solo puede leer.
@@ -8,8 +8,9 @@
 //   EAA…  el de las apps nuevas ("Unified login"). No se renueva desde aquí.
 //   IG…   el de las apps anteriores. Dura 60 días y se renueva en cada corrida.
 //
-// Cada publicación queda como un archivo del sitio, con sus fotos; las que se
-// borran de Instagram, o ya no están entre las últimas, se quitan.
+// Cada publicación queda como un archivo del sitio, con sus fotos listas para la web
+// (así no hay que procesarlas cada vez que se construye). Solo se bajan las nuevas,
+// y las que se borran de Instagram se quitan.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -19,10 +20,9 @@ import { colorDominante } from '../src/lib/color.mjs';
 
 const CUENTA = 'eljosepromedio';
 const VERSION = 'v26.0';
-const CUANTAS = 12; // más alargan el pasillo y lo hacen pesado
 const FOTOS_POR_ALBUM = 10;
 const TEXTOS = 'src/content/instagram';
-const FOTOS = 'src/assets/instagram';
+const FOTOS = 'public/instagram';
 const guardado = process.env.TOKEN_RENOVADO;
 
 const original = process.env.INSTAGRAM_TOKEN?.trim();
@@ -94,11 +94,20 @@ if (anterior && guardado) {
 }
 
 const CAMPOS = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
-const lista = (fields) => pedir(`/${VERSION}/${cuenta}/media`, { fields, limit: String(CUANTAS) });
-const { data } = await lista(`${CAMPOS},alt_text`).catch(() => lista(CAMPOS));
+const pagina = (fields, after) => pedir(`/${VERSION}/${cuenta}/media`, { fields, limit: '25', ...(after && { after }) });
+const data = [];
+let campos = `${CAMPOS},alt_text`, sigue;
+do {
+  const hoja = await pagina(campos, sigue).catch((e) => {
+    if (data.length || campos === CAMPOS) throw e;
+    return pagina((campos = CAMPOS)); // no todas las cuentas dan el texto alternativo
+  });
+  data.push(...(hoja.data ?? []));
+  sigue = hoja.paging?.next && hoja.paging.cursors?.after;
+} while (sigue);
 
 const imagenDe = (m) => (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url);
-const publicaciones = (data ?? []).slice(0, CUANTAS).map((m) => ({
+const publicaciones = [...new Map(data.map((m) => [m.id, m])).values()].map((m) => ({
   id: m.id,
   tipo: m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'foto',
   fecha: m.timestamp,
@@ -115,23 +124,38 @@ if (!publicaciones.length) {
 
 await mkdir(TEXTOS, { recursive: true });
 let nuevas = 0;
-for (const p of publicaciones) {
-  const archivo = join(TEXTOS, `${p.id}.yaml`), carpeta = join(FOTOS, p.id);
+const fallas = [];
+
+/** Baja las fotos de una publicación. Devuelve su color y el tamaño de cada foto. */
+async function bajar(p) {
+  const webp = (foto, w, h, quality) => sharp(foto).rotate().resize(w, h, { fit: 'inside', withoutEnlargement: true }).webp({ quality }).toBuffer({ resolveWithObject: true });
+  const originales = [];
+  for (const url of p.urls) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) throw new ErrorDeInstagram(`una foto respondió ${r.status}`);
+    originales.push(Buffer.from(await r.arrayBuffer()));
+  }
+  const mini = (await webp(originales[0], 720, 960, 76)).data;
+  const color = await colorDominante(mini);
+  const carpeta = join(FOTOS, p.id), fotos = [];
+  await rm(carpeta, { recursive: true, force: true });
+  await mkdir(carpeta, { recursive: true });
+  await writeFile(join(carpeta, 'mini.webp'), mini);
+  for (const original of originales) {
+    const { data, info } = await webp(original, 1080, 1440, 80);
+    fotos.push([info.width, info.height]);
+    await writeFile(join(carpeta, `${fotos.length}.webp`), data);
+  }
+  return { color: JSON.stringify(color), fotos: JSON.stringify(fotos) };
+}
+
+async function guardar(p) {
+  const archivo = join(TEXTOS, `${p.id}.yaml`);
   const actual = existsSync(archivo) ? await readFile(archivo, 'utf8') : '';
-  // las fotos de una publicación no cambian: solo se bajan la primera vez
-  let color = actual.match(/^color: (.+)$/m)?.[1];
-  let n = existsSync(carpeta) ? (await readdir(carpeta)).length : 0;
-  if (!color || n !== p.urls.length) {
-    await rm(carpeta, { recursive: true, force: true });
-    await mkdir(carpeta, { recursive: true });
-    n = 0;
-    for (const url of p.urls) {
-      const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-      if (!r.ok) throw new ErrorDeInstagram(`No se pudo bajar una foto de ${p.enlace} (${r.status})`);
-      const foto = await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(1440, 1800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
-      await writeFile(join(carpeta, `${++n}.jpg`), foto);
-      if (n === 1) color = JSON.stringify(await colorDominante(foto));
-    }
+  // las fotos de una publicación no cambian: solo se bajan la primera vez, o si le quitaron alguna al álbum
+  let color = actual.match(/^color: (.+)$/m)?.[1], fotos = actual.match(/^fotos: (.+)$/m)?.[1];
+  if (!color || !fotos || JSON.parse(fotos).length !== p.urls.length || !existsSync(join(FOTOS, p.id, 'mini.webp'))) {
+    ({ color, fotos } = await bajar(p));
     nuevas++;
   }
   const texto = [
@@ -142,12 +166,18 @@ for (const p of publicaciones) {
     `texto: ${JSON.stringify(p.texto)}`,
     `alt: ${JSON.stringify(p.alt)}`,
     `color: ${color}`,
-    'imagenes:',
-    ...Array.from({ length: n }, (_, i) => `  - ../../assets/instagram/${p.id}/${i + 1}.jpg`),
+    `fotos: ${fotos}`,
     '',
   ].join('\n');
   if (texto !== actual) await writeFile(archivo, texto);
 }
+const cola = publicaciones.values();
+await Promise.all(Array.from({ length: 4 }, async () => {
+  // si una publicación falla, las demás siguen; esa se intenta otra vez en la próxima corrida
+  for (const p of cola) await guardar(p).catch((e) => fallas.push(`${p.enlace}: ${e.message}`));
+}));
+for (const f of fallas) console.log(`::warning::No se pudo traer ${f}`);
+if (fallas.length === publicaciones.length) throw new ErrorDeInstagram('No se pudo traer ninguna publicación.');
 
 const vigentes = new Set(publicaciones.map((p) => p.id));
 for (const f of await readdir(TEXTOS)) {
@@ -156,4 +186,4 @@ for (const f of await readdir(TEXTOS)) {
   await rm(join(TEXTOS, f));
   await rm(join(FOTOS, id), { recursive: true, force: true });
 }
-console.log(`@${username}: ${publicaciones.length} publicaciones en el Museo, ${nuevas} nuevas.`);
+console.log(`@${username}: ${publicaciones.length - fallas.length} publicaciones en el Museo, ${nuevas} nuevas.`);

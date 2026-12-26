@@ -6,7 +6,6 @@ import VideoDeck from '../components/VideoDeck.jsx';
 import { getCollection } from 'astro:content';
 import { youtubeId, colorDeMiniatura } from '../lib/youtube';
 import type { Color, Pieza } from '../lib/museo/pieza';
-import { getImage } from 'astro:assets';
 import { SECTIONS, formatDate, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang }
@@ -53,34 +52,34 @@ const colores = await Promise.all(videos.map((v) => colorDeMiniatura(v.id)));
 
 // Las publicaciones de Instagram las trae la tarea automática (scripts/instagram.mjs)
 const publicaciones = (await getCollection('instagram')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
-const web = async (src: ImageMetadata, width: number) => {
-  const { src: url, attributes } = await getImage({ src, width: Math.min(width, src.width), format: 'webp' });
-  return { src: url, w: Number(attributes.width), h: Number(attributes.height) };
-};
-const fotos: Suelta[] = await Promise.all(publicaciones.map(async ({ id, data }) => ({
+const fotos: Suelta[] = publicaciones.map(({ id, data }) => ({
   tipo: 'foto' as const,
   formato: data.tipo,
   id,
   titulo: formatDate(data.fecha, lang, { month: 'long', timeZone: 'America/Cancun' }),
   texto: data.texto,
   idioma: 'es' as const,
-  imagen: (await web(data.imagenes[0], 720)).src,
-  imagenes: await Promise.all(data.imagenes.map((x) => web(x, 1440))),
+  imagen: `/instagram/${id}/mini.webp`,
+  imagenes: data.fotos.map(([w, h], i) => ({ src: `/instagram/${id}/${i + 1}.webp`, w, h })),
   alt: data.alt,
   enlace: data.enlace,
-})));
+}));
 
-// Todo cuelga en el mismo pasillo: las publicaciones, de la más nueva a la más vieja,
-// se reparten parejo entre los videos, que conservan su orden
+// Todo cuelga en el mismo pasillo. Los videos, en su orden, van entre las publicaciones más
+// nuevas, uno cada dos cuando mucho; las demás siguen hasta el fondo, de la más nueva a la más vieja
+const entre = Math.min(fotos.length / videos.length, 2);
 const colgadas = [
-  ...videos.map((pieza, i) => ({ pieza, color: colores[i] as Color | null, lugar: i / videos.length })),
-  ...fotos.map((pieza, i) => ({ pieza, color: publicaciones[i].data.color as Color, lugar: (i + 0.5) / fotos.length })),
+  ...videos.map((pieza, i) => ({ pieza, color: colores[i] as Color | null, lugar: i * entre })),
+  ...fotos.map((pieza, i) => ({ pieza, color: publicaciones[i].data.color as Color, lugar: i + 0.5 })),
 ].sort((a, b) => a.lugar - b.lugar);
 const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }));
+// la sala, el mazo y la ventana leen la misma lista
+const datos = JSON.stringify({ piezas, colores: colgadas.map((x) => x.color) }).replaceAll('<', '\\u003c');
 ---
 
 <BaseLayout title={SECTIONS.videos[lang]} lang={lang} section="videos" description={copy.description} fullWidth={true}>
   <div class="museo" data-museo data-vista="sala">
+    <script is:inline type="application/json" data-piezas set:html={datos}></script>
     {/* Quien pide menos movimiento entra al mazo; la última elección se recuerda */}
     <script is:inline data-astro-rerun>
       (() => {
@@ -99,14 +98,14 @@ const piezas: Pieza[] = colgadas.map(({ pieza }, i) => ({ ...pieza, n: i + 1 }))
       <button class="chip" type="button" data-musica aria-pressed="false">♪ {copy.music}</button>
     </div>
 
-    <div class="vista-sala"><VideoHall piezas={piezas} colores={colgadas.map((x) => x.color)} lang={lang} /></div>
+    <div class="vista-sala"><VideoHall piezas={piezas} lang={lang} /></div>
 
     <div class="vista-mazo">
       <div class="deck-header">
         <h2>{copy.deck}</h2>
         <p>{copy.swipe}</p>
       </div>
-      <VideoDeck client:load piezas={piezas} lang={lang} />
+      <VideoDeck client:load primeras={piezas.slice(0, 3)} total={piezas.length} lang={lang} />
     </div>
   </div>
   <VideoDialog lang={lang} />
