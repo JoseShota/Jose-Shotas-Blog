@@ -97,7 +97,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   document.addEventListener('astro:page-load', () => {
     const hall = document.querySelector<HTMLElement>('[data-hall]');
     if (!hall) return;
-    const cerrar = iniciarSala(hall, (lejos, mirada) => player.enMuseo.mover(lejos, mirada));
+    const cerrar = iniciarSala(hall, player.enMuseo.mover.bind(player.enMuseo));
 
     // La música suena desde la entrada (src/lib/museo/eco.ts). Se prepara cuando hay algo sonando;
     // si el navegador pide un gesto antes, lo intenta de nuevo con el siguiente clic o tecla.
