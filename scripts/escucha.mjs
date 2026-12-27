@@ -4,16 +4,17 @@
 // Jose registra su música en Last.fm. Desde diciembre de 2026 Last.fm solo deja leer
 // los datos con una cuenta Pro, así que se leen de ListenBrainz, que es libre y copia
 // solo todo lo que llega a su Last.fm. No hace falta ninguna clave.
+// Lo que pone en YouTube desde la tele no llega ahí: se suma de src/data/tele.json (scripts/tele.mjs).
 //
 // Escribe src/data/escucha.json, src/data/anuario/<año>.json y las portadas en public/escucha/.
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fichas, portada, traer } from './escucha/fuentes.mjs';
-import { diaDe, ordenarCrudas } from './escucha/limpiar.mjs';
+import { diaDe, ordenarCrudas, sinRegistro } from './escucha/limpiar.mjs';
 import { medir, periodos, resumir } from './escucha/diario.mjs';
 import { anuario } from './escucha/anuario.mjs';
 
-const DATOS = 'src/data/escucha.json', ANUARIOS = 'src/data/anuario', PORTADAS = 'public/escucha';
+const DATOS = 'src/data/escucha.json', ANUARIOS = 'src/data/anuario', PORTADAS = 'public/escucha', TELE = 'src/data/tele.json';
 
 /** Le pone su `portada` a cada disco que la busca, y borra de la carpeta las que ya no se usan */
 async function ponerPortadas(discos, carpeta, lado) {
@@ -43,7 +44,10 @@ const anio = mes === '12' ? esteAnio : mes === '01' && dia <= '07' ? String(este
 const desde = [`${meses[0]}-01`, anio && `${anio}-01-01`].filter(Boolean).sort()[0];
 
 // un día de más, por la diferencia de horas; abajo se recorta exacto
-const crudas = await traer(Date.parse(`${desde}T00:00:00Z`) / 1000 - 86_400);
+const desdeSegundos = Date.parse(`${desde}T00:00:00Z`) / 1000 - 86_400;
+const registros = await traer(desdeSegundos);
+const tele = existsSync(TELE) ? JSON.parse(await readFile(TELE, 'utf8')).filter((l) => l.listened_at >= desdeSegundos) : [];
+const crudas = [...registros, ...sinRegistro(tele, registros)].sort((a, b) => b.listened_at - a.listened_at);
 const limpias = ordenarCrudas(crudas);
 if (!limpias.length) {
   console.log('ListenBrainz todavía no tiene música de esta cuenta. Dejo todo como está.');

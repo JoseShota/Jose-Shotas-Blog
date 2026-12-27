@@ -24,6 +24,37 @@ const COLABORAN = /\s*(?:,|\/|•|&|@|\s(?:x|y|and|with|feat\.?|ft\.?|featuring)
 const sinInvitados = (s) => s.split(/\s+(?:feat\.?|ft\.?|featuring)\s+/i)[0].trim(); // "Röyksopp feat. Jamie Irrepressible" → Röyksopp
 const palabras = (e) => new Set(limpio(`${e.artista} ${e.cancion}`).match(/[\p{L}\p{N}]+/gu));
 
+/** Las palabras del título, sin las de su artista ni lo que va entre paréntesis */
+function palabrasDelTitulo(titulo, artista) {
+  const de = (s) => limpio(s).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const suyas = new Set(de(artista)), corto = de(titulo.replace(/[([][^)\]]*[)\]]/g, ' '));
+  const quedan = corto.filter((p) => !suyas.has(p));
+  return new Set(quedan.length ? quedan : corto.length ? corto : de(titulo));
+}
+/**
+ * De lo visto en YouTube, lo que no llegó por Last.fm. Quita lo que ya está en `registros` con el
+ * mismo título y casi a la misma hora, y también si mientras sonaba se registró otra cosa: son las
+ * pistas de un disco completo, o algo que oía en otro lado. Todo viene como lo da ListenBrainz;
+ * `duration_played` es lo que duró puesto.
+ */
+export function sinRegistro(vistas, registros) {
+  const orden = registros.toSorted((a, b) => a.listened_at - b.listened_at);
+  let desde = 0;
+  return vistas.toSorted((a, b) => a.listened_at - b.listened_at).filter((v) => {
+    const { track_name: visto, additional_info: info } = v.track_metadata;
+    const dura = Math.min(info?.duration_played ?? 240, 240);
+    while (orden[desde]?.listened_at < v.listened_at - 600) desde++;
+    for (let i = desde; orden[i]?.listened_at <= v.listened_at + 600; i++) {
+      const pasaron = orden[i].listened_at - v.listened_at;
+      if (pasaron >= -3 && pasaron <= dura - 4) return false;
+      const { artist_name: artista, track_name: titulo } = orden[i].track_metadata;
+      const a = palabrasDelTitulo(titulo, artista), b = palabrasDelTitulo(visto, artista);
+      if ([...a].filter((p) => b.has(p)).length >= 0.6 * Math.min(a.size, b.size)) return false;
+    }
+    return true;
+  });
+}
+
 /** De la respuesta de ListenBrainz a lo que hace falta aquí */
 function leerEscucha({ listened_at, track_metadata: m }) {
   const info = m.additional_info ?? {}, ficha = m.mbid_mapping ?? {};
@@ -98,6 +129,8 @@ export function ordenarCrudas(crudas) {
       return [{ ...e, artista: conocido(primero), creditos: [conocido(primero), ...mas.filter((n) => conFicha.has(limpio(n))).map(conocido)] }];
     }
     const [, antes, despues] = e.cancion.match(/^(.+?)\s+[-–—]\s+(.+)$/) ?? [];
+    // al revés, con el artista al final: "The American Dawn — Her - The American Dawn"
+    if (antes && limpio(despues) === limpio(e.artista) && (conocido(antes) || conocido(despues))) return [{ ...e, ...nombre(conocido(despues) ?? despues), creditos: [conocido(despues) ?? despues], cancion: antes }];
     // "canal — Frank Ocean - Nights"
     if (antes && quienes(antes).length) return [{ ...e, ...nombre(conocido(antes) ?? antes), creditos: quienes(antes), cancion: despues }];
     // "Mi Compa el Chino x Cráneo — YUZU"

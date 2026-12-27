@@ -63,6 +63,7 @@ Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los úl
 - Se puede contar por reproducciones, por días distintos en que volvió a algo o por minutos. Los minutos son aproximados: salen de lo que dura cada grabación, o del tiempo hasta la siguiente.
 - Si repite una canción de verdad, cuenta cada vez. Solo se descarta el registro doble: la misma canción otra vez en menos de 30 segundos.
 - Lo que escucha en YouTube llega sucio: canciones registradas dos veces, noticias y nombres de canales. `ordenarCrudas()`, en `scripts/escucha/limpiar.mjs`, lo limpia: solo cuenta lo que tiene disco o ficha en MusicBrainz, o es de un artista que sí los tiene. Si algo sale mal atribuido, se corrige ahí, no en los datos.
+- Lo que pone en YouTube desde la tele no llega a Last.fm, porque ahí no hay nada que lo registre. Se agrega a mano: Jose descarga su historial en https://takeout.google.com (YouTube, solo "historial"), manda el archivo `historial de reproducciones.html` y se corre `node scripts/tele.mjs <archivo>`. Eso escribe `src/data/tele.json`, que la tarea de cada mañana suma sin contar dos veces lo que ya estaba. El historial completo es privado: nunca se guarda en el repositorio, ahí solo entra la música.
 - Si dejan de llegar canciones, revisa primero que su Last.fm siga conectado en https://listenbrainz.org/settings/music-services/details/ y que no tenga oculta su actividad reciente en Last.fm.
 - El diseño está en `src/components/Escucha.astro`.
 
