@@ -5,6 +5,7 @@
 import { pasillo } from './eco';
 
 const TASA = 44100, COLA = 2.6; // segundos que tarda en apagarse el eco de una pisada
+const DURA = 1.9;               // y los que se guardan: lo demás ya no se oye y pesa al sonar encimado
 const VARIAS = 3;               // pisadas distintas por pie, para que no suene a máquina
 const NIVEL = 0.36;
 
@@ -42,7 +43,7 @@ function pisada(ctx: BaseAudioContext) {
 
 /** Las pisadas ya con el eco del pasillo: primero las del pie izquierdo, luego las del derecho. */
 async function grabar() {
-  const cuantas = 2 * VARIAS, dura = Math.round(COLA * TASA);
+  const cuantas = 2 * VARIAS, dura = Math.round(DURA * TASA);
   const ctx = new OfflineAudioContext(2, cuantas * dura, TASA);
   const sala = ctx.createConvolver(), eco = ctx.createGain(), graves = ctx.createBiquadFilter();
   sala.buffer = pasillo(ctx, COLA);
@@ -69,8 +70,14 @@ async function grabar() {
   });
 }
 
-/** volumen: el del reproductor en este momento, de 0 a 1. */
-export function crearPasos(volumen: () => number) {
+type Audio = {
+  /** El volumen del reproductor en este momento, de 0 a 1. */
+  volumen(): number;
+  abrir(): AudioContext | null;
+  descansar(): void;
+};
+
+export function crearPasos(audio: Audio) {
   let ctx: AudioContext | null = null, pisadas: AudioBuffer[] = [], ultima = -1, dormir = 0, cerrado = false;
 
   // Se construyen cuando el navegador está libre; si no puede, el Museo se recorre en silencio
@@ -84,12 +91,12 @@ export function crearPasos(volumen: () => number) {
   return {
     /** El navegador solo deja sonar después de un toque o una tecla: aquí se le pide permiso. */
     permitir() {
-      if (!ctx && 'AudioContext' in window) ctx = new AudioContext();
+      ctx ??= audio.abrir();
       despertar();
     },
     despertar,
     pisar(pie: number, fuerza: number) {
-      const nivel = volumen();
+      const nivel = audio.volumen();
       if (ctx?.state !== 'running' || !pisadas.length || !nivel) return;
       let cual = Math.floor(Math.random() * VARIAS);
       if (cual === ultima) cual = (cual + 1) % VARIAS;
@@ -102,8 +109,8 @@ export function crearPasos(volumen: () => number) {
       s.start();
       // parado un rato, el audio se apaga para no gastar batería
       clearTimeout(dormir);
-      dormir = window.setTimeout(() => ctx?.suspend(), 1000 * COLA + 1500);
+      dormir = window.setTimeout(() => audio.descansar(), 1000 * DURA + 1500);
     },
-    cerrar() { cerrado = true; clearTimeout(dormir); ctx?.close(); ctx = null; },
+    cerrar() { cerrado = true; clearTimeout(dormir); ctx = null; },
   };
 }

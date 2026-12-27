@@ -67,7 +67,8 @@ function createPlayer() {
   // segundo <audio> conectado a la sala de sonido (src/lib/museo/eco.ts); fuera
   // de ahí se vuelve al directo, que es el que sigue sonando con el teléfono bloqueado.
   let directo = null;
-  let sala = null; // { audio, ctx, eco } una vez creada
+  let sala = null; // { audio, eco } una vez creada
+  let ctx = null;  // el audio del Museo: uno solo para la música y los pasos, dos a la vez se estorban en el teléfono
   let enSala = false;
   let lugar = { lejos: 0, mirada: 0, largo: 1 };
 
@@ -141,21 +142,27 @@ function createPlayer() {
     return true;
   }
 
+  const tactil = () => !matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function abrirAudio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    // en teléfono y tablet guarda más sonido por adelantado, para que no se corte si el procesador se ocupa
+    if (Ctx) ctx ||= new Ctx({ latencyHint: tactil() ? 0.18 : 'playback' });
+    return ctx;
+  }
+
   let intento = null;
   /** Entra a la sala de sonido. Sin un gesto del visitante el navegador puede negarse: se intenta otra vez con el siguiente. */
   function entrarASala() {
     enSala = true;
     intento ||= (async () => {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
+      if (!abrirAudio()) return;
       if (!sala) {
         const { crearEco } = await import('./museo/eco.ts');
-        const ctx = new Ctx({ latencyHint: 'playback' });
         const propio = crearAudio();
-        sala = { audio: propio, ctx, eco: crearEco(ctx, ctx.createMediaElementSource(propio), ctx.destination) };
+        sala = { audio: propio, eco: crearEco(ctx, ctx.createMediaElementSource(propio), ctx.destination, tactil()) };
       }
-      await Promise.race([sala.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
-      if (sala.ctx.state !== 'running' || !enSala) return;
+      await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+      if (ctx.state !== 'running' || !enSala) return;
       sala.eco.mover(lugar.lejos, lugar.mirada, lugar.largo, 0);
       await pasarA(sala.audio);
       if (!enSala) await salirDeSala();
@@ -174,16 +181,20 @@ function createPlayer() {
     }
     if (fallo && sala) sala.rota = true;
     if (directo) directo.volume = volumenPara(directo);
-    if (sala && audio !== sala.audio) sala.ctx.suspend();
+    if (!enMuseo.listo) ctx?.suspend();
   }
 
   const enMuseo = {
     get listo() { return !!sala && audio === sala.audio; },
     entrar() { if (!sala?.rota && !this.listo) entrarASala(); else enSala = true; },
     salir() { return salirDeSala(); },
+    /** Para los pasos: el mismo audio de la música. Hay que pedirlo desde un toque o una tecla. */
+    abrir: abrirAudio,
+    /** Si la música no lo está usando, el audio descansa. */
+    descansar() { if (!this.listo && !intento) ctx?.suspend(); },
     /** lejos: piezas desde la entrada. mirada: -1 izquierda, 0 al frente, 1 derecha. largo: piezas de todo el pasillo. */
     mover(lejos, mirada, largo) {
-      if (Math.abs(lejos - lugar.lejos) + Math.abs(mirada - lugar.mirada) < 0.04) return; // no se oiría
+      if (Math.abs(lejos - lugar.lejos) + Math.abs(mirada - lugar.mirada) < 0.12) return; // no se oiría, y moverlo cuesta
       lugar = { lejos, mirada, largo };
       if (this.listo) sala.eco.mover(lejos, mirada, largo);
       else if (directo) directo.volume = volumenPara(directo);

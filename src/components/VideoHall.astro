@@ -101,7 +101,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const hall = document.querySelector<HTMLElement>('[data-hall]');
     if (!hall) return;
     // los pasos obedecen al volumen y al silencio del reproductor
-    const pasos = crearPasos(() => { const { muted, volume } = player.getState(); return muted ? 0 : volume; });
+    const pasos = crearPasos({
+      volumen() { const { muted, volume } = player.getState(); return muted ? 0 : volume; },
+      abrir: () => player.enMuseo.abrir(),
+      descansar: () => player.enMuseo.descansar(),
+    });
     const cerrar = iniciarSala(hall, { alMover: player.enMuseo.mover.bind(player.enMuseo), alAndar: pasos.despertar, alPisar: pasos.pisar });
 
     // La música suena desde la entrada (src/lib/museo/eco.ts). Se prepara cuando hay algo sonando;
