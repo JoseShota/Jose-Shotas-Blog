@@ -7,7 +7,6 @@ export type Pieza = {
   tipo: 'video' | 'foto';
   id: string;
   n: number;
-  anio: number;
   titulo: string;
   texto: string;
   idioma: Lang;
