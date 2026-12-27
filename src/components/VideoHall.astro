@@ -3,6 +3,7 @@
 //   src/lib/museo/paredes.ts    dibuja paredes, piso, luz y reflejos
 //   src/lib/museo/recorrido.ts  mueve la cámara
 //   src/lib/museo/sala.ts       une todo: piezas, botones, teclado y dedo
+//   src/lib/museo/pasos.ts      el sonido de los pasos
 // Las piezas son HTML real (se leen, se enfocan y se tocan) colgado en la pared.
 import type { Lang } from '../lib/i18n';
 import type { Pieza } from '../lib/museo/pieza';
@@ -72,9 +73,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </div>
 
   <div class="hall-hud" role="group" aria-label={t.controls}>
-    <button type="button" class="hud-btn hud-prev" data-step="-1"><span class="hud-arrow" aria-hidden="true">←</span><span>{t.prev}</span></button>
+    <button type="button" class="hud-btn hud-prev is-off" data-step="-1"><span class="hud-arrow" aria-hidden="true">←</span><span>{t.prev}</span></button>
     <button type="button" class="hud-btn hud-main" data-principal>{t.enter}</button>
-    <button type="button" class="hud-btn hud-next" data-step="1"><span class="hud-arrow" aria-hidden="true">→</span><span>{t.next}</span></button>
+    <button type="button" class="hud-btn hud-next is-off" data-step="1"><span class="hud-arrow" aria-hidden="true">→</span><span>{t.next}</span></button>
   </div>
   <p class="sr-only" role="status" data-aviso></p>
 
@@ -83,22 +84,25 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import { iniciarSala } from '../lib/museo/sala';
+  import { crearPasos } from '../lib/museo/pasos';
   import { player } from '../lib/player.js';
   document.addEventListener('astro:page-load', () => {
     const hall = document.querySelector<HTMLElement>('[data-hall]');
     if (!hall) return;
-    const cerrar = iniciarSala(hall, player.enMuseo.mover.bind(player.enMuseo));
+    // los pasos obedecen al volumen y al silencio del reproductor
+    const pasos = crearPasos(() => { const { muted, volume } = player.getState(); return muted ? 0 : volume; });
+    const cerrar = iniciarSala(hall, { alMover: player.enMuseo.mover.bind(player.enMuseo), alAndar: pasos.despertar, alPisar: pasos.pisar });
 
     // La música suena desde la entrada (src/lib/museo/eco.ts). Se prepara cuando hay algo sonando;
     // si el navegador pide un gesto antes, lo intenta de nuevo con el siguiente clic o tecla.
     const ctl = new AbortController();
     const entrar = () => { if (player.getState().isPlaying) player.enMuseo.entrar(); };
-    for (const ev of ['pointerup', 'keydown']) window.addEventListener(ev, entrar, { signal: ctl.signal, passive: true });
+    for (const ev of ['pointerup', 'keydown']) window.addEventListener(ev, () => { entrar(); pasos.permitir(); }, { signal: ctl.signal, passive: true });
     let sonaba = false;
     const dejar = player.subscribe(({ isPlaying }: { isPlaying: boolean }) => { if (isPlaying && !sonaba) entrar(); sonaba = isPlaying; });
     entrar();
 
-    document.addEventListener('astro:before-swap', () => { cerrar(); ctl.abort(); dejar(); player.enMuseo.salir(); }, { once: true });
+    document.addEventListener('astro:before-swap', () => { cerrar(); pasos.cerrar(); ctl.abort(); dejar(); player.enMuseo.salir(); }, { once: true });
   });
 </script>
 
@@ -184,14 +188,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .hud-btn:active { background: var(--color-highlight); color: #000; }
   @media (hover: hover) { .hud-btn:hover { border-color: #4fc3d2; color: #4fc3d2; } }
   .hud-btn:focus-visible { outline: 3px dashed #4fc3d2; outline-offset: 3px; }
-  .hud-btn.is-off, .is-a-pie .hud-prev, .is-a-pie .hud-next { opacity: 0; visibility: hidden; }
+  .hud-btn.is-off { opacity: 0; visibility: hidden; }
+  /* Caminando, la pantalla queda limpia. Solo se vuelven transparentes: siguen respondiendo a un toque y no pierden el foco */
+  .hall:not(.en-camino) .hud-btn:not(.is-off) { transition-delay: 0s, 0s, 0s, 0.2s, 0.2s; } /* regresan ya que te detuviste */
+  .en-camino .hud-btn:not(.en-uso) { opacity: 0; }
   .hud-main { background: var(--color-highlight); border-color: var(--color-highlight); color: #000; font-weight: bold; }
   .hud-main:active { background: #fff; }
   @media (hover: hover) { .hud-main:hover { background: #2bb0c0; border-color: #2bb0c0; color: #000; } }
   .hud-arrow { font-size: 1.25rem; line-height: 1; }
 
-  .hall-out { position: absolute; left: 1rem; top: calc(1rem + env(safe-area-inset-top)); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
-  .hall.is-inside .hall-out { opacity: 1; visibility: visible; }
+  .hall-out { position: absolute; left: 1rem; top: calc(1rem + env(safe-area-inset-top)); opacity: 0; visibility: hidden; }
+  .hall.is-inside .hall-out { visibility: visible; }
+  .hall.is-inside:not(.en-camino) .hall-out { opacity: 1; }
 
   .hall-hud {
     position: fixed; z-index: 4; left: 50%; bottom: var(--abajo); transform: translateX(-50%);
