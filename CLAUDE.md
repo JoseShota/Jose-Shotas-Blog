@@ -24,7 +24,7 @@ Cada entrada es un archivo en `src/content/<carpeta>/<slug>.mdoc`. Los campos ex
 | Biblioteca | `libros` | Lo que lee y leyó | Avance en %, fechas, calificación al terminar, citas con página |
 | Estudio | `estudio` | Su plan de aprendizaje | Tema, área, avance en %, recursos |
 | Recomendaciones | `recomendaciones` | Música, cine, libros, lugares, sitios, objetos | Por qué lo recomienda |
-| Curaduría | `curaduria` (YAML) | Colecciones de música | Por qué está cada canción |
+| Curaduría | `curaduria` (YAML) | Colecciones de música y, debajo, su diario de escucha | Por qué está cada canción |
 | Museo | `museo` (YAML) | Videos. El más reciente lleva el `orden` más alto y sale primero | Enlace de YouTube |
 | Lobby y Sobre | `ajustes`, `sobre` | Bienvenida y presentación | |
 
@@ -47,6 +47,25 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 - Necesita una cuenta de Creador o Empresa y el permiso guardado en GitHub como secreto `INSTAGRAM_TOKEN`. Ese permiso nunca va en el repositorio ni en el chat.
 - El permiso sale de una app de Meta con el caso de uso de Instagram ("Unified login", el único que Meta da a las apps nuevas). Ese permiso no caduca. Si la tarea falla porque Jose lo quitó o cambió algo en Meta, genera uno nuevo y reemplaza el secreto.
 - GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios; se vuelve a encender en la pestaña Actions.
+
+## Diario de escucha (Last.fm)
+
+Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los últimos 30 días y los últimos 12 meses. El Lobby muestra su última canción en `ÚLTIMA_ESCUCHA`; `SONANDO` es otra cosa: lo que el visitante pone en el reproductor.
+
+- Jose registra su música en Last.fm (`Jose_Shota`). Desde el 1 de diciembre de 2026, Last.fm pide una cuenta Pro para leer datos desde otra página y no permite usar sus portadas. Por eso eligió leerlos de ListenBrainz, que es gratis y copia solo lo que llega a su Last.fm. No hace falta ninguna clave. Su usuario ahí es `joseshota`.
+- La tarea `.github/workflows/escucha.yml` corre cada mañana `scripts/escucha.mjs`, que escribe `src/data/escucha.json`, `src/data/anuario/` y `public/escucha/`. No los edites a mano. Si esos archivos no existen, el sitio no muestra nada de esto.
+- Se puede contar por reproducciones, por días distintos en que volvió a algo o por minutos. Los minutos son aproximados: salen de lo que dura cada grabación, o del tiempo hasta la siguiente.
+- Si repite una canción de verdad, cuenta cada vez. Solo se descarta el registro doble: la misma canción otra vez en menos de 30 segundos.
+- Lo que escucha en YouTube llega sucio: canciones registradas dos veces, noticias y nombres de canales. `ordenarCrudas()`, en `scripts/escucha/limpiar.mjs`, lo limpia: solo cuenta lo que tiene disco o ficha en MusicBrainz, o es de un artista que sí los tiene. Si algo sale mal atribuido, se corrige ahí, no en los datos.
+- Si dejan de llegar canciones, revisa primero que su Last.fm siga conectado en https://listenbrainz.org/settings/music-services/details/ y que no tenga oculta su actividad reciente en Last.fm.
+- El diseño está en `src/components/Escucha.astro`.
+
+**El CD del año** (`/musica/2026`) es su resumen anual, pensado para melómanos. Jose es de CD, no de vinilo: nada de surcos, agujas ni Lado A y Lado B. Es un CD que se lee de adentro hacia afuera, donde cada vuelta es una semana y el brillo son las canciones de cada hora, con pistas numeradas y una pista oculta al final. Se graba solo cada diciembre, se cierra la primera semana de enero y ya no cambia; cada año tiene su propia página, y se entra desde el diario.
+
+- Las cuentas están en `scripts/escucha/anuario.mjs`, el dibujo en `src/lib/cd.ts`, la página en `src/views/AnuarioView.astro` y las tres historias para Instagram en `src/lib/historiasMusica.ts`.
+- Un disco cuenta como completo si sonaron seguidas al menos 9 de cada 10 pistas. Los países, los años y el número de pistas vienen de MusicBrainz, que contesta despacio; si falla, se queda lo del día anterior.
+
+**Portadas:** que no falte ninguna. La tarea las busca en Cover Art Archive y luego en Deezer. Si un disco no está en ninguno, sale con su inicial y la tarea escribe el nombre que debe llevar la imagen: búscala (casi siempre está en el Bandcamp del artista) o usa la que Jose mande, y guárdala en `public/escucha/propias/`. Las de esa carpeta van primero.
 
 ## Cinemateca (películas)
 
@@ -103,7 +122,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 Actualiza esta lista al terminar algo.
 
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
-- [ ] **Lo siguiente:** mostrar en el sitio la música que escucha, con su cuenta de Last.fm. El plan y las preguntas para empezar están en `docs/musica-lastfm.md`.
+- [x] Diario de escucha: lo que oye en Last.fm, en la Curaduría y en el Lobby, y el CD de su 2026.
 - [x] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [x] Museo: conectar la cuenta de Instagram.
 - [ ] Bitácora: publicar ideas y poemas.

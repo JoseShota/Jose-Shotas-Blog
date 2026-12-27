@@ -77,6 +77,7 @@ export const ui = {
     lastFilm: 'ÚLTIMA_PELÍCULA',
     studying: 'ESTUDIANDO',
     lastEntry: 'ÚLTIMA_ENTRADA',
+    lastListen: 'ÚLTIMA_ESCUCHA',
     nowPlaying: 'SONANDO',
     nothing: '—',
     // Bitácora
@@ -135,6 +136,7 @@ export const ui = {
     lastFilm: 'LAST_FILM',
     studying: 'STUDYING',
     lastEntry: 'LAST_ENTRY',
+    lastListen: 'LAST_LISTEN',
     nowPlaying: 'NOW_PLAYING',
     nothing: '—',
     bitacoraIntro: 'A diary and collection of thoughts, writings, ideas and poems.',
