@@ -1,13 +1,13 @@
 {
  "ultima": {
-  "cancion": "CUENTA ATRÁS",
-  "artista": "Sofía Gabanna",
-  "dia": "2026-12-26"
+  "cancion": "Cuerpo y alma",
+  "artista": "Eduardo Mateo",
+  "dia": "2026-12-27"
  },
  "mes": {
-  "veces": 1927,
-  "dias": 28,
-  "minutos": 6681,
+  "veces": 1928,
+  "dias": 29,
+  "minutos": 6685,
   "totalArtistas": 597,
   "totalAlbumes": 584,
   "ritmo": [
@@ -187,9 +187,9 @@
    ],
    [
     "2026-12-27",
-    0,
-    0,
-    0
+    1,
+    1,
+    3
    ]
   ],
   "albumes": {
@@ -557,9 +557,9 @@
   }
  },
  "anio": {
-  "veces": 31126,
-  "dias": 348,
-  "minutos": 104962,
+  "veces": 31127,
+  "dias": 349,
+  "minutos": 104965,
   "totalArtistas": 2614,
   "totalAlbumes": 3602,
   "ritmo": [
@@ -631,9 +631,9 @@
    ],
    [
     "2026-12",
-    1790,
-    26,
-    6260
+    1791,
+    27,
+    6263
    ]
   ],
   "albumes": {
