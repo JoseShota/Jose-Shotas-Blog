@@ -27,6 +27,7 @@ const CURVA = 0.3;  // 0 = paso constante, 1 = arranca y frena despacio
 
 // A pie: el paso va en piezas por segundo y la vuelta, en radianes por segundo
 const PASO = 1.15, CARRERA = 2.4, VUELTA = 95 * RAD;
+const CADENCIA = 1.9; // pisadas por segundo, a paso normal
 
 export function crearRecorrido(calma: () => boolean) {
   // cada parada: qué tan adentro del pasillo está y hacia qué pared mira (1 derecha, -1 izquierda, 0 al frente)
@@ -37,9 +38,17 @@ export function crearRecorrido(calma: () => boolean) {
 
   // A pie: con las flechas se camina sin paradas y se mira a voluntad
   let aPie = false, libre = 0, vLibre = 0;     // libre: cuánto manda la vista propia sobre la del recorrido
-  let direccion = 0, corre = false, zancada = 0; // 1 adelante, -1 atrás, 0 quieto; el vaivén de los pasos
+  let direccion = 0, corre = false;            // 1 adelante, -1 atrás, 0 quieto
   let vuelta = 0, angulo = 0, vAngulo = 0;     // 0 mira al fondo, π/2 a la pared derecha, π a la entrada
   let sentido = 1, desfase = 0, vista = 0;     // hacia dónde es adelante; ajuste al bajarse; la pieza que tiene a la vista
+
+  // Los pasos: la zancada avanza con la velocidad y en cada vuelta un pie toca el piso
+  let zancada = 0, pisadas = 0;
+  const andar = (dt: number) => {
+    const antes = Math.floor(zancada + 0.75); // el pie cae a un cuarto de vuelta, en lo más bajo del vaivén
+    zancada += dt * CADENCIA * Math.min(1.5, Math.abs(v) / PASO);
+    if (Math.floor(zancada + 0.75) > antes) pisadas++;
+  };
 
   const ultima = () => paradas.length - 1;
   const tramoDe = (x: number) => Math.min(ultima() - 1, Math.floor(limitar(x, 0, ultima())));
@@ -47,12 +56,14 @@ export function crearRecorrido(calma: () => boolean) {
   const camara = (): Camara => {
     const i = tramoDe(s), a = paradas[i].d, b = paradas[i + 1].d, f = s - i;
     const m = mezclar(paradas[i].lado, paradas[i + 1].lado, suave(limitar(f))) * frente;
+    const d = mezclar(mezclar(a, b, f), mezclar(a, b, suave(limitar(f))), frente * (1 - libre));
+    const yaw = mezclar(m * giro, angulo, libre);
     return {
       // al mirar una pared se recarga en la otra, para que la pieza quepa completa
       x: mezclar(m * alLado, (alLado * Math.sin(angulo)) / Math.sin(giro) + desfase, libre),
-      y: Math.sin(zancada) * 5 * libre * Math.min(1, Math.abs(v)),
-      d: mezclar(mezclar(a, b, f), mezclar(a, b, suave(limitar(f))), frente * (1 - libre)),
-      yaw: mezclar(m * giro, angulo, libre),
+      y: Math.sin(2 * Math.PI * zancada) * 5 * libre * Math.min(1, Math.abs(v)),
+      d, yaw,
+      luz: d + plano.adelante * limitar(Math.cos(yaw) / Math.cos(giro), -1, 1), // si voltea a la entrada, despierta lo de ese lado
     };
   };
 
@@ -95,7 +106,7 @@ export function crearRecorrido(calma: () => boolean) {
       alLado = p.mitad - p.distancia * Math.sin(giro);
       paradas = [
         { d: 0, lado: 0 },
-        ...Array.from({ length: p.piezas }, (_, i) => ({ d: p.primera + i * p.paso - 40 - p.distancia * Math.cos(giro), lado: i % 2 === 0 ? 1 : -1 })),
+        ...Array.from({ length: p.piezas }, (_, i) => ({ d: p.primera + i * p.paso - p.adelante, lado: i % 2 === 0 ? 1 : -1 })),
         { d: p.fin - p.distancia * 1.15, lado: 0 },
       ];
     },
@@ -103,6 +114,12 @@ export function crearRecorrido(calma: () => boolean) {
     get s() { return s; },
     get ultima() { return ultima(); },
     get aPie() { return aPie; },
+    /** Si va caminando o volteando: lo último del frenado ya no cuenta. */
+    get andando() { return !!(direccion || vuelta) || Math.abs(v) > 0.3; },
+    /** Cuántas veces ha tocado el piso un pie. */
+    get pisadas() { return pisadas; },
+    /** Qué tan fuerte pisa, de 0 a 1: corriendo pisa más fuerte. */
+    get fuerza() { return Math.min(1, Math.abs(v) / CARRERA); },
     /** Parada a la que va, en la que está o, si anda a pie, la pieza que tiene a la vista. */
     get destino() {
       if (viaje) return viaje.a;
@@ -164,7 +181,7 @@ export function crearRecorrido(calma: () => boolean) {
         if (s < 0 || s > ultima()) { s = limitar(s, 0, ultima()); v = 0; }
         meta = s;
         desfase *= Math.exp(-6 * dt);
-        zancada += dt * 2 * Math.PI * 1.9 * Math.min(1.5, Math.abs(v) / PASO);
+        andar(dt);
         vista = buscarVista();
         if (direccion || vuelta || Math.abs(v) > 0.003 || Math.abs(vAngulo) > 0.003 || Math.abs(desfase) > 0.1) return true;
         v = vAngulo = zancada = desfase = 0;
@@ -179,6 +196,7 @@ export function crearRecorrido(calma: () => boolean) {
         if (k >= 1) { viaje = null; ritmo = 0; }
       }
       [s, v] = resorte(s, v, meta, RESORTE, dt, 9);
+      andar(dt);
       // si va a pasar de largo por otras piezas no voltea a verlas: camina derecho y gira al llegar
       const lejos = viaje ? limitar(Math.abs(viaje.a - s) - 1) : 0;
       const recto = Math.max(lejos, limitar((Math.abs(v) - 2.4) / 2.2));
@@ -186,7 +204,7 @@ export function crearRecorrido(calma: () => boolean) {
       if (libre) { [libre, vLibre] = resorte(libre, vLibre, 0, 7, dt, 9); if (libre < 0.0005) libre = 0; }
 
       const quieto = !viaje && !libre && Math.abs(s - meta) < 0.0004 && Math.abs(v) < 0.002 && frente > 0.999;
-      if (quieto) { s = meta; v = vFrente = 0; frente = 1; }
+      if (quieto) { s = meta; v = vFrente = zancada = 0; frente = 1; }
       return !quieto;
     },
   };
