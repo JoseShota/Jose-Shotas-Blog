@@ -97,11 +97,10 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
       return { y: alturaDe(h), w, h, lampara: esAlta ? 150 : 42 + w * 0.36 };
     };
     const paso = esAlta ? 1000 : 950, primera = esAlta ? 1250 : 1400;
-    const distancia = esAlta ? 800 : 1050, giro = esAlta ? 76 : 68;
     plano = {
       mitad, piso, techo, dx: esAlta ? 0 : 220, paso, primera, inicio: -700,
       piezas: marcos.length, fin: primera + (marcos.length - 1) * paso + 1700,
-      distancia, giro, adelante: 40 + distancia * Math.cos(giro * Math.PI / 180),
+      distancia: esAlta ? 800 : 1050, giro: esAlta ? 76 : 68,
     };
     vista = { w: vw, h: vh, cx: vw / 2, cy, foco: plano.distancia * k };
 
