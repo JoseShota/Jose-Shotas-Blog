@@ -84,18 +84,21 @@ export function crearRecorrido(calma: () => boolean) {
     aPie = false; direccion = vuelta = 0; meta = s;
     angulo -= 2 * Math.PI * Math.round(angulo / (2 * Math.PI)); // regresa por el lado corto
   };
-  /** La pieza que mejor se ve desde aquí: la más cercana y centrada. 0 si no hay ninguna. */
+  /** La pieza que mejor se ve desde aquí: la más cercana y centrada. Frente a un tramo de pared vacía, la más próxima de ese lado. 0 si todas quedaron atrás. */
   const buscarVista = () => {
     const c = camara(), co = Math.cos(c.yaw), se = Math.sin(c.yaw), aqui = Math.round(s);
-    let mejor = 0, nota = 0;
+    let mejor = 0, nota = 0, proxima = 0, tramo = Infinity;
     for (let i = Math.max(1, aqui - 5); i <= Math.min(ultima() - 1, aqui + 5); i++) {
       const x = paradas[i].lado * plano.mitad - c.x, d = plano.primera + (i - 1) * plano.paso - c.d;
       const z = x * se + d * co, h = Math.abs(x * co - d * se);
-      if (z <= 0 || h > z) continue;
-      const n = ((1 - 0.6 * (h / z)) / Math.hypot(x, d)) * (i === vista ? 1.15 : 1); // no cambia por un pelo
+      if (z <= 0) continue;
+      const lejos = Math.hypot(x, d);
+      if (lejos < tramo) { tramo = lejos; proxima = i; }
+      if (h > z) continue;
+      const n = ((1 - 0.6 * (h / z)) / lejos) * (i === vista ? 1.15 : 1); // no cambia por un pelo
       if (n > nota) { nota = n; mejor = i; }
     }
-    return mejor;
+    return mejor || proxima;
   };
 
   return {
