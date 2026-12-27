@@ -31,8 +31,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   }
 
   const view = $('.hall-view'), scene = $('.hall-scene'), front = $('.hall-front'), track = $('.hall-track'), velo = $('.hall-velo');
-  const intro = $('.hall-intro'), fin = $('.end-marker'), linea = $('.hud-line'), pos = $('.hud-pos'), aviso = $('[data-aviso]');
-  const barra = $<HTMLInputElement>('.hud-bar input'), principal = $<HTMLButtonElement>('[data-principal]');
+  const intro = $('.hall-intro'), fin = $('.end-marker'), aviso = $('[data-aviso]');
+  const principal = $<HTMLButtonElement>('[data-principal]');
   const antes = $<HTMLButtonElement>('[data-step="-1"]'), despues = $<HTMLButtonElement>('[data-step="1"]');
   const cabecera = document.querySelector<HTMLElement>('.site-header');
   const vistas = museo.querySelector<HTMLElement>('.vistas');
@@ -50,15 +50,14 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   let marcoDe = (_i: number): Marco => ({ y: 0, w: 0, h: 0, lampara: 0 }); // el marco de una pieza, con la forma de su obra
   let situar = (_i: number) => {}, medida = 0; // cuelga una pieza en su lugar, con las medidas de esta pantalla
   let escala = 0; // píxeles de pared por píxel de página; 0 = falta medir la tarjeta de video
-  const dos = (n: number) => String(n).padStart(2, '0');
 
   const medir = () => {
     const vw = view.clientWidth, vh = view.clientHeight, visible = front.clientHeight;
     if (!vw || !visible) return false; // oculta: se está viendo el mazo
     const esAlta = alta.matches, bajita = visible < (esAlta ? 600 : 480);
     const musica = document.querySelector('.gp') ? 60 : 0;
-    const arriba = esAlta ? (bajita ? 12 : 28) : bajita ? 16 : 60;
-    const abajo = (esAlta ? (bajita ? 136 : 150) : bajita ? 76 : 92) + musica;
+    const arriba = esAlta ? (bajita ? 72 : 76) : bajita ? 16 : 60;
+    const abajo = (esAlta ? (bajita ? 84 : 98) : bajita ? 76 : 92) + musica;
     const libre = Math.max(180, visible - arriba - abajo);
     const cy = arriba + libre / 2;
 
@@ -97,8 +96,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     vista = { w: vw, h: vh, cx: vw / 2, cy, foco: plano.distancia * k };
 
     hall.style.setProperty('--k', String(k));
-    const marcas = marcos.length + 1; // en una galería larga, cada raya de la barra vale por varias piezas
-    hall.style.setProperty('--tramos', String(marcas / Math.ceil(marcas / 40)));
     museo.style.setProperty('--cabecera', `${cabecera?.offsetHeight ?? 0}px`);
     hall.style.setProperty('--letrero', `${(cabecera?.offsetHeight ?? 0) + (vistas?.offsetHeight ?? 0)}px`);
     view.style.perspective = `${vista.foco}px`;
@@ -195,13 +192,11 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       hall.classList.toggle('is-inside', dentro);
       document.body.classList.toggle('en-sala', dentro);
     }
-    linea.style.setProperty('--avance', (s / rec.ultima).toFixed(4));
-
     if (destino() !== actual) llegar(destino());
     alMover(s, Math.sin(c.yaw) / Math.sin(plano.giro * Math.PI / 180), rec.ultima);
   };
 
-  /** Cambió la parada a la que va: actualiza botones, barra y lo que se carga. */
+  /** Cambió la parada a la que va: actualiza los botones y lo que se carga. */
   const llegar = (n: number) => {
     marcos[actual - 1]?.classList.remove('is-current');
     marcos[n - 1]?.classList.add('is-current');
@@ -209,7 +204,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const pieza = piezas[n - 1];
     hall.classList.toggle('is-entry', n === 0);
     hall.classList.toggle('is-end', n === rec.ultima);
-    pos.textContent = pieza ? `${dos(n)} / ${dos(piezas.length)}` : n === 0 ? t.entrance : t.exit;
     principal.textContent = pieza ? (pieza.tipo === 'video' ? `▶ ${t.watch}` : t.post) : n === 0 ? t.enter : `↑ ${t.restart}`;
     pieza ? principal.setAttribute('aria-label', `${pieza.tipo === 'video' ? t.watch : t.post}: ${pieza.titulo}`) : principal.removeAttribute('aria-label');
     // en la entrada y al final sobra una flecha: se retira y el foco pasa al botón principal
@@ -217,8 +211,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       if (fuera && document.activeElement === b) principal.focus({ preventScroll: true });
       b.classList.toggle('is-off', fuera);
     }
-    if (document.activeElement !== barra) barra.value = String(n);
-    barra.setAttribute('aria-valuetext', descripcion(n));
     // las fotos que siguen se piden antes de llegar
     marcos.slice(Math.max(0, n - 4), n + 4).forEach((el) => { el.querySelector('img')!.loading = 'eager'; });
   };
@@ -346,7 +338,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const boton = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
     if (boton?.matches(':focus-visible') && destino() !== Number(boton.dataset.open) + 1) ir(Number(boton.dataset.open) + 1);
   }, { signal: ctl.signal });
-  barra.addEventListener('input', () => ir(Number(barra.value)), { signal: ctl.signal });
 
   // ---------------------------------------------------------------- Teclado
   oir('keydown', (e: KeyboardEvent) => {
@@ -400,8 +391,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   oir('museo:abrir', soltarTeclas);
   // la rueda retoma el paseo desde donde te quedaste a pie
   oir('wheel', () => { if (rec.aPie && !pulsadas.size) ponerPagina(rec.s); }, { passive: true });
-  // al soltar la barra con el mouse, las flechas vuelven a ser para caminar
-  barra.addEventListener('pointerup', () => barra.blur(), { signal: ctl.signal });
 
   // ---------------------------------------------------------------- Dedo: deslizar a los lados también camina
   let x0 = 0, y0 = 0;
@@ -414,7 +403,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       if (!dedo) return;
       dedo = e.touches.length > 0;
       const c = e.changedTouches[0], dx = c.clientX - x0, dy = c.clientY - y0;
-      if (ev === 'touchend' && e.target !== barra && Math.abs(dx) > 45 && Math.abs(dx) > 1.6 * Math.abs(dy)) return paso(dx < 0 ? 1 : -1);
+      if (ev === 'touchend' && Math.abs(dx) > 45 && Math.abs(dx) > 1.6 * Math.abs(dy)) return paso(dx < 0 ? 1 : -1);
       clearTimeout(espera);
       espera = window.setTimeout(acomodar, 130);
     }, { passive: true });
