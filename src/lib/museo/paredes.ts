@@ -7,17 +7,18 @@ export type Medidas = {
   mitad: number; piso: number; techo: number; inicio: number; fin: number; // la caja del pasillo
   primera: number; paso: number; piezas: number; // dónde cuelga cada pieza
   dx: number; // del centro de la pieza al de su marco
-  adelante: number; // a qué distancia de una pieza se para el visitante, a lo largo del pasillo
 };
 /** El marco de una pieza: su altura en la pared, su tamaño y la separación entre sus dos lámparas. */
 export type Marco = { y: number; w: number; h: number; lampara: number };
-/** luz: el punto del pasillo donde está la luz despierta; acompaña al visitante. */
+/** luz: el centro del tramo con la luz despierta; va un poco adelante del visitante. */
 export type Camara = { x: number; y: number; d: number; yaw: number; luz: number };
 export type Vista = { w: number; h: number; cx: number; cy: number; foco: number };
 
 // El pasillo está en penumbra y las lámparas despiertan al acercarse el visitante. La luz
-// depende solo de la distancia, en piezas: plena hasta PLENA y dormida desde DORMIDA.
-const PLENA = 0.4, DORMIDA = 1.3;
+// depende solo de la distancia, en piezas: plena hasta PLENA y dormida desde DORMIDA. El tramo va
+// adelantado (ADELANTE), para que cada lámpara despierte cuando ya la ves venir y no cuando la pasaste.
+export const ADELANTE = 0.55;
+const PLENA = 1.05, DORMIDA = 1.95;
 /** Qué tan despierta está la luz (0 a 1) en el punto d del pasillo. Es la misma cuenta que hace el shader. */
 export function despierta(d: number, cam: Camara, paso: number) {
   const x = Math.min(1, Math.max(0, (Math.abs(d - cam.luz) / paso - PLENA) / (DORMIDA - PLENA)));

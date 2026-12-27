@@ -5,7 +5,7 @@
 // la suaviza, así que todo se siente igual venga de donde venga.
 // En laptop, las flechas dejan el recorrido: se camina a pie, sin paradas, y se
 // mira hacia donde uno quiera.
-import type { Camara, Medidas } from './paredes';
+import { ADELANTE, type Camara, type Medidas } from './paredes';
 
 const RAD = Math.PI / 180;
 const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -63,7 +63,7 @@ export function crearRecorrido(calma: () => boolean) {
       x: mezclar(m * alLado, (alLado * Math.sin(angulo)) / Math.sin(giro) + desfase, libre),
       y: Math.sin(2 * Math.PI * zancada) * 5 * libre * Math.min(1, Math.abs(v)),
       d, yaw,
-      luz: d + plano.adelante * limitar(Math.cos(yaw) / Math.cos(giro), -1, 1), // si voltea a la entrada, despierta lo de ese lado
+      luz: d + ADELANTE * plano.paso * limitar(Math.cos(yaw) / Math.cos(giro), -1, 1), // adelante es hacia donde mira
     };
   };
 
@@ -106,7 +106,7 @@ export function crearRecorrido(calma: () => boolean) {
       alLado = p.mitad - p.distancia * Math.sin(giro);
       paradas = [
         { d: 0, lado: 0 },
-        ...Array.from({ length: p.piezas }, (_, i) => ({ d: p.primera + i * p.paso - p.adelante, lado: i % 2 === 0 ? 1 : -1 })),
+        ...Array.from({ length: p.piezas }, (_, i) => ({ d: p.primera + i * p.paso - 40 - p.distancia * Math.cos(giro), lado: i % 2 === 0 ? 1 : -1 })),
         { d: p.fin - p.distancia * 1.15, lado: 0 },
       ];
     },
