@@ -48,6 +48,8 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 
 **Música:** suena desde un solo punto, la entrada. Al alejarse baja, pierde brillo y retumba, poco a poco a lo largo de todo el pasillo: a la mitad la canción todavía se reconoce y al fondo queda su eco. Se estira sola si hay más piezas (`src/lib/museo/eco.ts`; las distancias están en `distancia()`). Para poder ponerle eco, el Museo pide las canciones por `/eco/…`, que `vercel.json` trae de `media.joseshota.net`; si eso fallara, la música solo baja de volumen. Fuera del Museo suena normal.
 
+**Sonido en el teléfono:** que no se trabe va antes que todo. En teléfono y tablet el eco es una versión ligera (`salaLigera()` en `eco.ts`), ajustada para sonar casi igual que la de laptop con la tercera parte del trabajo. La música y los pasos comparten un solo audio (`abrirAudio()` en `src/lib/player.js`), que en el teléfono guarda más sonido por adelantado. Si cambias el eco de laptop, vuelve a ajustar el ligero.
+
 **Instagram:** su cuenta es @eljosepromedio. Jose elige qué se publica: la lista `ELEGIDAS`, al inicio de `scripts/instagram.mjs`, tiene las fechas (hora de Cancún, como se leen en el Museo). Lo que no está en la lista no aparece, tampoco lo nuevo; si pide agregar o quitar una, cambia la lista y corre la tarea. La tarea `.github/workflows/instagram.yml` corre cuatro veces al día; las que él borra de Instagram se quitan. No edites a mano `src/content/instagram/` ni `public/instagram/`: los escribe la tarea.
 
 - Necesita una cuenta de Creador o Empresa y el permiso guardado en GitHub como secreto `INSTAGRAM_TOKEN`. Ese permiso nunca va en el repositorio ni en el chat.
