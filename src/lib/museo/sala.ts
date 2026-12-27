@@ -5,6 +5,7 @@
 // paredes. Lo que cuesta (fotos nítidas, resolución, avisos) espera a que se detenga.
 import { crearParedes, despierta, type Marco, type Vista } from './paredes';
 import { crearRecorrido, type Plano } from './recorrido';
+import { crearCruz } from './cruz';
 import type { Color, Pieza } from './pieza';
 
 const PANTALLA_APAGADA: Color = [0.12, 0.3, 0.33];
@@ -43,12 +44,13 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
   const intro = $('.hall-intro'), fin = $('.end-marker'), aviso = $('[data-aviso]');
   const principal = $<HTMLButtonElement>('[data-principal]');
   const antes = $<HTMLButtonElement>('[data-step="-1"]'), despues = $<HTMLButtonElement>('[data-step="1"]');
+  const cruz = $('.hud-cruz');
   const cabecera = document.querySelector<HTMLElement>('.site-header');
   const vistas = museo.querySelector<HTMLElement>('.vistas');
 
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   const alta = matchMedia('(max-aspect-ratio: 17/20)');
-  const laptop = matchMedia('(hover: hover) and (pointer: fine)'); // teléfono y tablet no caminan a pie
+  const laptop = matchMedia('(hover: hover) and (pointer: fine)'); // camina con el teclado; teléfono y tablet, con la cruz
   const rec = crearRecorrido(() => calma.matches);
   const ctl = new AbortController();
   const oir = <K extends keyof WindowEventMap>(ev: K | string, f: (e: any) => void, op: AddEventListenerOptions = {}) =>
@@ -65,8 +67,10 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
     if (!vw || !visible) return false; // oculta: se está viendo el mazo
     const esAlta = alta.matches, bajita = visible < (esAlta ? 600 : 480);
     const musica = document.querySelector('.gp') ? 60 : 0;
-    const arriba = esAlta ? (bajita ? 72 : 76) : bajita ? 16 : 60;
-    const abajo = (esAlta ? (bajita ? 84 : 98) : bajita ? 76 : 92) + musica;
+    const conCruz = !laptop.matches && !calma.matches;
+    hall.classList.toggle('con-cruz', conCruz);
+    const arriba = esAlta ? (bajita ? 62 : 76) : bajita ? 16 : 60;
+    const abajo = (esAlta ? (bajita ? 84 : 98) + (conCruz ? 40 : 0) : bajita ? 76 : 92) + musica;
     const libre = Math.max(180, visible - arriba - abajo);
     const cy = arriba + libre / 2;
 
@@ -331,7 +335,7 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
 
   // ---------------------------------------------------------------- Botones y piezas
   // El botón con el que vas caminando se queda a la vista, para poder seguir tocándolo
-  const soltarBoton = () => { for (const b of [antes, despues]) b.classList.remove('en-uso'); };
+  const soltarBoton = () => { for (const b of [antes, despues, cruz]) b.classList.remove('en-uso'); };
   const abrir = (i: number, reproducir: boolean) =>
     window.dispatchEvent(new CustomEvent('museo:abrir', { detail: { pieza: piezas[i], reproducir } }));
 
@@ -382,26 +386,35 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
     ir(a);
   });
 
-  // En laptop se camina a pie, mientras las teclas estén apretadas: arriba y abajo avanzan,
-  // los lados giran la vista (se queda donde la sueltes) y Shift apura el paso.
+  // Se camina a pie mientras las flechas estén apretadas, las del teclado o las de la cruz: arriba
+  // y abajo avanzan, los lados giran la vista (se queda donde la sueltes) y Shift apura el paso.
   const pulsadas = new Set<string>();
-  const pulsar = (e: KeyboardEvent, abajo: boolean) => {
-    if (abajo ? pulsadas.has(e.key) : !pulsadas.delete(e.key)) return;
-    if (abajo) pulsadas.add(e.key);
+  const andarAPie = () => {
     if (pendiente !== null) return;
     clearTimeout(espera);
     const hay = (t: string) => Number(pulsadas.has(t));
     rec.voltear(hay('ArrowRight') - hay('ArrowLeft'));
     rec.caminar(hay('ArrowUp') - hay('ArrowDown'), !!hay('Shift'));
-    // caminando, Enter abre la pieza que tienes a la vista
-    if (abajo && e.key !== 'Shift' && document.activeElement !== principal && hall.contains(document.activeElement)) principal.focus({ preventScroll: true });
     despertar();
   };
+  const pulsar = (e: KeyboardEvent, abajo: boolean) => {
+    if (abajo ? pulsadas.has(e.key) : !pulsadas.delete(e.key)) return;
+    if (abajo) pulsadas.add(e.key);
+    // caminando, Enter abre la pieza que tienes a la vista
+    if (abajo && e.key !== 'Shift' && document.activeElement !== principal && hall.contains(document.activeElement)) principal.focus({ preventScroll: true });
+    andarAPie();
+  };
+  const deLaCruz = crearCruz(cruz, (flechas) => {
+    pulsadas.clear();
+    flechas.forEach((f) => pulsadas.add(f));
+    if (flechas.length) { soltarBoton(); cruz.classList.add('en-uso'); }
+    andarAPie();
+  }, ctl.signal);
   const soltarTeclas = () => {
     if (!pulsadas.size) return;
+    deLaCruz.soltar();
     pulsadas.clear();
-    rec.voltear(0);
-    rec.caminar(0, false);
+    andarAPie();
   };
   oir('keyup', (e: KeyboardEvent) => pulsar(e, false));
   oir('blur', soltarTeclas);
@@ -413,6 +426,7 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
   let x0 = 0, y0 = 0;
   hall.addEventListener('touchstart', (e) => {
     dedo = true;
+    if (rec.aPie) ponerPagina(rec.s); // deslizar retoma el paseo desde donde te quedaste a pie
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
   }, { passive: true, signal: ctl.signal });
   for (const ev of ['touchend', 'touchcancel'] as const) {
@@ -445,6 +459,7 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
     if (!listo) { document.body.classList.remove('en-sala'); dentro = false; alMover(0, 0, 1); return; }
     // al girar el dispositivo sigues frente a la misma pieza
     rec.saltar(lugar ?? window.scrollY / tramo);
+    deLaCruz.soltar();
     pulsadas.clear();
     ponerPagina(rec.s);
     reposo = anunciado = Math.round(rec.s);
