@@ -21,7 +21,6 @@ const t = {
   prev: es ? 'Anterior' : 'Previous',
   next: es ? 'Siguiente' : 'Next',
   controls: es ? 'Recorrer la sala' : 'Walk the hall',
-  years: es ? 'Ir a otro año' : 'Go to another year',
   entrance: es ? 'Entrada' : 'Entrance',
   exit: es ? 'Fin' : 'End',
   piece: es ? 'Pieza' : 'Item',
@@ -31,8 +30,6 @@ const t = {
   post: es ? 'Ver publicación' : 'View post',
   restart: es ? 'Volver a la entrada' : 'Back to the entrance',
 };
-// donde cambia el año cuelga un letrero; por detrás dice el año del que vienes
-const anios = piezas.flatMap((p, i) => (p.anio === piezas[i - 1]?.anio ? [] : [{ i, anio: p.anio, antes: piezas[i - 1]?.anio ?? t.entrance }]));
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -58,9 +55,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </li>
         ))}
       </ol>
-      {anios.map(({ i, anio, antes }) => (
-        <div class="letrero" data-letrero={i} aria-hidden="true"><span>{anio}</span><span>{antes}</span></div>
-      ))}
       <p class="end-marker">{t.end}</p>
     </div>
   </div>
@@ -79,12 +73,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <div class="hall-hud" role="group" aria-label={t.controls}>
     <button type="button" class="hud-btn hud-prev" data-step="-1"><span class="hud-arrow" aria-hidden="true">←</span><span>{t.prev}</span></button>
-    <div class="hud-bar">
-      <button type="button" class="hud-btn hud-anio" aria-expanded="false" aria-controls="hud-anios" aria-label={`${t.years}. ${t.entrance}`}><span class="hud-pos">{t.entrance}</span><span aria-hidden="true">▾</span></button>
-      <div class="hud-anios" id="hud-anios" hidden>
-        {anios.map(({ i, anio }) => <button type="button" class="hud-btn" data-ir={i + 1}>{anio}</button>)}
-      </div>
-    </div>
     <button type="button" class="hud-btn hud-main" data-principal>{t.enter}</button>
     <button type="button" class="hud-btn hud-next" data-step="1"><span class="hud-arrow" aria-hidden="true">→</span><span>{t.next}</span></button>
   </div>
@@ -164,18 +152,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .piece-more { min-height: 44px; margin: 0.3em 0 -0.6em; padding: 0; background: none; border: 0; color: #4fc3d2; font: inherit; font-size: 0.92em; cursor: pointer; }
   .piece-more:hover { color: var(--color-text-light); }
 
-  /* Letrero de luz que cuelga del techo donde empieza cada año */
-  .letrero { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; }
-  .letrero span {
-    position: relative; display: block; padding: calc(var(--k) * 12px) calc(var(--k) * 34px); backface-visibility: hidden; white-space: nowrap;
-    margin-top: calc(var(--k) * 34px); background: #050505; border: 2px solid var(--color-highlight); color: #8fe3ee;
-    font: bold calc(var(--k) * 74px) / 1.1 var(--font-mono); letter-spacing: 0.08em; text-shadow: 0 0 calc(var(--k) * 16px) #23909e;
-  }
-  .hall:not(.is-inside) .letrero span { opacity: 0; } /* en la entrada los taparía la cabecera */
-  .letrero span { transition: opacity 0.3s; }
-  /* los dos cables */
-  .letrero span::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 100%; height: calc(var(--k) * 34px); border: solid #4a4a4a; border-width: 0 2px; }
-  .letrero span + span { position: absolute; inset: calc(var(--k) * 34px) 0 0; margin: 0; transform: rotateY(180deg); display: grid; place-items: center; padding: 0; }
   .end-marker { position: absolute; margin: 0; white-space: nowrap; color: #4fc3d2; font: calc(var(--k) * 42px) var(--font-mono); }
 
   .hall-velo { position: fixed; z-index: 2; inset: 0; background: #070707; opacity: 0; pointer-events: none; }
@@ -223,12 +199,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   /* deja libre el reproductor de música cuando está abierto */
   :global(body:has(.gp)) .hall { --abajo: calc(76px + env(safe-area-inset-bottom)); }
-  .hud-bar { position: relative; display: flex; }
-  .hud-anio { min-width: 8.5rem; justify-content: space-between; border-color: #3a3a3a; font-size: 1rem; }
-  .hud-anio[aria-expanded='true'] span + span { transform: scaleY(-1); }
-  .hud-anios { position: absolute; left: 0; bottom: calc(100% + 0.5rem); display: grid; gap: 0.4rem; min-width: 100%; }
-  .hud-anios[hidden] { display: none; }
-  .hud-anios [aria-current] { border-color: #4fc3d2; color: #4fc3d2; }
 
   /* Pantalla ancha (laptop, iPad horizontal): las flechas van a los lados, a la altura de los ojos */
   @media (min-aspect-ratio: 17/20) {
@@ -248,9 +218,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .piece-frame { justify-self: center; }
     .end-marker { font-size: calc(var(--k) * 40px); }
     .hall-hud { width: min(100vw - 1.5rem, 640px); display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 0.5rem; }
-    .hud-bar { grid-column: 1 / -1; grid-row: 1; }
-    .hall-hud .hud-anio { flex: 1; min-height: 44px; padding: 0 1rem; }
-    .hud-anios { right: 0; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); }
     .hud-btn { min-height: 54px; padding: 0 0.3rem; letter-spacing: 0; }
     .hud-main { white-space: normal; line-height: 1.2; }
     .hud-next { flex-direction: row-reverse; }
@@ -259,12 +226,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .is-entry .hud-main { grid-column: 1 / -1; }
     .is-end .hud-next { display: none; }
     .is-end .hud-main { grid-column: 2 / -1; }
-    /* la salida comparte renglón con la barra, para dejarle toda la altura a la pieza */
-    .hall-out { top: auto; left: calc(50% - min(50vw - 0.75rem, 320px)); bottom: calc(var(--abajo) + 54px + 0.5rem); width: 6.6rem; min-height: 44px; padding: 0; }
-    .is-inside .hud-bar { margin-left: 7.1rem; }
+    .hall-out { top: calc(0.75rem + env(safe-area-inset-top)); left: calc(50% - min(50vw - 0.75rem, 320px)); min-height: 44px; padding: 0 0.8rem; }
   }
   @media (max-width: 420px) { .hall-hud .hud-btn { font-size: 0.78rem; gap: 0.35rem; } }
-  @media (max-width: 350px) { .hall-hud .hud-btn { font-size: 0.68rem; gap: 0.2rem; } .hall .hall-out { width: 44px; } .hall-out span { display: none; } .is-inside .hud-bar { margin-left: calc(44px + 0.5rem); } }
+  @media (max-width: 350px) { .hall-hud .hud-btn { font-size: 0.68rem; gap: 0.2rem; } }
   /* Teléfono acostado: poca altura, así que la salida baja a la fila de los controles */
   @media (min-aspect-ratio: 17/20) and (max-height: 480px) {
     .hall-out { top: auto; left: 0.75rem; bottom: var(--abajo); width: 48px; padding: 0; }

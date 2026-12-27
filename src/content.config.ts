@@ -140,7 +140,7 @@ const museo = defineCollection({
   schema: z.object({
     titulo: z.string(),
     youtube: z.string(),
-    fecha: z.coerce.date(), // cuándo salió en YouTube: decide su lugar en el pasillo
+    orden: z.number().default(1),
     descripcion: z.string().optional().default(''),
     descripcionEn: z.string().optional().default(''),
   }),

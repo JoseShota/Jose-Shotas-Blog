@@ -31,8 +31,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   }
 
   const view = $('.hall-view'), scene = $('.hall-scene'), front = $('.hall-front'), track = $('.hall-track'), velo = $('.hall-velo');
-  const intro = $('.hall-intro'), fin = $('.end-marker'), pos = $('.hud-pos'), aviso = $('[data-aviso]');
-  const anios = $('.hud-anios'), abreAnios = $<HTMLButtonElement>('.hud-anio'), letreros = [...hall.querySelectorAll<HTMLElement>('[data-letrero]')];
+  const intro = $('.hall-intro'), fin = $('.end-marker'), aviso = $('[data-aviso]');
   const principal = $<HTMLButtonElement>('[data-principal]');
   const antes = $<HTMLButtonElement>('[data-step="-1"]'), despues = $<HTMLButtonElement>('[data-step="1"]');
   const cabecera = document.querySelector<HTMLElement>('.site-header');
@@ -51,15 +50,14 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   let marcoDe = (_i: number): Marco => ({ y: 0, w: 0, h: 0, lampara: 0 }); // el marco de una pieza, con la forma de su obra
   let situar = (_i: number) => {}, medida = 0; // cuelga una pieza en su lugar, con las medidas de esta pantalla
   let escala = 0; // píxeles de pared por píxel de página; 0 = falta medir la tarjeta de video
-  const dos = (n: number) => String(n).padStart(2, '0');
 
   const medir = () => {
     const vw = view.clientWidth, vh = view.clientHeight, visible = front.clientHeight;
     if (!vw || !visible) return false; // oculta: se está viendo el mazo
     const esAlta = alta.matches, bajita = visible < (esAlta ? 600 : 480);
     const musica = document.querySelector('.gp') ? 60 : 0;
-    const arriba = esAlta ? (bajita ? 12 : 28) : bajita ? 16 : 60;
-    const abajo = (esAlta ? (bajita ? 136 : 150) : bajita ? 76 : 92) + musica;
+    const arriba = esAlta ? (bajita ? 72 : 76) : bajita ? 16 : 60;
+    const abajo = (esAlta ? (bajita ? 84 : 98) : bajita ? 76 : 92) + musica;
     const libre = Math.max(180, visible - arriba - abajo);
     const cy = arriba + libre / 2;
 
@@ -92,8 +90,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const paso = esAlta ? 1000 : 950, primera = esAlta ? 1250 : 1400;
     plano = {
       mitad, piso, techo, dx: esAlta ? 0 : 220, paso, primera, inicio: -700,
-      // cada letrero cuelga a medio camino entre el último de un año y el primero del siguiente
-      umbrales: letreros.map((el) => primera + (Number(el.dataset.letrero) - 0.5) * paso),
       piezas: marcos.length, fin: primera + (marcos.length - 1) * paso + 1700,
       distancia: esAlta ? 800 : 1050, giro: esAlta ? 76 : 68,
     };
@@ -128,7 +124,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     };
     medida++;
     colgadas.forEach((i) => { situar(i); situada[i] = medida; });
-    letreros.forEach((el, j) => { el.style.transform = `translate3d(0, ${px(techo)}, ${px(-plano.umbrales[j])}) translateX(-50%)`; });
     fin.style.transform = `translate3d(0, 0, ${px(-plano.fin + 4)}) translate(-50%, -50%)`;
 
     rec.usar(plano);
@@ -156,7 +151,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   // Solo están colgadas las piezas cercanas; las demás esperan ocultas y no le cuestan nada
   // al navegador, así que la sala camina igual con 20 piezas que con 500.
   const colgadas = new Set<number>(marcos.flatMap((el, i) => (el.hidden ? [] : [i])));
-  const situada: number[] = [], opacidad: number[] = [], encendido: number[] = [];
+  const situada: number[] = [], opacidad: number[] = [];
   let centro = -99;
   const colgar = (s: number) => {
     const c = Math.round(s) - 1;
@@ -191,11 +186,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       el.style.opacity = String(o);
       el.style.pointerEvents = o ? '' : 'none';
     });
-    letreros.forEach((el, j) => {
-      const z = (plano.umbrales[j] - c.d) * co - c.x * se;
-      const o = z < 40 ? 0 : Math.round(20 * Math.min(1, Math.max(0, (5200 - z) / 3000))) / 20;
-      if (encendido[j] !== o) { encendido[j] = o; el.style.opacity = String(o); }
-    });
     if (dentro !== s > 0.12) {
       dentro = s > 0.12;
       intro.classList.toggle('is-off', dentro);
@@ -206,7 +196,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     alMover(s, Math.sin(c.yaw) / Math.sin(plano.giro * Math.PI / 180), rec.ultima);
   };
 
-  /** Cambió la parada a la que va: actualiza botones, barra y lo que se carga. */
+  /** Cambió la parada a la que va: actualiza los botones y lo que se carga. */
   const llegar = (n: number) => {
     marcos[actual - 1]?.classList.remove('is-current');
     marcos[n - 1]?.classList.add('is-current');
@@ -214,12 +204,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const pieza = piezas[n - 1];
     hall.classList.toggle('is-entry', n === 0);
     hall.classList.toggle('is-end', n === rec.ultima);
-    const epoca = pieza ? String(pieza.anio) : n === 0 ? t.entrance : t.exit;
-    if (pos.textContent !== epoca) {
-      pos.textContent = epoca;
-      abreAnios.setAttribute('aria-label', `${t.years}. ${epoca}`);
-      anios.querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', b.textContent === epoca));
-    }
     principal.textContent = pieza ? (pieza.tipo === 'video' ? `▶ ${t.watch}` : t.post) : n === 0 ? t.enter : `↑ ${t.restart}`;
     pieza ? principal.setAttribute('aria-label', `${pieza.tipo === 'video' ? t.watch : t.post}: ${pieza.titulo}`) : principal.removeAttribute('aria-label');
     // en la entrada y al final sobra una flecha: se retira y el foco pasa al botón principal
@@ -337,7 +321,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const boton = el.closest<HTMLElement>('[data-step], [data-ir], [data-principal], [data-open]');
     if (!boton) return;
     if (boton.dataset.step) return paso(Number(boton.dataset.step));
-    if (boton.dataset.ir) { verAnios(false); ir(Number(boton.dataset.ir)); principal.focus({ preventScroll: true }); return; }
+    if (boton.dataset.ir) { ir(Number(boton.dataset.ir)); principal.focus({ preventScroll: true }); return; }
     if (boton === principal) {
       const n = destino();
       if (n === 0) return ir(1);
@@ -354,12 +338,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const boton = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
     if (boton?.matches(':focus-visible') && destino() !== Number(boton.dataset.open) + 1) ir(Number(boton.dataset.open) + 1);
   }, { signal: ctl.signal });
-
-  // El año de abajo abre la lista de años, para saltar a otro
-  const verAnios = (abrir: boolean) => { anios.hidden = !abrir; abreAnios.setAttribute('aria-expanded', String(abrir)); };
-  abreAnios.addEventListener('click', () => verAnios(anios.hidden), { signal: ctl.signal });
-  oir('pointerdown', (e: PointerEvent) => { if (!anios.hidden && !(e.target as HTMLElement).closest('.hud-bar')) verAnios(false); }, { passive: true });
-  oir('keydown', (e: KeyboardEvent) => { if (e.key === 'Escape' && !anios.hidden) { verAnios(false); abreAnios.focus({ preventScroll: true }); } });
 
   // ---------------------------------------------------------------- Teclado
   oir('keydown', (e: KeyboardEvent) => {
@@ -455,7 +433,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     reposo = anunciado = Math.round(rec.s);
     marcos[actual - 1]?.classList.remove('is-current');
     actual = centro = -99;
-    opacidad.length = encendido.length = 0;
+    opacidad.length = 0;
     pintar();
   };
   let antesDe = '';
