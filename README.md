@@ -150,6 +150,7 @@ src/lib/                 → idiomas (i18n.ts), reproductor (player.js), calific
 src/data/                → listas de pistas de cada colección
 scripts/enrich-music.mjs → investigador musical
 scripts/escucha.mjs      → diario de escucha y CD del año (Last.fm, a través de ListenBrainz)
+scripts/tele.mjs         → suma lo que Jose pone en YouTube desde la tele (historial de Google Takeout)
 ```
 
 | Comando | Acción |

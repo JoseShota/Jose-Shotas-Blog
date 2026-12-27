@@ -7,6 +7,7 @@ import { EDICION, limpio } from './limpiar.mjs';
 
 const CUENTA = process.env.LISTENBRAINZ_USER ?? 'joseshota'; // su usuario en ListenBrainz
 const LISTENBRAINZ = process.env.LISTENBRAINZ_API || 'https://api.listenbrainz.org';
+const NOMBRES = process.env.NOMBRES_API || 'https://labs.api.listenbrainz.org';
 const MUSICBRAINZ = process.env.MUSICBRAINZ_API || 'https://musicbrainz.org';
 const PORTADAS = process.env.PORTADAS_API || 'https://coverartarchive.org';
 const DEEZER = process.env.DEEZER_API || 'https://api.deezer.com';
@@ -68,6 +69,50 @@ export async function fichas(ids) {
   };
   await Promise.all([tanda(), tanda(), tanda()]);
   return mapa;
+}
+
+/** Busca canciones por su nombre exacto. `pares`: [[artista, canción], ...] → [id de la grabación o null, ...] */
+export async function buscarCanciones(pares) {
+  const salida = pares.map(() => null), tandas = partir(pares.map((p, i) => [p, i]), 100);
+  const tanda = async () => {
+    for (let t = tandas.shift(); t; t = tandas.shift()) {
+      const r = await pedir(`${NOMBRES}/acr-lookup/json`, { cuerpo: t.map(([[a, c]]) => ({ artist_credit_name: a, recording_name: c })) });
+      for (const x of r) if (x.recording_mbid) salida[t[x.index][1]] = x.recording_mbid;
+    }
+  };
+  await Promise.all([tanda(), tanda(), tanda(), tanda()]);
+  return salida;
+}
+
+/** Quién firma cada grabación, escrito como en las escuchas de ListenBrainz, y lo que dura: Map(id → { ficha, segundos }) */
+export async function creditos(ids) {
+  const mapa = new Map();
+  for (const t of partir([...new Set(ids)], 100)) {
+    const r = await pedir(`${LISTENBRAINZ}/1/metadata/recording/`, { cuerpo: { recording_mbids: t, inc: 'artist release' } });
+    for (const [id, { artist, recording, release }] of Object.entries(r)) {
+      if (!artist?.artists?.length) continue;
+      const ficha = {
+        recording_mbid: id, recording_name: recording.name,
+        release_mbid: release?.mbid, caa_release_mbid: release?.caa_release_mbid,
+        artist_mbids: artist.artists.map((a) => a.artist_mbid),
+        artists: artist.artists.map((a) => ({ artist_credit_name: a.name, artist_mbid: a.artist_mbid, join_phrase: a.join_phrase })),
+      };
+      mapa.set(id, { ficha, segundos: recording.length ? recording.length / 1000 : null });
+    }
+  }
+  return mapa;
+}
+
+/** Lo que no está en MusicBrainz a veces sí está en Deezer. Solo si coinciden canción y artista: { artista, cancion, segundos } o null */
+export async function enDeezerCancion(pares) {
+  const iguales = (a, b) => limpio(a).replace(/[^\p{L}\p{N}]/gu, '') === limpio(b).replace(/[^\p{L}\p{N}]/gu, '');
+  for (const [artista, cancion] of pares.slice(0, 6)) {
+    const r = await pedir(`${DEEZER}/search?limit=10&q=${encodeURIComponent(`${artista} ${cancion}`)}`, { intentos: 3 });
+    const suya = r?.data?.find((t) => iguales(t.artist.name, artista) && iguales(t.title_short ?? t.title, cancion));
+    if (suya) return { artista: suya.artist.name, cancion: suya.title, segundos: suya.duration };
+    await esperar(110); // no más de 50 consultas cada 5 segundos
+  }
+  return null;
 }
 
 /** Cuánta gente escucha a cada artista en ListenBrainz: Map(id → personas) */
