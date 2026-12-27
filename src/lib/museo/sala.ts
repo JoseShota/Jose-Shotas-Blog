@@ -13,6 +13,7 @@ const CUADRO_LIBRE = 5; // milisegundos que las paredes pueden usar de cada cuad
 const ESCALA_MINIMA = 0.5;
 const CERCA = 7;  // piezas colgadas a cada lado del visitante; más allá, el pasillo ya está oscuro
 const PENUMBRA = 0.3; // cuánto se ve una pieza con su lámpara dormida
+const PACIENCIA = 1200; // milisegundos que la entrada espera a sus primeras fotos antes de prender la luz
 const LEJOS = 22; // de aquí en adelante no se camina todo el tramo: se cierra la luz y se abre casi al llegar
 
 type Avisos = {
@@ -110,7 +111,7 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
 
     hall.style.setProperty('--k', String(k));
     museo.style.setProperty('--cabecera', `${cabecera?.offsetHeight ?? 0}px`);
-    hall.style.setProperty('--letrero', `${(cabecera?.offsetHeight ?? 0) + (vistas?.offsetHeight ?? 0)}px`);
+    museo.style.setProperty('--letrero', `${(cabecera?.offsetHeight ?? 0) + (vistas?.offsetHeight ?? 0)}px`);
     view.style.perspective = `${vista.foco}px`;
     view.style.perspectiveOrigin = `50% ${cy}px`;
     scene.style.top = `${cy}px`;
@@ -211,7 +212,7 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
     if (andando !== rec.andando) {
       andando = rec.andando;
       hall.classList.toggle('en-camino', andando); // los botones se esconden mientras camina
-      if (andando) alAndar(); else soltarBoton();
+      if (andando) { alAndar(); prender(); } else soltarBoton();
     }
     if (pisadas !== rec.pisadas) { pisadas = rec.pisadas; alPisar(pisadas % 2, rec.fuerza); }
     if (destino() !== actual) llegar(destino());
@@ -452,6 +453,17 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
   }, { passive: false, signal: ctl.signal });
 
   // ---------------------------------------------------------------- Arranque y cambios de tamaño
+  // La sala se arma a oscuras. La luz se prende una sola vez, ya con la letra y las primeras fotos
+  // en su lugar, para que nada aparezca a medias; si alguien empieza a caminar antes, se prende ya.
+  let armada = false;
+  const prender = () => hall.classList.add('is-lista');
+  const armar = () => {
+    if (armada) return;
+    armada = true;
+    const cerca = marcos.slice(Math.max(0, actual - 1), actual + 3).map((el) => el.querySelector('img')!.decode().catch(() => {}));
+    Promise.race([Promise.all([document.fonts?.ready, ...cerca]), new Promise((r) => setTimeout(r, PACIENCIA))])
+      .then(() => requestAnimationFrame(prender));
+  };
   const acoplar = () => {
     const lugar = listo ? destino() : null;
     pendiente = null;
@@ -467,6 +479,7 @@ export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Av
     actual = centro = -99;
     opacidad.length = 0;
     pintar();
+    armar();
   };
   let antesDe = '';
   const ro = new ResizeObserver(() => {
