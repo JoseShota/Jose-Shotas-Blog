@@ -80,16 +80,6 @@ const datos = JSON.stringify({ piezas, colores: colgadas.map((x) => x.color) }).
 <BaseLayout title={SECTIONS.videos[lang]} lang={lang} section="videos" description={copy.description} fullWidth={true}>
   <div class="museo" data-museo data-vista="sala">
     <script is:inline type="application/json" data-piezas set:html={datos}></script>
-    {/* Quien pide menos movimiento entra al mazo; la última elección se recuerda */}
-    <script is:inline data-astro-rerun>
-      (() => {
-        const museo = document.querySelector('[data-museo]');
-        let vista = null;
-        try { vista = localStorage.getItem('museo-vista'); } catch {}
-        if (vista !== 'sala' && vista !== 'mazo') vista = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'mazo' : 'sala';
-        museo.dataset.vista = vista;
-      })();
-    </script>
     <div class="vistas">
       <div class="chip-row" role="group" aria-label={copy.views}>
         <button class="chip" type="button" data-ver="sala" aria-pressed="true">{copy.hallView}</button>
@@ -97,6 +87,21 @@ const datos = JSON.stringify({ piezas, colores: colgadas.map((x) => x.color) }).
       </div>
       <button class="chip" type="button" data-musica aria-pressed="false">♪ {copy.music}</button>
     </div>
+
+    {/* Antes de dibujar nada. Quien pide menos movimiento entra al mazo; la última elección se recuerda.
+        Y los botones de la entrada nacen debajo de la cabecera, sin brincar al cargar la sala */}
+    <script is:inline data-astro-rerun>
+      (() => {
+        const museo = document.querySelector('[data-museo]');
+        let vista = null;
+        try { vista = localStorage.getItem('museo-vista'); } catch {}
+        if (vista !== 'sala' && vista !== 'mazo') vista = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'mazo' : 'sala';
+        museo.dataset.vista = vista;
+        const cabecera = document.querySelector('.site-header')?.offsetHeight ?? 0;
+        museo.style.setProperty('--cabecera', `${cabecera}px`);
+        museo.style.setProperty('--letrero', `${cabecera + museo.querySelector('.vistas').offsetHeight}px`);
+      })();
+    </script>
 
     <div class="vista-sala"><VideoHall piezas={piezas} lang={lang} /></div>
 

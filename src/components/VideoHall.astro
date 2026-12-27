@@ -169,7 +169,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .end-marker { position: absolute; margin: 0; white-space: nowrap; color: #4fc3d2; font: calc(var(--k) * 42px) var(--font-mono); }
 
-  .hall-velo { position: fixed; z-index: 2; inset: 0; background: #070707; opacity: 0; pointer-events: none; }
+  .hall-velo { position: fixed; z-index: 2; inset: 0; background: #070707; opacity: 0; pointer-events: none; transition: opacity 0.7s ease-out; }
+  /* Mientras se arma, la sala está a oscuras: solo se lee el letrero. sala.ts prende la luz con .is-lista */
+  .hall:not(.is-lista) .hall-velo { opacity: 1; }
+  .hall:not(.is-lista) .hall-hud { opacity: 0; }
 
   /* --- Letrero de la entrada --- */
   .hall-front { position: fixed; z-index: 3; inset: 0 0 auto; height: 100vh; height: 100svh; pointer-events: none; }
@@ -231,6 +234,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .hall-hud {
     position: fixed; z-index: 4; left: 50%; bottom: var(--abajo); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 0.6rem; pointer-events: none; /* el hueco no tapa el botón Entrada */
+    transition: opacity 0.5s;
   }
   /* deja libre el reproductor de música cuando está abierto */
   :global(body:has(.gp)) .hall { --abajo: calc(76px + env(safe-area-inset-bottom)); }

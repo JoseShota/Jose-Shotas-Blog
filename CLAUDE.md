@@ -40,6 +40,8 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 
 **La fluidez va antes que el diseño.** Si un efecto hace más lento el recorrido, se quita. Mientras la cámara camina no se cargan imágenes grandes, no se cambian textos de más ni se animan sombras o desenfoques. Solo están colgadas las piezas cercanas (`CERCA` en `sala.ts`), así que el pasillo puede tener cientos; en saltos largos se apaga la luz y se abre casi al llegar.
 
+**Entrada:** la sala se arma a oscuras, con solo el letrero a la vista, y la luz se prende una vez, cuando ya están la letra y las primeras fotos (`.is-lista`). Nada debe aparecer a medias, amontonado ni brincar de lugar al abrir.
+
 **Luces:** el pasillo está en penumbra y cada obra despierta con su lámpara cuando el visitante se acerca (`despierta()` en `src/lib/museo/paredes.ts`). Depende solo de la distancia, así que no le cuesta nada al recorrido.
 
 **Pasos:** se oyen las pisadas al ritmo de la caminata, con el eco del mismo pasillo. No son grabaciones: se construyen al cargar la página (`src/lib/museo/pasos.ts`; el volumen es `NIVEL`). Obedecen al volumen y al silencio del reproductor.
