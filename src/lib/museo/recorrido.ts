@@ -1,7 +1,7 @@
 // El paseo por la sala: dónde está la cámara y cómo se mueve.
 // Una sola variable, s, dice en qué parte del recorrido va el visitante:
 // 0 = entrada, 1..n = frente a cada pieza, n + 1 = pared del fondo.
-// Deslizar la página, los botones, el teclado y la barra mueven s; un resorte
+// Deslizar la página, los botones y el teclado mueven s; un resorte
 // la suaviza, así que todo se siente igual venga de donde venga.
 // En laptop, las flechas dejan el recorrido: se camina a pie, sin paradas, y se
 // mira hacia donde uno quiera.
