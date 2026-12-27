@@ -1,4 +1,4 @@
-// El diario de escucha y el disco del año. Los escribe cada día scripts/escucha.mjs en src/data/.
+// El diario de escucha y el CD del año. Los escribe cada día scripts/escucha.mjs en src/data/.
 // Mientras esos archivos no existan, el sitio no muestra nada de esto.
 import { formatDate, type Lang } from './i18n';
 
@@ -29,7 +29,7 @@ export interface Anuario extends Cuentas {
   totalAlbumes: number;
   totalCanciones: number;
   /** Un carácter por hora del año, en base 36: cuántas canciones sonaron */
-  surco: string;
+  porHora: string;
   porMes: (Fila & { mes: string })[];
   albumes: Tops;
   artistas: Tops;
@@ -57,8 +57,8 @@ export const LASTFM = 'https://www.last.fm/user/Jose_Shota';
 
 // ---------- Cómo se dicen las cuentas ----------
 const UNIDADES = {
-  es: { veces: ['reproducción', 'reproducciones'], dias: ['día', 'días'], minutos: ['minuto', 'minutos'], artistas: ['artista', 'artistas'], discos: ['disco', 'discos'], canciones: ['canción', 'canciones'], horas: ['hora', 'horas'], vueltas: ['vuelta', 'vueltas'], personas: ['persona', 'personas'], paises: ['país', 'países'], conMusica: ['día con música', 'días con música'] },
-  en: { veces: ['play', 'plays'], dias: ['day', 'days'], minutos: ['minute', 'minutes'], artistas: ['artist', 'artists'], discos: ['album', 'albums'], canciones: ['song', 'songs'], horas: ['hour', 'hours'], vueltas: ['spin', 'spins'], personas: ['person', 'people'], paises: ['country', 'countries'], conMusica: ['day with music', 'days with music'] },
+  es: { veces: ['reproducción', 'reproducciones'], dias: ['día', 'días'], minutos: ['minuto', 'minutos'], artistas: ['artista', 'artistas'], discos: ['disco', 'discos'], canciones: ['canción', 'canciones'], horas: ['hora', 'horas'], tantas: ['vez', 'veces'], personas: ['persona', 'personas'], paises: ['país', 'países'], conMusica: ['día con música', 'días con música'] },
+  en: { veces: ['play', 'plays'], dias: ['day', 'days'], minutos: ['minute', 'minutes'], artistas: ['artist', 'artists'], discos: ['album', 'albums'], canciones: ['song', 'songs'], horas: ['hour', 'hours'], tantas: ['time', 'times'], personas: ['person', 'people'], paises: ['country', 'countries'], conMusica: ['day with music', 'days with music'] },
 } as const;
 export type Unidad = keyof (typeof UNIDADES)['es'];
 export const numero = (n: number, lang: Lang) => n.toLocaleString(lang === 'es' ? 'es-MX' : 'en-US');

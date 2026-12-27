@@ -40,7 +40,7 @@ export function agrupar(escuchas, clave, nombre) {
     veces: g.lista.length,
     dias: new Set(g.lista.map((e) => e.dia)).size,
     minutos: minutos(g.lista),
-    portadas: [...g.portadas].sort((a, b) => b[1] - a[1]).map(([id]) => id),
+    portadas: g.portadas,
     lista: g.lista,
   }));
 }
@@ -54,8 +54,14 @@ export function primeros(grupos, n, fila) {
     .sort((a, b) => b[m] - a[m] || b.dias - a.dias || b.veces - a.veces || a.nombre.localeCompare(b.nombre))
     .slice(0, n).map(fila)]));
 }
+/** Lo que hace falta para encontrar su portada */
+const buscaPortada = (g) => ({
+  k: g.k, nombre: g.nombre,
+  artistas: [...new Set([g.lista[0].artista, g.artista])],
+  portadas: [...g.portadas].sort((a, b) => b[1] - a[1]).map(([id]) => id),
+});
 const cuentas = ({ veces, dias, minutos }) => ({ veces, dias, minutos });
-export const filaDisco = (g) => ({ nombre: g.nombre, artista: g.artista, ...cuentas(g), portadas: g.portadas });
+export const filaDisco = (g) => ({ nombre: g.nombre, artista: g.artista, ...cuentas(g), busca: buscaPortada(g) });
 export const filaArtista = (g) => ({ nombre: g.nombre, ...cuentas(g) });
 export const filaCancion = (g) => ({ nombre: g.nombre, artista: g.artista, ...cuentas(g) });
 

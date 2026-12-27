@@ -1,11 +1,11 @@
 ---
-// El disco del año (/musica/2026): el resumen de lo que Jose escuchó, contado como un vinilo.
+// El CD del año (/musica/2026): el resumen de lo que Jose escuchó, contado como un CD.
 import Layout from '../layouts/Layout.astro';
 import Compartir from '../components/Compartir.astro';
 import { cuenta, diaYMes, nombreMedida, nombreMes, numero, tapaDe, unidad, LASTFM, MEDIDAS, type Anuario, type Fila } from '../lib/escucha';
 import { HISTORIAS, historiaNombre, historiaUrl } from '../lib/historiasMusica';
 import { SECTIONS, localize, type Lang } from '../lib/i18n';
-import { ETIQUETA, ORILLA, SEMANA, VUELTAS, radio, salida } from '../lib/surco';
+import { CENTRO_SVG, DATOS, LUZ, ORILLA, PLATA, SEMANA, VUELTAS, conico, grabado, radio, salida } from '../lib/cd';
 
 interface Props { lang: Lang; disco: Anuario }
 const { lang, disco: d } = Astro.props;
@@ -13,73 +13,74 @@ const es = lang === 'es';
 const n = (x: number) => numero(x, lang);
 const nombrePais = new Intl.DisplayNames([es ? 'es-MX' : 'en-US'], { type: 'region' });
 const horas = Math.round(d.minutos / 60);
+const PRIMER_CD = 1982; // salió a la venta el 1 de octubre de ese año
+const antesDelCd = (d.epocas?.anios ?? []).reduce((x, [a, veces]) => x + (a < PRIMER_CD ? veces : 0), 0);
+const enCds = Math.ceil(d.minutos / 80);
 const reloj = `${(d.hora + 11) % 12 + 1} ${d.hora < 12 ? 'am' : 'pm'}`;
 
 const t = es ? {
-  titulo: `Mi ${d.anio} en vinilo`,
+  titulo: `Mi ${d.anio} en CD`,
   descripcion: `El ${d.anio} de Jose Shōta en música: ${cuenta(d.veces, 'veces', lang)}, ${cuenta(d.totalAlbumes, 'discos', lang)} y ${cuenta(d.totalArtistas, 'artistas', lang)}.`,
   kicker: 'CURADURÍA / EL_DISCO_DEL_AÑO',
-  intro: 'Este disco es mi año. Cada vuelta es una semana: empieza en enero, en la orilla, y termina en diciembre, junto a la etiqueta. Donde el surco brilla, sonaba música.',
-  sigue: `Sigue girando: se actualiza cada mañana hasta que termine ${d.anio}.`,
-  surco: `Un disco de vinilo dibujado con las ${n(d.veces)} canciones que sonaron en ${d.anio}, hora por hora.`,
-  pista: 'Pasa el cursor por el surco para ver qué día era.', pistaDedo: 'Toca el surco para ver qué día era.', silencio: 'silencio',
-  estereo: 'Estéreo', lado: 'Lado',
+  intro: 'Este CD es mi año. Se lee como todos los CD, de adentro hacia afuera: enero está junto al centro y diciembre en la orilla. Cada vuelta es una semana, y donde brilla, sonaba música.',
+  sigue: `Sigue grabándose: se actualiza cada mañana hasta que termine ${d.anio}.`,
+  dibujo: `Un CD dibujado con las ${n(d.veces)} canciones que sonaron en ${d.anio}, hora por hora.`,
+  matriz: `Jose Shōta · Mi ${d.anio} · ${cuenta(d.minutos, 'minutos', lang)}`,
+  pista: 'Pasa el cursor por el CD', pistaDedo: 'Toca el CD', pistaPara: 'para ver qué día era', silencio: 'silencio', semana: 'Semana', rapido: 'Girar a 52×',
   meses: ['Un disco por mes', 'El disco al que volví más días cada mes, sin repetir.'],
-  top: ['Los más gastados', 'Lo que más puse, según cómo se cuente.'],
+  top: ['Los más rayados', 'Lo que más puse, según cómo se cuente.'],
   medida: 'Contar por', artistas: 'Artistas', canciones: 'Canciones', discos: 'Discos',
-  enteros: ['De principio a fin', d.enteros && `${n(d.enteros.vueltas)} veces puse un disco completo. Fueron ${cuenta(d.enteros.discos, 'discos', lang)} distintos, y estos son los que más vueltas dieron.`],
+  enteros: ['Sin saltar pistas', d.enteros && `${n(d.enteros.vueltas)} veces puse un disco completo. Fueron ${n(d.enteros.discos)} distintos, y estos son los que más veces sonaron enteros.`],
   enterosNota: 'Un disco cuenta cuando sonaron seguidas al menos 9 de cada 10 pistas.',
-  bucle: ['En bucle', d.bucle && `El ${diaYMes(d.bucle.dia, lang)} puse ${cuenta(d.bucle.veces, 'canciones', lang)} de ${d.bucle.nombre}, unas ${cuenta(d.bucle.vueltas, 'vueltas', lang)} al disco.`],
-  repetir: d.repeticiones && [`${n(d.repeticiones.total)} veces volví a poner la misma canción en cuanto terminó. La que más: `, `, de ${d.repeticiones.artista}, ${n(d.repeticiones.veces)} veces.`],
-  epocas: ['Año de prensado', 'De qué año es la música que puse.'],
-  primera: 'La grabación más antigua', canciones_: 'Reproducciones por año de salida',
-  paises: ['De dónde viene', d.paises && `Artistas de ${cuenta(d.paises.length, 'paises', lang)}. De cada uno, al que más volví.`],
+  bucle: ['En repeat', 'El disco que más sonó en un día y la canción que más repetí.'],
+  todo: d.bucle && ['El ', `, de ${d.bucle.artista}: ${cuenta(d.bucle.veces, 'canciones', lang)} en un solo día, unas ${cuenta(d.bucle.vueltas, 'tantas', lang)} el disco completo.`, ' puse '],
+  una: d.repeticiones && [`${n(d.repeticiones.total)} veces volví a poner la misma canción en cuanto terminó. La que más: `, `, de ${d.repeticiones.artista}, ${cuenta(d.repeticiones.veces, 'tantas', lang)}.`],
+  epocas: ['Año de grabación', 'De qué año es la música que puse.'],
+  porAnio: 'Reproducciones por año de salida', primerCd: 'sale el primer CD',
+  antes: `${cuenta(antesDelCd, 'veces', lang)} son de música anterior a ${PRIMER_CD}, cuando todavía no existía el CD.`,
+  primera: 'La grabación más antigua',
+  paises: ['Importados', d.paises && `Artistas de ${cuenta(d.paises.length, 'paises', lang)}. De cada uno, al que más volví.`],
   tambien: 'También',
-  joyas: ['Cajoneo', 'Artistas a los que volví y que casi nadie más tiene en ListenBrainz.'],
-  oyentes: (x: number) => x === 1 ? 'solo yo' : `${x} personas, conmigo`,
-  hora: ['La hora del disco', 'Cuándo sonó.'],
-  horas: [['A la hora que más puse música', reloj], ['Días seguidos con música', n(d.racha.dias), `del ${diaYMes(d.racha.desde, lang)} al ${diaYMes(d.racha.hasta, lang)}`], ['El día más largo', `${Math.round(d.mayor.minutos / 60)} h`, diaYMes(d.mayor.dia, lang)]],
+  hora: ['Tiempo total', `${cuenta(d.minutos, 'minutos', lang)} de música.`],
+  horas: [['Para grabarlo todo harían falta', n(enCds), 'CD de 80 minutos'], ['A la hora que más puse música', reloj], ['Días seguidos con música', n(d.racha.dias), `del ${diaYMes(d.racha.desde, lang)} al ${diaYMes(d.racha.hasta, lang)}`], ['El día más largo', `${Math.round(d.mayor.minutos / 60)} h`, diaYMes(d.mayor.dia, lang)]],
   contra: ['Contraportada', 'Para compartir en historias.'],
-  piezas: { disco: 'El disco', top: 'Lo que más puse', meses: 'Un disco por mes' }, todas: 'Las tres',
+  piezas: { disco: 'El CD', top: 'Lo que más puse', meses: 'Un disco por mes' }, todas: 'Las tres',
+  joyas: ['Pista oculta', 'Artistas a los que volví y que casi nadie más tiene en ListenBrainz.'],
+  oyentes: (x: number) => x === 1 ? 'solo yo' : `${x} personas, conmigo`,
   volver: 'Volver a la Curaduría', minutos: 'Los minutos y los países son aproximados.', perfil: 'Mi Last.fm', datos: 'Datos', portadas: 'Portadas',
 } : {
-  titulo: `My ${d.anio} on vinyl`,
+  titulo: `My ${d.anio} on CD`,
   descripcion: `Jose Shōta's ${d.anio} in music: ${cuenta(d.veces, 'veces', lang)}, ${cuenta(d.totalAlbumes, 'discos', lang)} and ${cuenta(d.totalArtistas, 'artistas', lang)}.`,
-  kicker: 'CURATION / THE_RECORD_OF_THE_YEAR',
-  intro: 'This record is my year. Each turn is a week: it starts in January, at the edge, and ends in December, next to the label. Where the groove glows, music was playing.',
-  sigue: `Still spinning: updated every morning until ${d.anio} is over.`,
-  surco: `A vinyl record drawn from the ${n(d.veces)} songs that played in ${d.anio}, hour by hour.`,
-  pista: 'Hover over the groove to see what day it was.', pistaDedo: 'Tap the groove to see what day it was.', silencio: 'silence',
-  estereo: 'Stereo', lado: 'Side',
+  kicker: 'CURATION / THE_DISC_OF_THE_YEAR',
+  intro: 'This CD is my year. It reads like every CD, from the inside out: January is next to the center and December is at the edge. Each turn is a week, and where it glows, music was playing.',
+  sigue: `Still recording: updated every morning until ${d.anio} is over.`,
+  dibujo: `A CD drawn from the ${n(d.veces)} songs that played in ${d.anio}, hour by hour.`,
+  matriz: `Jose Shōta · My ${d.anio} · ${cuenta(d.minutos, 'minutos', lang)}`,
+  pista: 'Hover over the CD', pistaDedo: 'Tap the CD', pistaPara: 'to see what day it was', silencio: 'silence', semana: 'Week', rapido: 'Spin at 52×',
   meses: ['One album a month', 'The album I came back to on the most days each month, without repeats.'],
-  top: ['The most worn out', 'What I played most, depending on how you count.'],
+  top: ['The most scratched', 'What I played most, depending on how you count.'],
   medida: 'Count by', artistas: 'Artists', canciones: 'Songs', discos: 'Albums',
-  enteros: ['From start to finish', d.enteros && `I played a full album ${n(d.enteros.vueltas)} times. ${n(d.enteros.discos)} different ones, and these got the most spins.`],
+  enteros: ['No skips', d.enteros && `I played a full album ${n(d.enteros.vueltas)} times. ${n(d.enteros.discos)} different ones, and these are the ones that played whole the most.`],
   enterosNota: 'An album counts when at least 9 out of 10 tracks played in a row.',
-  bucle: ['On repeat', d.bucle && `On ${diaYMes(d.bucle.dia, lang)} I played ${cuenta(d.bucle.veces, 'canciones', lang)} from ${d.bucle.nombre}, about ${cuenta(d.bucle.vueltas, 'vueltas', lang)} of the record.`],
-  repetir: d.repeticiones && [`${n(d.repeticiones.total)} times I played the same song again as soon as it ended. The top one: `, `, by ${d.repeticiones.artista}, ${n(d.repeticiones.veces)} times.`],
-  epocas: ['Year of pressing', 'What year the music I played is from.'],
-  primera: 'The oldest recording', canciones_: 'Plays by release year',
-  paises: ['Where it comes from', d.paises && `Artists from ${cuenta(d.paises.length, 'paises', lang)}. From each one, the one I came back to most.`],
+  bucle: ['On repeat', 'The album that played most in one day and the song I repeated most.'],
+  todo: d.bucle && ['On ', ` by ${d.bucle.artista}: ${cuenta(d.bucle.veces, 'canciones', lang)} in a single day, about ${cuenta(d.bucle.vueltas, 'tantas', lang)} the whole album.`, ' I played '],
+  una: d.repeticiones && [`${n(d.repeticiones.total)} times I played the same song again as soon as it ended. The top one: `, `, by ${d.repeticiones.artista}, ${cuenta(d.repeticiones.veces, 'tantas', lang)}.`],
+  epocas: ['Year of recording', 'What year the music I played is from.'],
+  porAnio: 'Plays by release year', primerCd: 'the first CD comes out',
+  antes: `${cuenta(antesDelCd, 'veces', lang)} are music from before ${PRIMER_CD}, when the CD didn't exist yet.`,
+  primera: 'The oldest recording',
+  paises: ['Imports', d.paises && `Artists from ${cuenta(d.paises.length, 'paises', lang)}. From each one, the one I came back to most.`],
   tambien: 'Also',
-  joyas: ['Crate digging', 'Artists I came back to that almost nobody else has on ListenBrainz.'],
-  oyentes: (x: number) => x === 1 ? 'just me' : `${x} people, counting me`,
-  hora: ['Record o’clock', 'When it played.'],
-  horas: [['The hour I played the most music', reloj], ['Days in a row with music', n(d.racha.dias), `from ${diaYMes(d.racha.desde, lang)} to ${diaYMes(d.racha.hasta, lang)}`], ['The longest day', `${Math.round(d.mayor.minutos / 60)} h`, diaYMes(d.mayor.dia, lang)]],
+  hora: ['Total time', `${cuenta(d.minutos, 'minutos', lang)} of music.`],
+  horas: [['Burning it all would take', n(enCds), '80-minute CDs'], ['The hour I played the most music', reloj], ['Days in a row with music', n(d.racha.dias), `from ${diaYMes(d.racha.desde, lang)} to ${diaYMes(d.racha.hasta, lang)}`], ['The longest day', `${Math.round(d.mayor.minutos / 60)} h`, diaYMes(d.mayor.dia, lang)]],
   contra: ['Back cover', 'To share as stories.'],
-  piezas: { disco: 'The record', top: 'What I played most', meses: 'One album a month' }, todas: 'All three',
+  piezas: { disco: 'The CD', top: 'What I played most', meses: 'One album a month' }, todas: 'All three',
+  joyas: ['Hidden track', 'Artists I came back to that almost nobody else has on ListenBrainz.'],
+  oyentes: (x: number) => x === 1 ? 'just me' : `${x} people, counting me`,
   volver: 'Back to Curation', minutos: 'Minutes and countries are approximate.', perfil: 'My Last.fm', datos: 'Data', portadas: 'Covers',
 };
 
 const totales = [[d.veces, 'veces'], [horas, 'horas'], [d.dias, 'conMusica'], [d.totalAlbumes, 'discos'], [d.totalArtistas, 'artistas']] as const;
-
-// El brazo: gira sobre su base hasta que la aguja cae en el último día grabado
-const BASE = { x: 1.12, y: -0.92 }, BRAZO = 1.3, lejos = Math.hypot(BASE.x, BASE.y);
-const angulo = (r: number) => {
-  const alCentro = Math.atan2(-BASE.y, -BASE.x);
-  return ((alCentro - Math.acos((lejos ** 2 + BRAZO ** 2 - r ** 2) / (2 * lejos * BRAZO))) * 180) / Math.PI - 90;
-};
-const grabado = salida(d.anio) + ((Date.parse(d.hasta) - Date.UTC(d.anio, 0, 1)) / 864e5 + 1) * 24;
 
 const epocas = d.epocas && (() => {
   const porAnio = new Map(d.epocas.anios), primero = Math.floor(d.epocas.anios[0][0] / 10) * 10;
@@ -87,52 +88,53 @@ const epocas = d.epocas && (() => {
   return Array.from({ length: d.anio - primero + 1 }, (_, i) => primero + i).map((a) => ({ a, veces: porAnio.get(a) ?? 0, alto: ((porAnio.get(a) ?? 0) / tope) * 100 }));
 })();
 
-// Las pistas del disco: A1, A2… B1, B2…, solo las que tienen datos
-const lados = [
-  { lado: 'A', pistas: ['meses', 'top', d.enteros && 'enteros', d.bucle && 'bucle'] },
-  { lado: 'B', pistas: [d.epocas && 'epocas', d.paises?.length && 'paises', d.joyas?.length && 'joyas', 'hora', 'contra'] },
-].map(({ lado, pistas }) => ({ lado, pistas: pistas.filter(Boolean).map((p, i) => ({ id: p as string, corte: `${lado}${i + 1}` })) }));
+// Las pistas del CD, solo las que tienen datos. La oculta va después del final, sin número
+const pistas = [
+  ...['meses', 'top', d.enteros && 'enteros', d.bucle && 'bucle', d.epocas && 'epocas', d.paises?.length && 'paises', 'hora', 'contra']
+    .filter(Boolean).map((id, i) => ({ id: id as string, numero: String(i + 1).padStart(2, '0') })),
+  ...(d.joyas?.length ? [{ id: 'joyas', numero: '--' }] : []),
+];
 const tops = MEDIDAS.map((m) => ({ m, discos: d.albumes[m], listas: [[t.artistas, d.artistas[m]], [t.canciones, d.canciones[m]]] as [string, Fila[]][] }));
 const historias = HISTORIAS.map((h) => ({ h, texto: t.piezas[h], src: historiaUrl(d.anio, h, lang), nombre: historiaNombre(d.anio, h, lang) }));
 const ruta = `/musica/${d.anio}`;
 const maxVueltas = d.enteros?.lista[0].vueltas ?? 1;
-const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i + 1) * (23 / d.bucle!.vueltas)); // uno por vuelta
+const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 30 + (i + 1) * (19 / d.bucle!.vueltas)); // uno por cada vez que sonó entero
 ---
 <Layout title={t.titulo} lang={lang} section="musica" description={t.descripcion}>
-  <div class="anuario">
+  <div class="anuario" style={`--plata:${conico(PLATA)};--luz:${conico(LUZ)}`}>
     <section class="portada" aria-labelledby="portada-titulo">
-      <div class="plato" style={`--desde:${angulo(ORILLA)}deg;--hasta:${angulo(radio(grabado))}deg`}
-        data-plato data-surco={d.surco} data-anio={d.anio} data-geometria={JSON.stringify({ salida: salida(d.anio), VUELTAS, SEMANA, afuera: radio(0), adentro: radio(VUELTAS * SEMANA) })}
-        data-lang={lang} data-silencio={t.silencio} data-canciones={JSON.stringify([unidad(1, 'canciones', lang), unidad(2, 'canciones', lang)])}>
-        <div class="disco" role="img" aria-label={t.surco}>
-          <img src={`/tarjetas/musica/${d.anio}-surco.webp`} alt="" width="1200" height="1200" fetchpriority="high" />
-          <div class="etiqueta" style={`width:${(ETIQUETA - 0.04) * 100}%`} aria-hidden="true"><span>Jose Shōta</span><b>{d.anio}</b><span>33⅓ RPM</span></div>
+      <div class="lector" data-lector data-por-hora={d.porHora} data-anio={d.anio} data-geometria={JSON.stringify({ salida: salida(d.anio), VUELTAS, SEMANA, adentro: DATOS, afuera: ORILLA })}
+        data-lang={lang} data-textos={JSON.stringify({ silencio: t.silencio, semana: t.semana, una: unidad(1, 'canciones', lang), varias: unidad(2, 'canciones', lang) })}>
+        <div class="plata"></div>
+        <div class="disco" role="img" aria-label={t.dibujo}>
+          <img src={`/tarjetas/musica/${d.anio}-pista.webp`} alt="" width="1200" height="1200" fetchpriority="high" />
+          <svg viewBox="-1 -1 2 2" fill="none" aria-hidden="true">
+            <Fragment set:html={CENTRO_SVG} />
+            <path id="matriz" d="M0 -.325A.325 .325 0 1 1 -.001 -.325" />
+            <text><textPath href="#matriz">{t.matriz}</textPath></text>
+          </svg>
         </div>
         <div class="luz" aria-hidden="true"></div>
-        <svg class="brazo" viewBox="0 0 100 92" aria-hidden="true">
-          <circle cx="89.04" cy="9.36" r="6.4" class="base" />
-          <g><path d="M89.04 2.4V58" /><path class="capsula" d="M87.2 56.4h3.7l-.5 7.4h-2.7z" /><circle cx="89.04" cy="9.36" r="3" class="eje" /></g>
-        </svg>
+        <div class="laser" style={`--va:${(radio(salida(d.anio) + grabado(d)) * 100).toFixed(1)}%;--inicio:${DATOS * 100}%`} aria-hidden="true"><i></i></div>
       </div>
       <div class="ficha">
         <h2 class="section-kicker" id="portada-titulo">&gt; {t.kicker}</h2>
         <p class="lectura">{t.intro}</p>
         {!d.cerrado && <p class="menor">{t.sigue}</p>}
+        <div class="pantalla" data-pantalla>
+          <p><span data-arriba><span class="con-cursor">{t.pista}</span><span class="con-dedo">{t.pistaDedo}</span></span><button type="button" data-rapido aria-pressed="false" aria-label={t.rapido}>52×</button></p>
+          <p class="lcd" data-abajo>{t.pistaPara}</p>
+        </div>
         <dl class="totales">
           {totales.map(([x, u]) => <div><dd>{n(x)}</dd><dt>{unidad(x, u, lang)}</dt></div>)}
         </dl>
-        <p class="aguja" data-aguja><span class="con-cursor">{t.pista}</span><span class="con-dedo">{t.pistaDedo}</span></p>
-        <button class="chip rpm" type="button" data-rpm aria-pressed="false">33⅓ RPM</button>
       </div>
     </section>
 
-    {lados.map(({ lado, pistas }) => (
-      <>
-        <p class="lado" aria-hidden="true"><span>{t.lado} {lado}</span></p>
-        {pistas.map(({ id, corte }) => {
+        {pistas.map(({ id, numero: corte }) => {
           const [titulo, texto] = (t as any)[id] as [string, string];
           return (
-            <section class="pista" aria-labelledby={id}>
+            <section class:list={['pista', { oculta: id === 'joyas' }]} aria-labelledby={id}>
               <header><span class="corte" aria-hidden="true">{corte}</span><h2 id={id}>{titulo}</h2><p>{texto}</p></header>
 
               {id === 'meses' && (
@@ -140,7 +142,7 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
                   {d.porMes.map((m) => (
                     <li>
                       <p class="mes">{nombreMes(m.mes, lang)}</p>
-                      <div class="tapa">{tapaDe(m, d.anio) ? <img src={tapaDe(m, d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" /> : <span aria-hidden="true">{m.nombre.slice(0, 1)}</span>}</div>
+                      <div class="tapa caja">{tapaDe(m, d.anio) ? <img src={tapaDe(m, d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" /> : <span aria-hidden="true">{m.nombre.slice(0, 1)}</span>}</div>
                       <p class="nombre">{m.nombre}</p>
                       <p class="menor">{m.artista}</p>
                       <p class="veces">{cuenta(m.dias, 'dias', lang)}</p>
@@ -159,7 +161,7 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
                       <div class="primero">
                         <div class="funda">
                           <div class="asoma" aria-hidden="true"></div>
-                          <div class="tapa">{tapaDe(discos[0], d.anio) ? <img src={tapaDe(discos[0], d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" /> : <span aria-hidden="true">{discos[0].nombre.slice(0, 1)}</span>}</div>
+                          <div class="tapa caja">{tapaDe(discos[0], d.anio) ? <img src={tapaDe(discos[0], d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" /> : <span aria-hidden="true">{discos[0].nombre.slice(0, 1)}</span>}</div>
                         </div>
                         <p class="grande">{n(discos[0][m])} <small>{unidad(discos[0][m], m, lang)}</small></p>
                         <p class="nombre">{discos[0].nombre}</p>
@@ -189,7 +191,7 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
                       <li style={`--grosor:${(l.vueltas / maxVueltas).toFixed(2)}`}>
                         {tapaDe(l, d.anio) && <img src={tapaDe(l, d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" />}
                         <span class="fila"><span class="nombre">{l.nombre}</span><span class="menor">{l.artista}</span></span>
-                        <span class="veces">{cuenta(l.vueltas, 'vueltas', lang)}</span>
+                        <span class="veces">{cuenta(l.vueltas, 'tantas', lang)}</span>
                       </li>
                     ))}
                   </ol>
@@ -197,28 +199,32 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
                 </>
               )}
 
-              {id === 'bucle' && d.bucle && (
+              {id === 'bucle' && d.bucle && t.todo && (
                 <div class="bucle">
                   <div class="anillos" aria-hidden="true">
                     <svg viewBox="0 0 100 100">{anillos.map((r) => <circle cx="50" cy="50" r={r} />)}</svg>
-                    {tapaDe(d.bucle, d.anio) ? <img src={tapaDe(d.bucle, d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" /> : <span>{d.bucle.vueltas}×</span>}
+                    {tapaDe(d.bucle, d.anio) ? <img src={tapaDe(d.bucle, d.anio)} alt="" width="500" height="500" loading="lazy" decoding="async" /> : <span></span>}
                   </div>
-                  {t.repetir && <p class="lectura">{t.repetir[0]}<b>{d.repeticiones!.nombre}</b>{t.repetir[1]}</p>}
+                  <dl class="modos">
+                    <div><dt>↻ All</dt><dd class="lectura">{t.todo[0]}{diaYMes(d.bucle.dia, lang)}{t.todo[2]}<b>{d.bucle.nombre}</b>{t.todo[1]}</dd></div>
+                    {t.una && <div><dt>↻ 1</dt><dd class="lectura">{t.una[0]}<b>{d.repeticiones!.nombre}</b>{t.una[1]}</dd></div>}
+                  </dl>
                 </div>
               )}
 
               {id === 'epocas' && epocas && d.epocas && (
                 <figure class="epocas">
-                  <figcaption>{t.canciones_}</figcaption>
+                  <figcaption>{t.porAnio}</figcaption>
                   <ol>
                     {epocas.map((e, i) => (
-                      <li class:list={{ final: i >= epocas.length / 2 }}>
+                      <li class:list={{ final: i >= epocas.length / 2, antes: e.a < PRIMER_CD, estreno: e.a === PRIMER_CD }}>
+                        {e.a === PRIMER_CD && <span class="marca" aria-hidden="true">{e.a}: {t.primerCd}</span>}
                         <i style={`height:${e.alto}%`}></i><span class="nota">{e.a}: {cuenta(e.veces, 'veces', lang)}</span>
                       </li>
                     ))}
                   </ol>
                   <p class="decadas" aria-hidden="true">{epocas.filter((e) => e.a % 10 === 0).map((e) => <span style={`left:${((e.a - epocas[0].a) / epocas.length) * 100}%`}>{e.a}</span>)}</p>
-                  <p class="lectura">{t.primera}: <b>{d.epocas.primera.nombre}</b>, {d.epocas.primera.artista}, {d.epocas.primera.anio}.</p>
+                  <p class="lectura">{antesDelCd > 0 && `${t.antes} `}{t.primera}: <b>{d.epocas.primera.nombre}</b>, {d.epocas.primera.artista}, {d.epocas.primera.anio}.</p>
                 </figure>
               )}
 
@@ -255,13 +261,11 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
             </section>
           );
         })}
-      </>
-    ))}
 
     <p class="fuentes">
       {t.minutos}{' '}<a href={LASTFM} target="_blank" rel="noopener">{t.perfil} ↗</a> ·
       {t.datos}: <a href="https://listenbrainz.org" target="_blank" rel="noopener">ListenBrainz</a>, <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a> ·
-      {t.portadas}: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>
+      {t.portadas}: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>, <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>
     </p>
     <p><a class="back-link" href={localize(SECTIONS.musica.path, lang)}>← {t.volver}</a></p>
   </div>
@@ -269,45 +273,46 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    const plato = document.querySelector<HTMLElement>('[data-plato]');
-    if (!plato) return;
+    const lector = document.querySelector<HTMLElement>('[data-lector]');
+    if (!lector) return;
 
-    // Los más gastados: reproducciones, días o minutos
+    // Los más rayados: reproducciones, días o minutos
     const tops = document.querySelector<HTMLElement>('[data-tops]')!;
     tops.querySelectorAll('button').forEach((b, _, todos) => b.addEventListener('click', () => {
       todos.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       tops.querySelectorAll<HTMLElement>('[data-medida]').forEach((p) => { p.hidden = p.dataset.medida !== b.value; });
     }));
 
-    // 33⅓ de verdad: una vuelta cada 1.8 segundos
-    const disco = plato.querySelector<HTMLElement>('.disco')!;
+    // 52×, como las unidades de CD, y porque son 52 semanas
+    const disco = lector.querySelector<HTMLElement>('.disco')!;
     const giro = disco.getAnimations()[0];
-    const rpm = document.querySelector<HTMLButtonElement>('[data-rpm]')!;
-    rpm.hidden = !giro;
-    rpm.addEventListener('click', () => {
-      const rapido = rpm.getAttribute('aria-pressed') !== 'true';
-      rpm.setAttribute('aria-pressed', String(rapido));
-      giro.updatePlaybackRate(rapido ? Number(giro.effect!.getComputedTiming().duration) / 1800 : 1);
+    const rapido = document.querySelector<HTMLButtonElement>('[data-rapido]')!;
+    rapido.hidden = !giro;
+    rapido.addEventListener('click', () => {
+      const va = rapido.getAttribute('aria-pressed') !== 'true';
+      rapido.setAttribute('aria-pressed', String(va));
+      giro.updatePlaybackRate(va ? 52 : 1);
     });
 
     // Qué día y qué hora hay debajo del cursor
-    const { surco, anio, lang, silencio, canciones, geometria } = plato.dataset as Record<string, string>;
-    const g = JSON.parse(geometria), [una, varias] = JSON.parse(canciones);
-    const aguja = document.querySelector<HTMLElement>('[data-aguja]')!;
-    const fecha = new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', hour12: true, timeZone: 'UTC' });
+    const { porHora, anio, lang, textos, geometria } = lector.dataset as Record<string, string>;
+    const g = JSON.parse(geometria), t = JSON.parse(textos);
+    const arriba = document.querySelector<HTMLElement>('[data-arriba]')!, abajo = document.querySelector<HTMLElement>('[data-abajo]')!;
+    const fecha = new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', hour12: true, timeZone: 'UTC' });
     const leer = (e: PointerEvent) => {
-      const caja = disco.parentElement!.querySelector('.luz')!.getBoundingClientRect(); // el disco gira; su luz no
+      const caja = lector.getBoundingClientRect();
       const x = (e.clientX - caja.left) / caja.width * 2 - 1, y = (e.clientY - caja.top) / caja.height * 2 - 1;
       const girado = giro ? Number(giro.effect!.getComputedTiming().progress ?? 0) : 0;
-      const vuelta = ((-(Math.atan2(y, x) / (2 * Math.PI)) - 0.25 + girado) % 1 + 1) % 1; // desde arriba, contra las manecillas
-      const semana = Math.round((g.afuera - Math.hypot(x, y)) / (g.afuera - g.adentro) * g.VUELTAS - vuelta);
+      const vuelta = ((Math.atan2(y, x) / (2 * Math.PI) + 0.25 + girado) % 1 + 1) % 1; // desde arriba, como las manecillas
+      const semana = Math.round((Math.hypot(x, y) - g.adentro) / (g.afuera - g.adentro) * g.VUELTAS - vuelta);
       const hora = Math.floor((semana + vuelta) * g.SEMANA) - g.salida;
-      if (semana < 0 || hora < 0 || hora >= surco.length) return;
-      const n = parseInt(surco[hora], 36);
-      aguja.textContent = `${fecha.format(Date.UTC(Number(anio), 0, 1, hora))}: ${n ? `${n} ${n === 1 ? una : varias}` : silencio}`;
+      if (semana < 0 || hora < 0 || hora >= porHora.length) return;
+      const n = parseInt(porHora[hora], 36);
+      arriba.textContent = `${t.semana} ${String(semana + 1).padStart(2, '0')} · ${fecha.format(Date.UTC(Number(anio), 0, 1, hora))}`;
+      abajo.textContent = n ? `${n} ${n === 1 ? t.una : t.varias}` : t.silencio;
     };
-    plato.addEventListener('pointermove', leer);
-    plato.addEventListener('pointerdown', leer);
+    lector.addEventListener('pointermove', leer);
+    lector.addEventListener('pointerdown', leer);
   });
 </script>
 
@@ -324,39 +329,38 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
   .grande small { font-size: 0.85rem; letter-spacing: 0; color: var(--color-text-accent); }
   .anuario h3 { font-weight: normal; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-accent); margin: 0 0 0.6rem; }
 
-  /* ---------- Portada: el disco ---------- */
+  /* ---------- Portada: el CD ---------- */
   .portada { display: grid; gap: 2rem 4rem; align-items: center; }
-  @media (min-width: 900px) { .portada { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: min(72vh, 46rem); } }
-  .plato { position: relative; aspect-ratio: 100 / 92; width: 100%; max-width: 46rem; touch-action: pan-y; }
-  .disco, .luz { position: absolute; left: 0; bottom: 2.17%; width: 84%; aspect-ratio: 1; border-radius: 50%; }
-  .disco img { display: block; width: 100%; height: 100%; }
-  .luz { background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.09) 14%, transparent 20% 56%, rgb(255 255 255 / 0.07) 63%, transparent 70%); pointer-events: none; }
-  .etiqueta {
-    position: absolute; inset: 0; margin: auto; aspect-ratio: 1; border-radius: 50%; background: var(--color-highlight); color: #000;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5% 0; box-sizing: border-box; line-height: 1.1;
-    font-size: clamp(0.42rem, 1.1vw, 0.68rem);
-  }
-  .etiqueta b { font-size: 1.9em; order: 3; }
-  .etiqueta span:last-of-type { order: 4; }
-  .etiqueta::before { content: ''; order: 2; width: 7%; aspect-ratio: 1; border-radius: 50%; background: var(--color-bg); }
-  .brazo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .brazo g { transform-box: view-box; transform-origin: 89.04px 9.36px; transform: rotate(var(--hasta)); }
-  .brazo path { stroke: #b9b9b9; stroke-width: 0.9; stroke-linecap: round; }
-  .brazo .capsula { fill: #ddd; stroke: none; }
-  .brazo .base { fill: #1a1a1a; stroke: var(--color-line); stroke-width: 0.4; }
-  .brazo .eje { fill: #b9b9b9; }
+  @media (min-width: 900px) { .portada { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+  .lector { position: relative; aspect-ratio: 1; width: 100%; max-width: 40rem; overflow: clip; touch-action: pan-y; } /* al girar, las esquinas no ensanchan la página */
+  .plata, .disco, .luz { position: absolute; inset: 0; border-radius: 50%; }
+  .plata, .luz { mask: radial-gradient(closest-side, transparent 38.3%, #000 38.7%); }
+  .plata { background: var(--plata); }
+  .luz { background: var(--luz); pointer-events: none; }
+  .disco img, .disco svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .disco text { font-size: 0.043px; letter-spacing: 0.009px; fill: #fff; fill-opacity: 0.45; text-transform: uppercase; }
+  .laser { position: absolute; left: 50%; top: 50%; width: 50%; height: 0; transform: rotate(112deg); transform-origin: 0 0; pointer-events: none; }
+  .laser i { display: block; transform: translateX(var(--va)); }
+  .laser i::before { content: ''; position: absolute; width: 0.7rem; height: 0.7rem; margin: -0.35rem; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, #ff4a4a 32%, rgb(255 40 40 / 0.35) 55%, transparent 72%); }
+
+  /* la pantalla del reproductor */
+  .pantalla { margin-top: 1.4rem; padding: 0.7rem 0.9rem; border: 1px solid var(--color-line); border-radius: 4px; background: #0a0a0a; color: var(--color-highlight); }
+  .pantalla p { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 1.8rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pantalla .lcd { font-size: clamp(1.1rem, 2.4vw, 1.5rem); letter-spacing: -0.02em; min-height: 2.2rem; }
+  .pantalla button { font: inherit; color: var(--color-text-accent); background: none; border: 1px solid var(--color-line); border-radius: 3px; padding: 0.15rem 0.6rem; cursor: pointer; }
+  .pantalla button:hover { color: var(--color-text-light); }
+  .pantalla button[aria-pressed='true'] { color: #000; background: var(--color-highlight); border-color: var(--color-highlight); }
+  .con-dedo { display: none; }
+  @media (pointer: coarse) { .con-dedo { display: inline; } .con-cursor { display: none; } .pantalla button { min-height: 44px; min-width: 44px; } }
+
   .totales { display: flex; flex-wrap: wrap; gap: 1.1rem 2.2rem; margin: 1.6rem 0 !important; }
   .totales div { display: flex; flex-direction: column; }
   .totales dd { font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.1; letter-spacing: -0.04em; }
   .totales dt { font-size: 0.75rem; color: var(--color-text-accent); }
-  .aguja { font-size: 0.8rem; color: var(--color-highlight); min-height: 3.2em; }
-  .con-dedo { display: none; }
-  @media (pointer: coarse) { .con-dedo { display: inline; } .con-cursor { display: none; } }
 
-  /* ---------- Lados y pistas ---------- */
-  .lado { display: flex; align-items: center; gap: 1rem; margin: 6rem 0 0 !important; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-text-accent); }
-  .lado::after { content: ''; flex: 1; border-top: 1px dashed var(--color-line); }
-  .pista { padding: 4rem 0 2rem; }
+  /* ---------- Pistas ---------- */
+  .pista { padding: 5rem 0 2rem; }
+  .oculta { padding-top: 14rem; } /* el silencio de antes de la pista oculta */
   .pista header { display: grid; grid-template-columns: auto 1fr; gap: 0 1.2rem; align-items: baseline; margin-bottom: 2rem; }
   .corte { font-size: 1rem; color: var(--color-highlight); }
   .pista h2 { font-weight: normal; font-size: clamp(1.5rem, 4.5vw, 2.6rem); line-height: 1.15; letter-spacing: -0.05em; margin: 0; }
@@ -365,6 +369,10 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
   .tapa { aspect-ratio: 1; background: #000; border: 1px solid var(--color-line); display: grid; place-items: center; overflow: hidden; }
   .tapa img { width: 100%; height: 100%; object-fit: cover; transition: filter .5s, opacity .5s; }
   .tapa span { font-size: 3rem; color: var(--color-line); }
+  /* la caja: bisagra a la izquierda y el brillo del plástico */
+  .caja { position: relative; aspect-ratio: 142 / 125; grid-template-columns: 12% 1fr; border-color: #3b3b3b; border-radius: 2px; background: linear-gradient(90deg, #0b0b0b, #2b2b2b 3%, #171717 6%, #0d0d0d 11%, #3a3a3a 11.6%, #000 12.4%); }
+  .caja > * { grid-column: 2; }
+  .caja::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.13), transparent 26% 62%, rgb(255 255 255 / 0.07) 74%, transparent 80%); }
 
   .doce { display: grid; gap: 2rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 600px) { .doce { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -382,12 +390,12 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
   @media (min-width: 900px) { .tops { grid-template-columns: 20rem minmax(0, 1fr); } }
   .funda { position: relative; width: 74%; max-width: 15rem; margin-bottom: 1rem; }
   .funda .tapa { position: relative; }
-  .asoma { position: absolute; top: 2%; left: 34%; height: 96%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #111 0 3%, var(--color-highlight) 3.5% 16%, #111 16.5% 17.5%, transparent 18%), repeating-radial-gradient(circle, #080808 0 2px, #1c1c1c 2.5px 3px); }
+  .asoma { position: absolute; top: 3%; left: 38%; height: 94%; aspect-ratio: 1; border-radius: 50%; background: var(--luz), var(--plata); }
   .listas { display: grid; gap: 2rem 2.5rem; align-content: start; }
   @media (min-width: 640px) { .listas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .listas li, .joyas li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.06); }
 
-  /* lomos en la repisa: más gordo el que dio más vueltas */
+  /* lomos en la torre de discos: más gordo el que más veces sonó entero */
   .lomos { max-width: 46rem; display: grid; gap: 2px; border-bottom: 3px solid var(--color-line); padding-bottom: 2px !important; }
   .lomos li { display: flex; align-items: center; gap: 1rem; min-height: calc(3.2rem + 3.6rem * var(--grosor)); background: linear-gradient(#1f1f1f, #161616 12% 88%, #0c0c0c); border: 1px solid var(--color-line); padding-right: 1rem; }
   .lomos img { align-self: stretch; width: 3.2rem; height: auto; object-fit: cover; flex: none; }
@@ -399,15 +407,19 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
   @media (min-width: 768px) { .bucle { grid-template-columns: 22rem minmax(0, 1fr); } }
   .anillos { position: relative; aspect-ratio: 1; width: 100%; max-width: 22rem; }
   .anillos svg { width: 100%; height: 100%; fill: none; stroke: var(--color-highlight); stroke-width: 0.7; }
-  .anillos img { position: absolute; inset: 26%; width: 48%; height: 48%; border-radius: 50%; object-fit: cover; }
+  .anillos img, .anillos span { position: absolute; inset: 20%; width: 60%; height: 60%; border-radius: 50%; object-fit: cover; mask: radial-gradient(closest-side, transparent 13%, #000 13.8%); background: var(--color-highlight); }
+  .modos { display: grid; gap: 1.8rem; }
+  .modos dt { display: inline-block; font-size: 0.75rem; text-transform: uppercase; color: var(--color-highlight); border: 1px solid var(--color-highlight); border-radius: 3px; padding: 0.1rem 0.5rem; margin-bottom: 0.6rem; }
 
-  .anillos span { position: absolute; inset: 26%; display: grid; place-items: center; border-radius: 50%; background: var(--color-highlight); color: #000; font-size: 2.6rem; letter-spacing: -0.05em; }
 
   .epocas figcaption { font-size: 0.7rem; color: var(--color-text-accent); margin-bottom: 0.6rem; }
   .epocas ol { display: flex; height: 11rem; border-bottom: 1px solid var(--color-line); }
   .epocas li { position: relative; flex: 1; display: flex; align-items: flex-end; padding: 0 1px; }
   .epocas i { display: block; width: 100%; background: var(--color-highlight); border-radius: 3px 3px 0 0; }
+  .epocas .antes i { background: #5f5f5f; } /* antes de que existiera el CD */
   .epocas li:hover i { background: var(--color-text-light); }
+  .estreno { border-left: 1px dashed var(--color-text-accent); }
+  .marca { position: absolute; top: 0; left: 0.5rem; width: 8rem; font-size: 0.7rem; line-height: 1.4; color: var(--color-text-accent); }
   .nota { position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 1; pointer-events: none; opacity: 0; white-space: nowrap; background: #000; border: 1px solid var(--color-line); color: var(--color-text-light); font-size: 0.7rem; padding: 0.15rem 0.5rem; }
   .epocas li:hover .nota { opacity: 1; }
   .epocas .final .nota { left: auto; right: 0; }
@@ -422,7 +434,8 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
   .joyas { max-width: 46rem; }
 
   .horas { display: grid; gap: 2rem 3rem; }
-  @media (min-width: 640px) { .horas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 640px) { .horas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .horas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .horas dt { font-size: 0.75rem; color: var(--color-text-accent); margin-bottom: 0.4rem; }
 
   .historias { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.5rem !important; }
@@ -435,9 +448,9 @@ const anillos = Array.from({ length: d.bucle?.vueltas ?? 0 }, (_, i) => 26 + (i 
 
   @media (prefers-reduced-motion: no-preference) {
     .disco { animation: girar 90s linear infinite; }
-    .brazo g { animation: caer 2.6s cubic-bezier(.3, 0, .2, 1) .3s backwards; }
-    @keyframes girar { to { transform: rotate(360deg); } }
-    @keyframes caer { from { transform: rotate(var(--desde)); } }
+    .laser i { animation: leer 2.8s cubic-bezier(.3, 0, .2, 1) .3s backwards; }
+    @keyframes girar { to { transform: rotate(-360deg); } }
+    @keyframes leer { from { transform: translateX(var(--inicio)); } }
     /* cada pista entra al llegar a ella; donde el navegador no sabe hacerlo, ya está puesta */
     @supports (animation-timeline: view()) {
       .pista { animation: entrar linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }

@@ -10,7 +10,7 @@ const t = {
   es: {
     kicker: 'DIARIO / LO_QUE_ESCUCHO',
     intro: 'Lo que he estado escuchando.',
-    disco: (a: number) => `Mi ${a} en vinilo`, discoNota: 'El resumen de mi año, en un disco',
+    disco: (a: number) => `Mi ${a} en CD`, discoNota: 'El resumen de mi año, en un disco',
     periodo: 'Periodo', mes: '30 días', anio: '12 meses', medida: 'Contar por',
     ritmo: { mes: 'por día', anio: 'por mes' }, conMusica: 'Días con música', sin: 'sin música',
     listas: { albumes: 'Discos', artistas: 'Artistas', canciones: 'Canciones' },
@@ -19,7 +19,7 @@ const t = {
   en: {
     kicker: 'DIARY / WHAT_I_LISTEN_TO',
     intro: "What I've been listening to.",
-    disco: (a: number) => `My ${a} on vinyl`, discoNota: 'My year in review, on a record',
+    disco: (a: number) => `My ${a} on CD`, discoNota: 'My year in review, on a disc',
     periodo: 'Period', mes: '30 days', anio: '12 months', medida: 'Count by',
     ritmo: { mes: 'per day', anio: 'per month' }, conMusica: 'Days with music', sin: 'no music',
     listas: { albumes: 'Albums', artistas: 'Artists', canciones: 'Songs' },
@@ -56,7 +56,7 @@ const paneles = periodos.flatMap((id) => MEDIDAS.map((medida, m) => {
 
     {anuarios.map(({ anio }) => (
       <a class="puerta" href={localize(`/musica/${anio}`, lang)}>
-        <img src={`/tarjetas/musica/${anio}-surco-chico.webp`} alt="" width="228" height="228" loading="lazy" decoding="async" />
+        <img src={`/tarjetas/musica/${anio}-cd.webp`} alt="" width="228" height="228" loading="lazy" decoding="async" />
         <span><span class="puerta-titulo">{t.disco(anio)}</span><span class="menor">{t.discoNota}</span></span>
         <span class="flecha" aria-hidden="true">→</span>
       </a>
@@ -131,7 +131,7 @@ const paneles = periodos.flatMap((id) => MEDIDAS.map((medida, m) => {
     <p class="fuentes">
       {t.pie}{' '}{t.minutos}{' '}<a href={LASTFM} target="_blank" rel="noopener">{t.perfil} ↗</a> ·
       {t.datos}: <a href="https://listenbrainz.org" target="_blank" rel="noopener">ListenBrainz</a> ·
-      {t.portadas}: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>
+      {t.portadas}: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>, <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>
     </p>
   </section>
 )}
@@ -161,7 +161,7 @@ const paneles = periodos.flatMap((id) => MEDIDAS.map((medida, m) => {
   .mandos { display: flex; flex-wrap: wrap; gap: 0.7rem 2rem; margin-bottom: 1.2rem; }
   .resumen { font-size: 0.85rem; }
 
-  /* la entrada al disco del año */
+  /* la entrada al CD del año */
   .puerta { display: flex; align-items: center; gap: 1.2rem; max-width: 34rem; margin-bottom: 2rem; padding: 0.9rem 1.2rem 0.9rem 0.9rem; border: 1px dashed var(--color-line); text-decoration: none; color: var(--color-text-light); }
   .puerta:hover { border-color: var(--color-highlight); }
   .puerta img { width: 76px; height: 76px; flex: none; border-radius: 50%; }
@@ -169,8 +169,8 @@ const paneles = periodos.flatMap((id) => MEDIDAS.map((medida, m) => {
   .puerta-titulo { font-size: 1.05rem; }
   .flecha { margin-left: auto; color: var(--color-highlight); }
   @media (prefers-reduced-motion: no-preference) {
-    .puerta:hover img { animation: girar 1.8s linear infinite; } /* 33⅓ vueltas por minuto */
-    @keyframes girar { to { transform: rotate(360deg); } }
+    .puerta:hover img { animation: girar 1.2s linear infinite; }
+    @keyframes girar { to { transform: rotate(-360deg); } }
   }
 
   .ritmo { margin: 1.5rem 0 2.5rem; }

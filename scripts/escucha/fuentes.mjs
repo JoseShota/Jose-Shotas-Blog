@@ -1,14 +1,16 @@
 // De dónde salen los datos: ListenBrainz (lo escuchado y las fichas), MusicBrainz (países y
-// número de pistas) y Cover Art Archive (portadas). Las tres son libres y no piden clave.
+// número de pistas), y Cover Art Archive y Deezer (portadas). Ninguna pide clave.
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
 import sharp from 'sharp';
+import { EDICION, limpio } from './limpiar.mjs';
 
 const CUENTA = process.env.LISTENBRAINZ_USER ?? 'joseshota'; // su usuario en ListenBrainz
 const LISTENBRAINZ = process.env.LISTENBRAINZ_API || 'https://api.listenbrainz.org';
 const MUSICBRAINZ = process.env.MUSICBRAINZ_API || 'https://musicbrainz.org';
 const PORTADAS = process.env.PORTADAS_API || 'https://coverartarchive.org';
+const DEEZER = process.env.DEEZER_API || 'https://api.deezer.com';
+const PROPIAS = 'public/escucha/propias'; // las que se pusieron a mano
 const UA = 'diario-de-escucha/1.0';
 
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -113,18 +115,44 @@ export async function paises(ids) {
   return mapa;
 }
 
-/** Baja la primera portada que exista a `carpeta`. Devuelve su archivo, o null si no hay ninguna. */
-export async function portada(ids, carpeta, lado) {
-  for (const id of ids.filter(esId).slice(0, 3)) {
-    const archivo = `${carpeta}/${id}.webp`;
-    if (existsSync(archivo)) return `${id}.webp`;
+/** El mismo disco en Deezer, solo si coinciden el nombre y el artista: [archivo, enlace] o null */
+async function enDeezer({ nombre, artistas }) {
+  const disco = limpio(nombre.replace(EDICION, ''));
+  for (const artista of artistas) {
+    const r = await pedir(`${DEEZER}/search/album?limit=10&q=${encodeURIComponent(`${artista} ${nombre}`)}`, { intentos: 3 });
+    const suyo = r?.data?.find((d) => limpio(d.title.replace(EDICION, '')) === disco && limpio(d.artist.name) === limpio(artista));
+    if (suyo) return [`deezer-${suyo.id}`, suyo.cover_xl];
+  }
+  return null;
+}
+
+/**
+ * Baja la portada de un disco a `carpeta`. Primero la que se puso a mano, luego Cover Art Archive
+ * y al final Deezer. Devuelve su archivo, o null si no está en ningún lado.
+ */
+export async function portada({ k, nombre, artistas, portadas }, carpeta, lado) {
+  const guardar = async (archivo, imagen) => {
+    await mkdir(carpeta, { recursive: true });
+    await writeFile(`${carpeta}/${archivo}.webp`, await sharp(imagen).resize(lado, lado, { fit: 'cover' }).webp({ quality: 76 }).toBuffer());
+    return `${archivo}.webp`;
+  };
+  const bajar = async (archivo, enlace) => {
+    if (existsSync(`${carpeta}/${archivo}.webp`)) return `${archivo}.webp`;
+    const imagen = await pedir(enlace, { leer: async (r) => Buffer.from(await r.arrayBuffer()), intentos: 2 });
+    return imagen && guardar(archivo, imagen);
+  };
+  const propia = k.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  if (existsSync(`${PROPIAS}/${propia}.webp`)) return guardar(propia, `${PROPIAS}/${propia}.webp`);
+  for (const id of portadas.filter(esId).slice(0, 3)) {
     try {
-      const imagen = await pedir(`${PORTADAS}/release/${id}/front-500`, { leer: async (r) => Buffer.from(await r.arrayBuffer()), intentos: 2 });
-      if (!imagen) continue;
-      await mkdir(dirname(archivo), { recursive: true });
-      await writeFile(archivo, await sharp(imagen).resize(lado, lado, { fit: 'cover' }).webp({ quality: 76 }).toBuffer());
-      return `${id}.webp`;
+      const archivo = await bajar(id, `${PORTADAS}/release/${id}/front-500`);
+      if (archivo) return archivo;
     } catch (e) { console.log(`::warning::Portada sin bajar. ${e.message}`); }
   }
+  try {
+    const otra = await enDeezer({ nombre, artistas });
+    if (otra) return await bajar(...otra);
+  } catch (e) { console.log(`::warning::Portada sin bajar. ${e.message}`); }
+  console.log(`Sin portada: ${nombre}. Se puede poner a mano en ${PROPIAS}/${propia}.webp`);
   return null;
 }
