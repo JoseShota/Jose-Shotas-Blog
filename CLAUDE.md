@@ -60,11 +60,12 @@ Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los úl
 - Si dejan de llegar canciones, revisa primero que su Last.fm siga conectado en https://listenbrainz.org/settings/music-services/details/ y que no tenga oculta su actividad reciente en Last.fm.
 - El diseño está en `src/components/Escucha.astro`.
 
-**El disco del año** (`/musica/2026`) es su resumen anual, pensado para melómanos: un vinilo donde cada vuelta es una semana y el brillo son las canciones de cada hora, con Lado A y Lado B. Se arma solo cada diciembre, se cierra la primera semana de enero y ya no cambia; cada año tiene su propia página, y se entra desde el diario.
+**El CD del año** (`/musica/2026`) es su resumen anual, pensado para melómanos. Jose es de CD, no de vinilo: nada de surcos, agujas ni Lado A y Lado B. Es un CD que se lee de adentro hacia afuera, donde cada vuelta es una semana y el brillo son las canciones de cada hora, con pistas numeradas y una pista oculta al final. Se graba solo cada diciembre, se cierra la primera semana de enero y ya no cambia; cada año tiene su propia página, y se entra desde el diario.
 
-- Las cuentas están en `scripts/escucha/anuario.mjs`, el dibujo en `src/lib/surco.ts`, la página en `src/views/AnuarioView.astro` y las tres historias para Instagram en `src/lib/historiasMusica.ts`.
-- Un disco cuenta "de principio a fin" si sonaron seguidas al menos 9 de cada 10 pistas. Los países, los años y el número de pistas vienen de MusicBrainz, que contesta despacio; si falla, se queda lo del día anterior.
-- Las portadas vienen de Cover Art Archive. Un disco que no está ahí sale con su inicial.
+- Las cuentas están en `scripts/escucha/anuario.mjs`, el dibujo en `src/lib/cd.ts`, la página en `src/views/AnuarioView.astro` y las tres historias para Instagram en `src/lib/historiasMusica.ts`.
+- Un disco cuenta como completo si sonaron seguidas al menos 9 de cada 10 pistas. Los países, los años y el número de pistas vienen de MusicBrainz, que contesta despacio; si falla, se queda lo del día anterior.
+
+**Portadas:** que no falte ninguna. La tarea las busca en Cover Art Archive y luego en Deezer. Si un disco no está en ninguno, sale con su inicial y la tarea escribe el nombre que debe llevar la imagen: búscala (casi siempre está en el Bandcamp del artista) o usa la que Jose mande, y guárdala en `public/escucha/propias/`. Las de esa carpeta van primero.
 
 ## Cinemateca (películas)
 
@@ -121,7 +122,7 @@ Lee primero `src/content/cine/`: sus calificaciones y reseñas son su perfil de 
 Actualiza esta lista al terminar algo.
 
 - [x] Ajustar la redacción de las reseñas para que suenen más naturales, en español y en inglés.
-- [x] Diario de escucha: lo que oye en Last.fm, en la Curaduría y en el Lobby, y el disco de su 2026.
+- [x] Diario de escucha: lo que oye en Last.fm, en la Curaduría y en el Lobby, y el CD de su 2026.
 - [x] Biblioteca: lo que está leyendo y calificaciones de libros.
 - [x] Museo: conectar la cuenta de Instagram.
 - [ ] Bitácora: publicar ideas y poemas.

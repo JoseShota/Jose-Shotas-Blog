@@ -1,10 +1,10 @@
-// Las tres historias (1080×1920) del disco del año: el disco, lo más puesto y un disco por mes.
+// Las tres historias (1080×1920) del CD del año: el CD, lo más puesto y un disco por mes.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { nombreMes, numero, tapaDe, unidad, type Anuario, type Fila } from './escucha';
 import { SITE, type Lang } from './i18n';
-import { discoSvg } from './surco';
+import { cdPng } from './cd';
 import { aJpg, C, el, FORMATOS, mono, type Nodo } from './tarjeta';
 
 export const HISTORIAS = ['disco', 'top', 'meses'] as const;
@@ -44,15 +44,9 @@ export async function historiaDelAnio(d: Anuario, historia: Historia, lang: Lang
   );
 
   if (historia === 'disco') {
-    const lado = UTIL, etiqueta = lado * 0.32;
-    const png = await sharp(Buffer.from(discoSvg(d, lado * 1.5))).resize(lado).png().toBuffer();
-    return aJpg(hoja(es ? 'MI AÑO EN VINILO' : 'MY YEAR ON VINYL',
-      el('div', { position: 'relative', width: lado, height: lado },
-        imagen(`data:image/png;base64,${png.toString('base64')}`, lado),
-        el('div', { position: 'absolute', left: (lado - etiqueta) / 2, top: (lado - etiqueta) / 2, width: etiqueta, height: etiqueta, borderRadius: etiqueta, background: C.hi, color: C.bg, flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '34px 0 36px' },
-          el('div', { fontSize: 24 }, 'Jose Shōta'),
-          el('div', { width: 20, height: 20, borderRadius: 20, background: C.bg }),
-          el('div', { fontSize: 46, lineHeight: 1 }, String(d.anio)))),
+    const lado = UTIL, png = await cdPng(d, lado);
+    return aJpg(hoja(es ? 'MI AÑO EN CD' : 'MY YEAR ON CD',
+      imagen(`data:image/png;base64,${png.toString('base64')}`, lado),
       el('div', { justifyContent: 'space-between' }, ([['minutos', d.minutos], ['discos', d.totalAlbumes], ['artistas', d.totalArtistas]] as const).map(([u, n]) =>
         el('div', { flexDirection: 'column' }, el('div', { fontSize: 72, lineHeight: 1, color: C.text }, numero(n, lang)), el('div', { fontSize: 32, color: C.accent, marginTop: 12 }, unidad(n, u, lang)))))), W, H);
   }

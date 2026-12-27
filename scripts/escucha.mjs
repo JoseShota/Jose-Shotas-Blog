@@ -1,5 +1,5 @@
 // Trae a la Curaduría lo que Jose escucha: el diario de los últimos 12 meses y, en diciembre,
-// el disco del año. La corre sola la tarea .github/workflows/escucha.yml.
+// el CD del año. La corre sola la tarea .github/workflows/escucha.yml.
 //
 // Jose registra su música en Last.fm. Desde diciembre de 2026 Last.fm solo deja leer
 // los datos con una cuenta Pro, así que se leen de ListenBrainz, que es libre y copia
@@ -15,13 +15,16 @@ import { anuario } from './escucha/anuario.mjs';
 
 const DATOS = 'src/data/escucha.json', ANUARIOS = 'src/data/anuario', PORTADAS = 'public/escucha';
 
-/** Cambia `portadas` (candidatas) por `portada` (archivo) en cada disco, y borra las que ya no se usan */
+/** Le pone su `portada` a cada disco que la busca, y borra de la carpeta las que ya no se usan */
 async function ponerPortadas(discos, carpeta, lado) {
   await mkdir(carpeta, { recursive: true });
-  const enUso = new Set();
+  const enUso = new Set(), vistas = new Map();
   for (const d of discos) {
-    d.portada = await portada(d.portadas, carpeta, lado);
-    delete d.portadas;
+    if (d.busca) {
+      if (!vistas.has(d.busca.k)) vistas.set(d.busca.k, await portada(d.busca, carpeta, lado));
+      d.portada = vistas.get(d.busca.k);
+      delete d.busca;
+    }
     if (d.portada) enUso.add(d.portada);
   }
   for (const f of await readdir(carpeta)) if (f.endsWith('.webp') && !enUso.has(f)) await rm(`${carpeta}/${f}`);
@@ -35,7 +38,7 @@ async function guardar(archivo, datos) {
 const hoy = diaDe(Date.now() / 1000);
 const [esteAnio, mes, dia] = hoy.split('-');
 const { dias, meses } = periodos(hoy);
-// El disco del año gira en diciembre y se cierra la primera semana de enero
+// El CD del año se graba en diciembre y se cierra la primera semana de enero
 const anio = mes === '12' ? esteAnio : mes === '01' && dia <= '07' ? String(esteAnio - 1) : null;
 const desde = [`${meses[0]}-01`, anio && `${anio}-01-01`].filter(Boolean).sort()[0];
 
@@ -63,10 +66,8 @@ if (delAnio.length) {
   const archivo = `${ANUARIOS}/${anio}.json`;
   const antes = existsSync(archivo) ? JSON.parse(await readFile(archivo, 'utf8')) : null;
   const disco = await anuario(anio, delAnio, antes, anio !== esteAnio);
-  const suyos = [disco.porMes, ...Object.values(disco.albumes), disco.enteros?.lista, disco.bucle].flat().filter((d) => d?.portadas);
-  // lo que se quedó de ayer ya trae su portada, y no se borra
-  const deAyer = (disco.enteros?.lista ?? []).filter((d) => d.portada).map((d) => ({ portadas: [d.portada.replace('.webp', '')] }));
-  await ponerPortadas([...suyos, ...deAyer], `${PORTADAS}/${anio}`, 500);
+  const suyos = [disco.porMes, ...Object.values(disco.albumes), disco.enteros?.lista, disco.bucle].flat().filter(Boolean);
+  await ponerPortadas(suyos, `${PORTADAS}/${anio}`, 500);
   await guardar(archivo, disco);
-  console.log(`Disco de ${anio}: ${disco.veces} canciones, ${disco.minutos} minutos.`);
+  console.log(`CD de ${anio}: ${disco.veces} canciones, ${disco.minutos} minutos.`);
 }

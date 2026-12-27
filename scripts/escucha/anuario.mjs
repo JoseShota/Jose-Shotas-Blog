@@ -1,4 +1,4 @@
-// El disco del año: lo que se cuenta en /musica/<año>. Se arma durante diciembre y se cierra
+// El CD del año: lo que se cuenta en /musica/<año>. Se arma durante diciembre y se cierra
 // en los primeros días de enero; después ese archivo ya no cambia.
 import { SIN_NOMBRE, limpio } from './limpiar.mjs';
 import {
@@ -11,7 +11,7 @@ const OTRA_VERSION = /\b(remix|mix|edit|rework|bootleg)\b/i; // su ficha trae el
 const mejor = (lista, medida) => lista.reduce((a, b) => (medida(b) > medida(a) ? b : a));
 
 /** Un carácter por hora del año, con las canciones que sonaron (en base 36, máximo 35) */
-function surco(escuchas, dias) {
+function porHora(escuchas, dias) {
   const horas = new Uint16Array(dias.length * 24), lugar = new Map(dias.map((d, i) => [d, i]));
   for (const e of escuchas) horas[lugar.get(e.dia) * 24 + e.hora]++;
   return [...horas].map((n) => Math.min(n, 35).toString(36)).join('');
@@ -146,7 +146,7 @@ export async function anuario(anio, escuchas, antes, cerrado) {
     hasta: escuchas[0].dia, cerrado,
     veces: escuchas.length, dias: porDia.length, minutos: minutos(escuchas),
     totalArtistas: artistas.length, totalAlbumes: discos.length, totalCanciones: canciones.length,
-    surco: surco(escuchas, dias),
+    porHora: porHora(escuchas, dias),
     porMes: discoPorMes(escuchas, anio),
     albumes: primeros(discos, 5, filaDisco),
     artistas: primeros(artistas, 5, filaArtista),
