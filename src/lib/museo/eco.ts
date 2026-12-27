@@ -27,7 +27,7 @@ export function distancia(lejos: number, largo: number) {
 }
 
 /** Respuesta de un pasillo largo: primeros rebotes sueltos y una cola que se va haciendo grave. */
-function pasillo(ctx: BaseAudioContext, segundos = 3.8) {
+export function pasillo(ctx: BaseAudioContext, segundos = 3.8) {
   const n = Math.floor(ctx.sampleRate * segundos), ir = ctx.createBuffer(2, n, ctx.sampleRate);
   for (let canal = 0; canal < 2; canal++) {
     const x = ir.getChannelData(canal);

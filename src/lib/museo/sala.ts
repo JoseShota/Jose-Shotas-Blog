@@ -3,7 +3,7 @@
 //
 // La fluidez va primero: mientras la cámara camina solo se mueven la escena y las
 // paredes. Lo que cuesta (fotos nítidas, resolución, avisos) espera a que se detenga.
-import { crearParedes, type Marco, type Vista } from './paredes';
+import { crearParedes, despierta, type Marco, type Vista } from './paredes';
 import { crearRecorrido, type Plano } from './recorrido';
 import type { Color, Pieza } from './pieza';
 
@@ -11,10 +11,19 @@ const PANTALLA_APAGADA: Color = [0.12, 0.3, 0.33];
 const CUADRO_LIBRE = 5; // milisegundos que las paredes pueden usar de cada cuadro
 const ESCALA_MINIMA = 0.5;
 const CERCA = 7;  // piezas colgadas a cada lado del visitante; más allá, el pasillo ya está oscuro
+const PENUMBRA = 0.3; // cuánto se ve una pieza con su lámpara dormida
 const LEJOS = 22; // de aquí en adelante no se camina todo el tramo: se cierra la luz y se abre casi al llegar
 
-/** alMover avisa dónde va el visitante (en piezas desde la entrada), hacia dónde mira (-1 a 1) y qué tan largo es el pasillo. */
-export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: number, largo: number) => void = () => {}): () => void {
+type Avisos = {
+  /** Dónde va el visitante (en piezas desde la entrada), hacia dónde mira (-1 a 1) y qué tan largo es el pasillo. */
+  alMover(lejos: number, mirada: number, largo: number): void;
+  /** Empezó a caminar. */
+  alAndar(): void;
+  /** Un pie tocó el piso: cuál (0 o 1) y qué tan fuerte (0 a 1). */
+  alPisar(pie: number, fuerza: number): void;
+};
+
+export function iniciarSala(hall: HTMLElement, { alMover, alAndar, alPisar }: Avisos): () => void {
   const $ = <T extends Element = HTMLElement>(s: string) => hall.querySelector<T>(s)!;
   const t = JSON.parse(hall.dataset.textos!) as Record<string, string>;
   const museo = hall.closest<HTMLElement>('[data-museo]')!;
@@ -88,10 +97,11 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       return { y: alturaDe(h), w, h, lampara: esAlta ? 150 : 42 + w * 0.36 };
     };
     const paso = esAlta ? 1000 : 950, primera = esAlta ? 1250 : 1400;
+    const distancia = esAlta ? 800 : 1050, giro = esAlta ? 76 : 68;
     plano = {
       mitad, piso, techo, dx: esAlta ? 0 : 220, paso, primera, inicio: -700,
       piezas: marcos.length, fin: primera + (marcos.length - 1) * paso + 1700,
-      distancia: esAlta ? 800 : 1050, giro: esAlta ? 76 : 68,
+      distancia, giro, adelante: 40 + distancia * Math.cos(giro * Math.PI / 180),
     };
     vista = { w: vw, h: vh, cx: vw / 2, cy, foco: plano.distancia * k };
 
@@ -132,7 +142,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     if (primeraVez) escala = Math.min(window.devicePixelRatio || 1, 1.5);
     escala = Math.min(escala, Math.sqrt(1.6e6 / (vw * vh)));
     paredes.ajustar(plano, vista, escala);
-    if (primeraVez) bajarEscala(Math.sqrt(CUADRO_LIBRE / paredes.cronometrar({ x: 0, y: 0, d: 0, yaw: 0 })));
+    if (primeraVez) bajarEscala(Math.sqrt(CUADRO_LIBRE / paredes.cronometrar({ x: 0, y: 0, d: 0, yaw: 0, luz: 0 })));
     tramo = Math.round(Math.min(visible, 900) * 0.62);
     track.style.height = `calc(${rec.ultima * tramo}px + 100vh)`;
     track.style.height = `calc(${rec.ultima * tramo}px + 100lvh)`;
@@ -146,7 +156,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   };
 
   // ---------------------------------------------------------------- Cuadro por cuadro
-  let raf = 0, ultimo = 0, actual = -1, lentos = 0, cuadros = 0, dentro = false;
+  let raf = 0, ultimo = 0, actual = -1, lentos = 0, cuadros = 0, dentro = false, andando = false, pisadas = 0;
 
   // Solo están colgadas las piezas cercanas; las demás esperan ocultas y no le cuestan nada
   // al navegador, así que la sala camina igual con 20 piezas que con 500.
@@ -176,11 +186,14 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
 
     const co = Math.cos(c.yaw), se = Math.sin(c.yaw);
     colgadas.forEach((i) => {
-      const el = marcos[i], x = (i % 2 === 0 ? 1 : -1) * plano.mitad - c.x, d = plano.primera + i * plano.paso - c.d;
+      const el = marcos[i], fondo = plano.primera + i * plano.paso;
+      const x = (i % 2 === 0 ? 1 : -1) * plano.mitad - c.x, d = fondo - c.d;
       const z = x * se + d * co, borde = z + 640 * Math.abs(co);
       // Detrás de la cámara o muy lejos se apagan, sin salir del orden de lectura; el navegador
-      // no dibuja lo apagado. Va por escalones para no tocar el estilo en cada cuadro.
-      const o = borde < 40 ? 0 : Math.round(20 * Math.min(1, Math.max(0, (5200 - z) / 3800))) / 20;
+      // no dibuja lo apagado. Las que duermen quedan en penumbra hasta que su lámpara despierta.
+      // Va por escalones para no tocar el estilo en cada cuadro.
+      const luz = PENUMBRA + (1 - PENUMBRA) * despierta(fondo, c, plano.paso);
+      const o = borde < 40 ? 0 : Math.round(20 * luz * Math.min(1, Math.max(0, (5200 - z) / 3800))) / 20;
       if (opacidad[i] === o) return;
       opacidad[i] = o;
       el.style.opacity = String(o);
@@ -192,6 +205,12 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
       hall.classList.toggle('is-inside', dentro);
       document.body.classList.toggle('en-sala', dentro);
     }
+    if (andando !== rec.andando) {
+      andando = rec.andando;
+      hall.classList.toggle('en-camino', andando); // los botones se esconden mientras camina
+      if (andando) alAndar(); else soltarBoton();
+    }
+    if (pisadas !== rec.pisadas) { pisadas = rec.pisadas; alPisar(pisadas % 2, rec.fuerza); }
     if (destino() !== actual) llegar(destino());
     alMover(s, Math.sin(c.yaw) / Math.sin(plano.giro * Math.PI / 180), rec.ultima);
   };
@@ -283,7 +302,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   const reposar = () => {
     if (pendiente !== null) return;
     if (Math.abs(window.scrollY - rec.s * tramo) > 1) ponerPagina(rec.s); // venía a pie: la página lo alcanza
-    if (!rec.aPie) hall.classList.remove('is-a-pie');
     const n = destino();
     // si el camino fue a tirones, las paredes bajan de resolución antes del siguiente
     if (cuadros > 20 && lentos / cuadros > 0.2) bajarEscala(0.8);
@@ -313,6 +331,8 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   oir('scroll', alDeslizar, { passive: true });
 
   // ---------------------------------------------------------------- Botones y piezas
+  // El botón con el que vas caminando se queda a la vista, para poder seguir tocándolo
+  const soltarBoton = () => { for (const b of [antes, despues]) b.classList.remove('en-uso'); };
   const abrir = (i: number, reproducir: boolean) =>
     window.dispatchEvent(new CustomEvent('museo:abrir', { detail: { pieza: piezas[i], reproducir } }));
 
@@ -320,7 +340,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const el = e.target as HTMLElement;
     const boton = el.closest<HTMLElement>('[data-step], [data-ir], [data-principal], [data-open]');
     if (!boton) return;
-    if (boton.dataset.step) return paso(Number(boton.dataset.step));
+    if (boton.dataset.step) { soltarBoton(); boton.classList.add('en-uso'); return paso(Number(boton.dataset.step)); }
     if (boton.dataset.ir) { ir(Number(boton.dataset.ir)); principal.focus({ preventScroll: true }); return; }
     if (boton === principal) {
       const n = destino();
@@ -345,7 +365,7 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     const en = e.target as HTMLElement;
     if (en.closest?.('input, textarea, select, dialog, .gp, details[open]')) return;
     const dir: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
-    if (e.key === 'Tab') hall.classList.remove('is-a-pie');
+    if (e.key === 'Tab') hall.classList.remove('en-camino'); // quien busca un botón lo encuentra
     if (e.key === 'Shift') return pulsar(e, true);
     if (e.key.startsWith('Arrow') && laptop.matches && !calma.matches) {
       e.preventDefault();
@@ -376,7 +396,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
     rec.caminar(hay('ArrowUp') - hay('ArrowDown'), !!hay('Shift'));
     // caminando, Enter abre la pieza que tienes a la vista
     if (abajo && e.key !== 'Shift' && document.activeElement !== principal && hall.contains(document.activeElement)) principal.focus({ preventScroll: true });
-    hall.classList.toggle('is-a-pie', rec.aPie); // sin botones a los lados mientras caminas
     despertar();
   };
   const soltarTeclas = () => {
@@ -387,7 +406,6 @@ export function iniciarSala(hall: HTMLElement, alMover: (lejos: number, mirada: 
   };
   oir('keyup', (e: KeyboardEvent) => pulsar(e, false));
   oir('blur', soltarTeclas);
-  oir('pointermove', () => hall.classList.remove('is-a-pie'), { passive: true }); // con el mouse regresan
   oir('museo:abrir', soltarTeclas);
   // la rueda retoma el paseo desde donde te quedaste a pie
   oir('wheel', () => { if (rec.aPie && !pulsadas.size) ponerPagina(rec.s); }, { passive: true });

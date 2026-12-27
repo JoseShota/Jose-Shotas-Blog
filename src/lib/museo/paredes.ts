@@ -7,11 +7,23 @@ export type Medidas = {
   mitad: number; piso: number; techo: number; inicio: number; fin: number; // la caja del pasillo
   primera: number; paso: number; piezas: number; // dónde cuelga cada pieza
   dx: number; // del centro de la pieza al de su marco
+  adelante: number; // a qué distancia de una pieza se para el visitante, a lo largo del pasillo
 };
 /** El marco de una pieza: su altura en la pared, su tamaño y la separación entre sus dos lámparas. */
 export type Marco = { y: number; w: number; h: number; lampara: number };
-export type Camara = { x: number; y: number; d: number; yaw: number };
+/** luz: el punto del pasillo donde está la luz despierta; acompaña al visitante. */
+export type Camara = { x: number; y: number; d: number; yaw: number; luz: number };
 export type Vista = { w: number; h: number; cx: number; cy: number; foco: number };
+
+// El pasillo está en penumbra y las lámparas despiertan al acercarse el visitante. La luz
+// depende solo de la distancia, en piezas: plena hasta PLENA y dormida desde DORMIDA.
+const PLENA = 0.4, DORMIDA = 1.3;
+/** Qué tan despierta está la luz (0 a 1) en el punto d del pasillo. Es la misma cuenta que hace el shader. */
+export function despierta(d: number, cam: Camara, paso: number) {
+  const x = Math.min(1, Math.max(0, (Math.abs(d - cam.luz) / paso - PLENA) / (DORMIDA - PLENA)));
+  return 1 - x * x * (3 - 2 * x);
+}
+
 const CUPO = 32; // piezas que las paredes conocen a la vez: las que alcanzan a verse, y de sobra
 
 const VERT = `#version 300 es
@@ -22,7 +34,7 @@ precision highp float;
 uniform vec2 uCentro; uniform float uAlto, uEscala, uFoco;
 uniform vec4 uCam;     // x, y, d, yaw
 uniform vec4 uCaja;    // mitad, piso, techo, fin
-uniform float uInicio;
+uniform float uInicio, uLuz;
 uniform vec3 uPiezas;  // primera, paso, cuántas
 uniform float uDx;     // del centro de la pieza al de su marco
 uniform vec4 uMarco[${CUPO}]; // y, medio ancho, medio alto, separación de lámparas
@@ -34,6 +46,9 @@ const vec3 LUZ = vec3(0.94, 0.985, 1.0);
 
 float caja(vec2 p, vec2 b) { vec2 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0); }
 float raya(float x, float grosor, float px) { return smoothstep(grosor + px, grosor, abs(x)) * min(1.0, 2.0 * grosor / px + 0.25); }
+
+// Qué tan despierta está la luz en ese punto del pasillo
+float despierta(float d) { return 1.0 - smoothstep(${PLENA.toFixed(2)}, ${DORMIDA.toFixed(2)}, abs(d - uLuz) / uPiezas.y); }
 
 // La pieza más cercana sobre esa pared (las pares van a la derecha)
 float pieza(float lado, float d) {
@@ -56,20 +71,20 @@ int de(float i) { return int(i) % ${CUPO}; }
 
 vec3 pared(vec3 p, float lado) {
   float i = pieza(lado, p.z);
-  vec3 c = vec3(0.080);
+  vec3 c = vec3(mix(0.036, 0.080, despierta(p.z)));
   // un poco más clara arriba del zócalo, para que no se sienta plana
   c *= 1.0 + 0.25 * smoothstep(uCaja.y, uCaja.z, p.y);
   if (i >= 0.0) {
     vec3 col = uColor[de(i)];
     vec4 marco = uMarco[de(i)];
-    float d0 = uPiezas.x + i * uPiezas.y;
-    c += 0.185 * (foco(p, lado, d0 + marco.w) + foco(p, lado, d0 - marco.w)) * LUZ;
+    float d0 = uPiezas.x + i * uPiezas.y, luz = despierta(d0);
+    c += 0.24 * luz * (foco(p, lado, d0 + marco.w) + foco(p, lado, d0 - marco.w)) * LUZ;
     vec2 q = vec2(p.z - d0 - lado * uDx, p.y - marco.x);
     // sombra del marco sobre la pared
     c *= mix(0.32, 1.0, smoothstep(-20.0, 62.0, caja(q - vec2(0.0, 26.0), marco.yz)));
     // la pantalla tiñe la pared a su alrededor
     float m = caja(q, marco.yz);
-    c = m < 0.0 ? col * 0.85 : c + col * 0.20 * exp(-m / 95.0);
+    c = m < 0.0 ? col * 0.85 * luz : c + col * 0.20 * luz * exp(-m / 95.0);
   }
   return c;
 }
@@ -77,11 +92,12 @@ vec3 pared(vec3 p, float lado) {
 // Lo que el piso refleja: la pared sin detalle, solo el color de cada pieza y su luz
 vec3 reflejo(vec3 p, float lado, float borroso) {
   float i = pieza(lado, p.z);
-  if (i < 0.0) return vec3(0.09);
+  vec3 c = vec3(mix(0.04, 0.09, despierta(p.z)));
+  if (i < 0.0) return c;
   vec4 marco = uMarco[de(i)];
-  float d = p.z - uPiezas.x - i * uPiezas.y;
-  vec3 c = vec3(0.09) + 0.10 * LUZ * exp(-d * d / 160000.0);
-  return mix(c, uColor[de(i)] * 0.85, smoothstep(borroso, -borroso, caja(vec2(d - lado * uDx, p.y - marco.x), marco.yz)));
+  float d = p.z - uPiezas.x - i * uPiezas.y, luz = despierta(p.z - d);
+  c += 0.10 * luz * LUZ * exp(-d * d / 160000.0);
+  return mix(c, uColor[de(i)] * (0.12 + 0.73 * luz), smoothstep(borroso, -borroso, caja(vec2(d - lado * uDx, p.y - marco.x), marco.yz)));
 }
 
 void main() {
@@ -111,7 +127,7 @@ void main() {
     float i = pieza(lado, p.z);
     if (i >= 0.0) {
       vec2 q = vec2((uCaja.x - abs(p.x)) / 330.0, (p.z - uPiezas.x - i * uPiezas.y) / 520.0);
-      c += (0.050 * LUZ + uColor[de(i)] * 0.05) * exp(-dot(q, q) * 1.6);
+      c += (0.050 * LUZ + uColor[de(i)] * 0.05) * despierta(uPiezas.x + i * uPiezas.y) * exp(-dot(q, q) * 1.6);
     }
     // reflejo pulido de las paredes
     vec3 rd = vec3(dir.x, -dir.y, dir.z);
@@ -122,7 +138,7 @@ void main() {
       float roce = pow(1.0 - abs(dir.y) / length(dir), 3.0);
       c += reflejo(q, rd.x > 0.0 ? 1.0 : -1.0, 16.0 + alto * 0.16) * (0.12 + 0.42 * roce) * exp(-alto / 620.0);
     }
-    c += vec3(0.54) * linea * 0.30;
+    c += vec3(0.54) * linea * mix(0.16, 0.30, despierta(p.z));
     float orilla = uCaja.x - abs(p.x);
     c += TEAL * 0.26 * exp(-orilla / 34.0);
   } else if (t == abs(ty)) {
@@ -135,7 +151,7 @@ void main() {
     if (i >= 0.0) {
       float z = abs(p.z - uPiezas.x - i * uPiezas.y) - uMarco[de(i)].w;
       float r2 = riel * riel + z * z;
-      c += LUZ * (0.85 * smoothstep(20.0 + fw.x, 14.0, sqrt(r2)) + 0.20 * exp(-r2 / 5200.0));
+      c += mix(0.10, 1.0, despierta(uPiezas.x + i * uPiezas.y)) * LUZ * (0.85 * smoothstep(20.0 + fw.x, 14.0, sqrt(r2)) + 0.20 * exp(-r2 / 5200.0));
     }
     c += TEAL * 0.10 * exp(-(uCaja.x - abs(p.x)) / 22.0);
   } else {
@@ -187,7 +203,7 @@ export function crearParedes(canvas: HTMLCanvasElement) {
     gl.useProgram(prog);
     gl.bindVertexArray(gl.createVertexArray());
     u = {};
-    for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uCam', 'uCaja', 'uInicio', 'uPiezas', 'uDx', 'uMarco', 'uColor']) {
+    for (const n of ['uCentro', 'uAlto', 'uEscala', 'uFoco', 'uCam', 'uCaja', 'uInicio', 'uLuz', 'uPiezas', 'uDx', 'uMarco', 'uColor']) {
       u[n] = gl.getUniformLocation(prog, n);
     }
     gl.uniform3fv(u.uColor, colores);
@@ -215,6 +231,7 @@ export function crearParedes(canvas: HTMLCanvasElement) {
   const dibujar = (cam: Camara) => {
     camara = cam;
     gl.uniform4f(u.uCam, cam.x, cam.y, cam.d, cam.yaw);
+    gl.uniform1f(u.uLuz, cam.luz);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   if (!preparar()) return null;
