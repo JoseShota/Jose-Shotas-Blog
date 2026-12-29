@@ -1,22 +1,16 @@
 {
  "ultima": {
-  "cancion": "Bismillahi ´Rrahmani ´Rrahim",
-  "artista": "Harold Budd / Brian Eno",
+  "cancion": "Hofmann",
+  "artista": "Cráneo x Made in M",
   "dia": "2026-12-28"
  },
  "mes": {
-  "veces": 1871,
+  "veces": 1882,
   "dias": 29,
-  "minutos": 6509,
+  "minutos": 6540,
   "totalArtistas": 570,
-  "totalAlbumes": 549,
+  "totalAlbumes": 551,
   "ritmo": [
-   [
-    "2026-11-29",
-    0,
-    0,
-    0
-   ],
    [
     "2026-11-30",
     79,
@@ -187,9 +181,15 @@
    ],
    [
     "2026-12-28",
+    12,
     1,
-    1,
-    4
+    34
+   ],
+   [
+    "2026-12-29",
+    0,
+    0,
+    0
    ]
   ],
   "albumes": {
@@ -348,9 +348,9 @@
    "veces": [
     {
      "nombre": "Cráneo",
-     "veces": 176,
-     "dias": 19,
-     "minutos": 487
+     "veces": 184,
+     "dias": 20,
+     "minutos": 505
     },
     {
      "nombre": "Bad Bunny",
@@ -380,9 +380,9 @@
    "dias": [
     {
      "nombre": "Cráneo",
-     "veces": 176,
-     "dias": 19,
-     "minutos": 487
+     "veces": 184,
+     "dias": 20,
+     "minutos": 505
     },
     {
      "nombre": "Frank Ocean",
@@ -404,17 +404,17 @@
     },
     {
      "nombre": "Made in M",
-     "veces": 20,
-     "dias": 11,
-     "minutos": 45
+     "veces": 28,
+     "dias": 12,
+     "minutos": 63
     }
    ],
    "minutos": [
     {
      "nombre": "Cráneo",
-     "veces": 176,
-     "dias": 19,
-     "minutos": 487
+     "veces": 184,
+     "dias": 20,
+     "minutos": 505
     },
     {
      "nombre": "Bad Bunny",
@@ -557,11 +557,11 @@
   }
  },
  "anio": {
-  "veces": 31128,
+  "veces": 31139,
   "dias": 350,
-  "minutos": 104968,
+  "minutos": 104999,
   "totalArtistas": 2614,
-  "totalAlbumes": 3602,
+  "totalAlbumes": 3603,
   "ritmo": [
    [
     "2026-01",
@@ -631,9 +631,9 @@
    ],
    [
     "2026-12",
-    1792,
+    1803,
     28,
-    6267
+    6297
    ]
   ],
   "albumes": {
@@ -792,9 +792,9 @@
    "veces": [
     {
      "nombre": "Cráneo",
-     "veces": 2488,
-     "dias": 198,
-     "minutos": 7079
+     "veces": 2496,
+     "dias": 199,
+     "minutos": 7098
     },
     {
      "nombre": "Khruangbin",
@@ -816,17 +816,17 @@
     },
     {
      "nombre": "Ariel Pink",
-     "veces": 428,
-     "dias": 91,
-     "minutos": 1711
+     "veces": 431,
+     "dias": 92,
+     "minutos": 1723
     }
    ],
    "dias": [
     {
      "nombre": "Cráneo",
-     "veces": 2488,
-     "dias": 198,
-     "minutos": 7079
+     "veces": 2496,
+     "dias": 199,
+     "minutos": 7098
     },
     {
      "nombre": "Khruangbin",
@@ -848,17 +848,17 @@
     },
     {
      "nombre": "Ariel Pink",
-     "veces": 428,
-     "dias": 91,
-     "minutos": 1711
+     "veces": 431,
+     "dias": 92,
+     "minutos": 1723
     }
    ],
    "minutos": [
     {
      "nombre": "Cráneo",
-     "veces": 2488,
-     "dias": 198,
-     "minutos": 7079
+     "veces": 2496,
+     "dias": 199,
+     "minutos": 7098
     },
     {
      "nombre": "Khruangbin",
@@ -874,9 +874,9 @@
     },
     {
      "nombre": "Ariel Pink",
-     "veces": 428,
-     "dias": 91,
-     "minutos": 1711
+     "veces": 431,
+     "dias": 92,
+     "minutos": 1723
     },
     {
      "nombre": "Gorillaz",
