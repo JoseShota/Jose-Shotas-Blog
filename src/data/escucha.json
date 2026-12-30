@@ -1,22 +1,16 @@
 {
  "ultima": {
-  "cancion": "Hofmann",
-  "artista": "Cráneo x Made in M",
-  "dia": "2026-12-28"
+  "cancion": "So We Won't Forget (Mang Dynasty Version)",
+  "artista": "Khruangbin",
+  "dia": "2026-12-29"
  },
  "mes": {
-  "veces": 1882,
+  "veces": 1839,
   "dias": 29,
-  "minutos": 6540,
-  "totalArtistas": 570,
-  "totalAlbumes": 551,
+  "minutos": 6482,
+  "totalArtistas": 547,
+  "totalAlbumes": 529,
   "ritmo": [
-   [
-    "2026-11-30",
-    79,
-    1,
-    242
-   ],
    [
     "2026-12-01",
     142,
@@ -187,6 +181,12 @@
    ],
    [
     "2026-12-29",
+    36,
+    1,
+    185
+   ],
+   [
+    "2026-12-30",
     0,
     0,
     0
@@ -247,9 +247,9 @@
     {
      "nombre": "Blonde",
      "artista": "Frank Ocean",
-     "veces": 19,
-     "dias": 10,
-     "minutos": 80,
+     "veces": 12,
+     "dias": 9,
+     "minutos": 60,
      "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
     },
     {
@@ -311,14 +311,6 @@
      "portada": "deezer-1159239691.webp"
     },
     {
-     "nombre": "Blonde",
-     "artista": "Frank Ocean",
-     "veces": 19,
-     "dias": 10,
-     "minutos": 80,
-     "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
-    },
-    {
      "nombre": "t r a n s p a r e n t m e t a l",
      "artista": "dystopian exoplanet",
      "veces": 13,
@@ -335,6 +327,14 @@
      "portada": "8e7746ca-7832-41b2-a731-de5b0010f37d.webp"
     },
     {
+     "nombre": "Blonde",
+     "artista": "Frank Ocean",
+     "veces": 12,
+     "dias": 9,
+     "minutos": 60,
+     "portada": "8294645a-f996-44b6-9060-7f189b9f59f3.webp"
+    },
+    {
      "nombre": "TERRA ATLANTIS  OST",
      "artista": "BABEFAKE & SAMSUNG W4ṪER",
      "veces": 17,
@@ -348,9 +348,9 @@
    "veces": [
     {
      "nombre": "Cráneo",
-     "veces": 184,
-     "dias": 20,
-     "minutos": 505
+     "veces": 183,
+     "dias": 19,
+     "minutos": 504
     },
     {
      "nombre": "Bad Bunny",
@@ -360,9 +360,9 @@
     },
     {
      "nombre": "creative_reality17",
-     "veces": 62,
-     "dias": 6,
-     "minutos": 147
+     "veces": 61,
+     "dias": 5,
+     "minutos": 143
     },
     {
      "nombre": "Sofía Gabanna",
@@ -371,24 +371,18 @@
      "minutos": 140
     },
     {
-     "nombre": "Frank Ocean",
-     "veces": 36,
-     "dias": 14,
-     "minutos": 143
+     "nombre": "Windows彡96",
+     "veces": 35,
+     "dias": 6,
+     "minutos": 117
     }
    ],
    "dias": [
     {
      "nombre": "Cráneo",
-     "veces": 184,
-     "dias": 20,
-     "minutos": 505
-    },
-    {
-     "nombre": "Frank Ocean",
-     "veces": 36,
-     "dias": 14,
-     "minutos": 143
+     "veces": 183,
+     "dias": 19,
+     "minutos": 504
     },
     {
      "nombre": "R.E.M.",
@@ -397,24 +391,30 @@
      "minutos": 134
     },
     {
-     "nombre": "Ed Maverick",
-     "veces": 17,
+     "nombre": "Frank Ocean",
+     "veces": 29,
      "dias": 13,
-     "minutos": 98
+     "minutos": 124
+    },
+    {
+     "nombre": "Ed Maverick",
+     "veces": 16,
+     "dias": 12,
+     "minutos": 92
     },
     {
      "nombre": "Made in M",
-     "veces": 28,
-     "dias": 12,
-     "minutos": 63
+     "veces": 27,
+     "dias": 11,
+     "minutos": 62
     }
    ],
    "minutos": [
     {
      "nombre": "Cráneo",
-     "veces": 184,
-     "dias": 20,
-     "minutos": 505
+     "veces": 183,
+     "dias": 19,
+     "minutos": 504
     },
     {
      "nombre": "Bad Bunny",
@@ -423,22 +423,22 @@
      "minutos": 238
     },
     {
-     "nombre": "creative_reality17",
-     "veces": 62,
-     "dias": 6,
-     "minutos": 147
-    },
-    {
-     "nombre": "Frank Ocean",
-     "veces": 36,
-     "dias": 14,
-     "minutos": 143
-    },
-    {
      "nombre": "Chet Baker",
-     "veces": 19,
-     "dias": 3,
-     "minutos": 141
+     "veces": 31,
+     "dias": 4,
+     "minutos": 212
+    },
+    {
+     "nombre": "Enrico Pieranunzi",
+     "veces": 26,
+     "dias": 4,
+     "minutos": 173
+    },
+    {
+     "nombre": "creative_reality17",
+     "veces": 61,
+     "dias": 5,
+     "minutos": 143
     }
    ]
   },
@@ -447,23 +447,23 @@
     {
      "nombre": "Así Fue",
      "artista": "Ed Maverick",
-     "veces": 15,
-     "dias": 11,
-     "minutos": 86
+     "veces": 14,
+     "dias": 10,
+     "minutos": 80
     },
     {
      "nombre": "Nights",
      "artista": "Frank Ocean",
-     "veces": 14,
-     "dias": 11,
-     "minutos": 72
+     "veces": 13,
+     "dias": 10,
+     "minutos": 67
     },
     {
      "nombre": "Lying Has To Stop",
      "artista": "Soft Hair",
-     "veces": 11,
-     "dias": 10,
-     "minutos": 55
+     "veces": 12,
+     "dias": 11,
+     "minutos": 59
     },
     {
      "nombre": "Sweetness Follows",
@@ -482,25 +482,25 @@
    ],
    "dias": [
     {
+     "nombre": "Lying Has To Stop",
+     "artista": "Soft Hair",
+     "veces": 12,
+     "dias": 11,
+     "minutos": 59
+    },
+    {
      "nombre": "Así Fue",
      "artista": "Ed Maverick",
-     "veces": 15,
-     "dias": 11,
-     "minutos": 86
+     "veces": 14,
+     "dias": 10,
+     "minutos": 80
     },
     {
      "nombre": "Nights",
      "artista": "Frank Ocean",
-     "veces": 14,
-     "dias": 11,
-     "minutos": 72
-    },
-    {
-     "nombre": "Lying Has To Stop",
-     "artista": "Soft Hair",
-     "veces": 11,
+     "veces": 13,
      "dias": 10,
-     "minutos": 55
+     "minutos": 67
     },
     {
      "nombre": "Sweetness Follows",
@@ -521,23 +521,23 @@
     {
      "nombre": "Así Fue",
      "artista": "Ed Maverick",
-     "veces": 15,
-     "dias": 11,
-     "minutos": 86
+     "veces": 14,
+     "dias": 10,
+     "minutos": 80
     },
     {
      "nombre": "Nights",
      "artista": "Frank Ocean",
-     "veces": 14,
-     "dias": 11,
-     "minutos": 72
+     "veces": 13,
+     "dias": 10,
+     "minutos": 67
     },
     {
      "nombre": "Lying Has To Stop",
      "artista": "Soft Hair",
-     "veces": 11,
-     "dias": 10,
-     "minutos": 55
+     "veces": 12,
+     "dias": 11,
+     "minutos": 59
     },
     {
      "nombre": "Sweetness Follows",
@@ -557,11 +557,11 @@
   }
  },
  "anio": {
-  "veces": 31139,
-  "dias": 350,
-  "minutos": 104999,
-  "totalArtistas": 2614,
-  "totalAlbumes": 3603,
+  "veces": 31175,
+  "dias": 351,
+  "minutos": 105184,
+  "totalArtistas": 2615,
+  "totalAlbumes": 3609,
   "ritmo": [
    [
     "2026-01",
@@ -631,9 +631,9 @@
    ],
    [
     "2026-12",
-    1803,
-    28,
-    6297
+    1839,
+    29,
+    6482
    ]
   ],
   "albumes": {
@@ -798,9 +798,9 @@
     },
     {
      "nombre": "Khruangbin",
-     "veces": 1275,
-     "dias": 170,
-     "minutos": 5102
+     "veces": 1280,
+     "dias": 171,
+     "minutos": 5121
     },
     {
      "nombre": "Lasser",
@@ -816,9 +816,9 @@
     },
     {
      "nombre": "Ariel Pink",
-     "veces": 431,
-     "dias": 92,
-     "minutos": 1723
+     "veces": 437,
+     "dias": 93,
+     "minutos": 1748
     }
    ],
    "dias": [
@@ -830,9 +830,9 @@
     },
     {
      "nombre": "Khruangbin",
-     "veces": 1275,
-     "dias": 170,
-     "minutos": 5102
+     "veces": 1280,
+     "dias": 171,
+     "minutos": 5121
     },
     {
      "nombre": "Leon Bridges",
@@ -848,9 +848,9 @@
     },
     {
      "nombre": "Ariel Pink",
-     "veces": 431,
-     "dias": 92,
-     "minutos": 1723
+     "veces": 437,
+     "dias": 93,
+     "minutos": 1748
     }
    ],
    "minutos": [
@@ -862,9 +862,9 @@
     },
     {
      "nombre": "Khruangbin",
-     "veces": 1275,
-     "dias": 170,
-     "minutos": 5102
+     "veces": 1280,
+     "dias": 171,
+     "minutos": 5121
     },
     {
      "nombre": "Sade",
@@ -874,9 +874,9 @@
     },
     {
      "nombre": "Ariel Pink",
-     "veces": 431,
-     "dias": 92,
-     "minutos": 1723
+     "veces": 437,
+     "dias": 93,
+     "minutos": 1748
     },
     {
      "nombre": "Gorillaz",
