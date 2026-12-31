@@ -1,22 +1,16 @@
 {
  "ultima": {
-  "cancion": "So We Won't Forget (Mang Dynasty Version)",
-  "artista": "Khruangbin",
-  "dia": "2026-12-29"
+  "cancion": "Lealtad",
+  "artista": "Bronko Yotte",
+  "dia": "2026-12-30"
  },
  "mes": {
-  "veces": 1839,
+  "veces": 1733,
   "dias": 29,
-  "minutos": 6482,
-  "totalArtistas": 547,
-  "totalAlbumes": 529,
+  "minutos": 6223,
+  "totalArtistas": 538,
+  "totalAlbumes": 520,
   "ritmo": [
-   [
-    "2026-12-01",
-    142,
-    1,
-    392
-   ],
    [
     "2026-12-02",
     125,
@@ -187,6 +181,12 @@
    ],
    [
     "2026-12-30",
+    36,
+    1,
+    133
+   ],
+   [
+    "2026-12-31",
     0,
     0,
     0
@@ -227,20 +227,20 @@
      "portada": "bd935e8c-b64c-49ba-9b63-85102901d2c2.webp"
     },
     {
-     "nombre": "SuperStorm '93",
-     "artista": "cumulonimbus",
-     "veces": 21,
-     "dias": 2,
-     "minutos": 19,
-     "portada": "c28765a3-b540-455c-9c34-b5f47202e026.webp"
-    },
-    {
-     "nombre": "Surfing the Internet",
-     "artista": "creative_reality17",
+     "nombre": "temple",
+     "artista": "Dixie Crossing",
      "veces": 20,
      "dias": 2,
-     "minutos": 54,
-     "portada": "40998862-9300-46f2-b69c-5fb3cbbfcf7f.webp"
+     "minutos": 21,
+     "portada": "43ee8d46-69a1-41eb-b2c9-37128a307bcc.webp"
+    },
+    {
+     "nombre": "T3CH C1TY",
+     "artista": "[ D A T A B U R S T ] & creative_reality17",
+     "veces": 18,
+     "dias": 1,
+     "minutos": 34,
+     "portada": "caa5122e-2828-48e7-b678-db50cfcf8ea0.webp"
     }
    ],
    "dias": [
@@ -261,14 +261,6 @@
      "portada": "a9c830bb-1f5a-4288-be0d-abf3edc0dc9c.webp"
     },
     {
-     "nombre": "Automatic for the People",
-     "artista": "R.E.M.",
-     "veces": 7,
-     "dias": 7,
-     "minutos": 30,
-     "portada": "0712fd61-a60e-42b8-ae88-d96f4f834d17.webp"
-    },
-    {
      "nombre": "Louder Than Bombs",
      "artista": "The Smiths",
      "veces": 7,
@@ -283,6 +275,14 @@
      "dias": 6,
      "minutos": 34,
      "portada": "f2789176-2328-4965-8b7e-d924472d9aec.webp"
+    },
+    {
+     "nombre": "Automatic for the People",
+     "artista": "R.E.M.",
+     "veces": 6,
+     "dias": 6,
+     "minutos": 25,
+     "portada": "0712fd61-a60e-42b8-ae88-d96f4f834d17.webp"
     },
     {
      "nombre": "channel ORANGE",
@@ -319,14 +319,6 @@
      "portada": "t-r-a-n-s-p-a-r-e-n-t-m-e-t-a-l-dystopian-exoplanet.webp"
     },
     {
-     "nombre": "Currents",
-     "artista": "Tame Impala",
-     "veces": 15,
-     "dias": 3,
-     "minutos": 70,
-     "portada": "8e7746ca-7832-41b2-a731-de5b0010f37d.webp"
-    },
-    {
      "nombre": "Blonde",
      "artista": "Frank Ocean",
      "veces": 12,
@@ -341,6 +333,14 @@
      "dias": 3,
      "minutos": 57,
      "portada": "terra-atlantis-ost-babefake.webp"
+    },
+    {
+     "nombre": "Matia Bazar 1 (1991 Digital Remaster)",
+     "artista": "Matia Bazar",
+     "veces": 12,
+     "dias": 1,
+     "minutos": 55,
+     "portada": "398253f6-0fa8-4378-bdb4-1d8fdcb4eeb8.webp"
     }
    ]
   },
@@ -348,9 +348,9 @@
    "veces": [
     {
      "nombre": "Cráneo",
-     "veces": 183,
-     "dias": 19,
-     "minutos": 504
+     "veces": 194,
+     "dias": 20,
+     "minutos": 534
     },
     {
      "nombre": "Bad Bunny",
@@ -360,9 +360,9 @@
     },
     {
      "nombre": "creative_reality17",
-     "veces": 61,
-     "dias": 5,
-     "minutos": 143
+     "veces": 42,
+     "dias": 4,
+     "minutos": 92
     },
     {
      "nombre": "Sofía Gabanna",
@@ -372,23 +372,17 @@
     },
     {
      "nombre": "Windows彡96",
-     "veces": 35,
-     "dias": 6,
-     "minutos": 117
+     "veces": 33,
+     "dias": 5,
+     "minutos": 108
     }
    ],
    "dias": [
     {
      "nombre": "Cráneo",
-     "veces": 183,
-     "dias": 19,
-     "minutos": 504
-    },
-    {
-     "nombre": "R.E.M.",
-     "veces": 30,
-     "dias": 14,
-     "minutos": 134
+     "veces": 194,
+     "dias": 20,
+     "minutos": 534
     },
     {
      "nombre": "Frank Ocean",
@@ -397,24 +391,30 @@
      "minutos": 124
     },
     {
+     "nombre": "R.E.M.",
+     "veces": 27,
+     "dias": 13,
+     "minutos": 122
+    },
+    {
+     "nombre": "Made in M",
+     "veces": 28,
+     "dias": 12,
+     "minutos": 63
+    },
+    {
      "nombre": "Ed Maverick",
      "veces": 16,
      "dias": 12,
      "minutos": 92
-    },
-    {
-     "nombre": "Made in M",
-     "veces": 27,
-     "dias": 11,
-     "minutos": 62
     }
    ],
    "minutos": [
     {
      "nombre": "Cráneo",
-     "veces": 183,
-     "dias": 19,
-     "minutos": 504
+     "veces": 194,
+     "dias": 20,
+     "minutos": 534
     },
     {
      "nombre": "Bad Bunny",
@@ -435,10 +435,10 @@
      "minutos": 173
     },
     {
-     "nombre": "creative_reality17",
-     "veces": 61,
-     "dias": 5,
-     "minutos": 143
+     "nombre": "Sofía Gabanna",
+     "veces": 39,
+     "dias": 8,
+     "minutos": 140
     }
    ]
   },
@@ -466,18 +466,18 @@
      "minutos": 59
     },
     {
-     "nombre": "Sweetness Follows",
-     "artista": "R.E.M.",
-     "veces": 10,
-     "dias": 9,
-     "minutos": 49
-    },
-    {
      "nombre": "Supadupafly",
      "artista": "CRÁNEO",
      "veces": 10,
      "dias": 4,
      "minutos": 32
+    },
+    {
+     "nombre": "Mi Marido",
+     "artista": "Buscabulla",
+     "veces": 9,
+     "dias": 9,
+     "minutos": 28
     }
    ],
    "dias": [
@@ -503,18 +503,18 @@
      "minutos": 67
     },
     {
-     "nombre": "Sweetness Follows",
-     "artista": "R.E.M.",
-     "veces": 10,
-     "dias": 9,
-     "minutos": 49
-    },
-    {
      "nombre": "Mi Marido",
      "artista": "Buscabulla",
      "veces": 9,
      "dias": 9,
      "minutos": 28
+    },
+    {
+     "nombre": "Sweetness Follows",
+     "artista": "R.E.M.",
+     "veces": 9,
+     "dias": 8,
+     "minutos": 44
     }
    ],
    "minutos": [
@@ -542,9 +542,9 @@
     {
      "nombre": "Sweetness Follows",
      "artista": "R.E.M.",
-     "veces": 10,
-     "dias": 9,
-     "minutos": 49
+     "veces": 9,
+     "dias": 8,
+     "minutos": 44
     },
     {
      "nombre": "BbY WOW",
@@ -557,11 +557,11 @@
   }
  },
  "anio": {
-  "veces": 31175,
-  "dias": 351,
-  "minutos": 105184,
+  "veces": 31211,
+  "dias": 352,
+  "minutos": 105317,
   "totalArtistas": 2615,
-  "totalAlbumes": 3609,
+  "totalAlbumes": 3610,
   "ritmo": [
    [
     "2026-01",
@@ -631,9 +631,9 @@
    ],
    [
     "2026-12",
-    1839,
-    29,
-    6482
+    1875,
+    30,
+    6615
    ]
   ],
   "albumes": {
@@ -649,9 +649,9 @@
     {
      "nombre": "Hipernáutica",
      "artista": "CRÁNEO",
-     "veces": 464,
-     "dias": 98,
-     "minutos": 1284,
+     "veces": 468,
+     "dias": 99,
+     "minutos": 1294,
      "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
     },
     {
@@ -691,9 +691,9 @@
     {
      "nombre": "Hipernáutica",
      "artista": "CRÁNEO",
-     "veces": 464,
-     "dias": 98,
-     "minutos": 1284,
+     "veces": 468,
+     "dias": 99,
+     "minutos": 1294,
      "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
     },
     {
@@ -765,9 +765,9 @@
     {
      "nombre": "Hipernáutica",
      "artista": "CRÁNEO",
-     "veces": 464,
-     "dias": 98,
-     "minutos": 1284,
+     "veces": 468,
+     "dias": 99,
+     "minutos": 1294,
      "portada": "e8d1795a-f7d2-485a-a6c0-dbb8a9822f41.webp"
     },
     {
@@ -792,21 +792,21 @@
    "veces": [
     {
      "nombre": "Cráneo",
-     "veces": 2496,
-     "dias": 199,
-     "minutos": 7098
+     "veces": 2507,
+     "dias": 200,
+     "minutos": 7128
     },
     {
      "nombre": "Khruangbin",
-     "veces": 1280,
-     "dias": 171,
-     "minutos": 5121
+     "veces": 1287,
+     "dias": 172,
+     "minutos": 5149
     },
     {
      "nombre": "Lasser",
-     "veces": 552,
-     "dias": 102,
-     "minutos": 1547
+     "veces": 553,
+     "dias": 103,
+     "minutos": 1551
     },
     {
      "nombre": "Gorillaz",
@@ -824,15 +824,15 @@
    "dias": [
     {
      "nombre": "Cráneo",
-     "veces": 2496,
-     "dias": 199,
-     "minutos": 7098
+     "veces": 2507,
+     "dias": 200,
+     "minutos": 7128
     },
     {
      "nombre": "Khruangbin",
-     "veces": 1280,
-     "dias": 171,
-     "minutos": 5121
+     "veces": 1287,
+     "dias": 172,
+     "minutos": 5149
     },
     {
      "nombre": "Leon Bridges",
@@ -842,9 +842,9 @@
     },
     {
      "nombre": "Lasser",
-     "veces": 552,
-     "dias": 102,
-     "minutos": 1547
+     "veces": 553,
+     "dias": 103,
+     "minutos": 1551
     },
     {
      "nombre": "Ariel Pink",
@@ -856,15 +856,15 @@
    "minutos": [
     {
      "nombre": "Cráneo",
-     "veces": 2496,
-     "dias": 199,
-     "minutos": 7098
+     "veces": 2507,
+     "dias": 200,
+     "minutos": 7128
     },
     {
      "nombre": "Khruangbin",
-     "veces": 1280,
-     "dias": 171,
-     "minutos": 5121
+     "veces": 1287,
+     "dias": 172,
+     "minutos": 5149
     },
     {
      "nombre": "Sade",
