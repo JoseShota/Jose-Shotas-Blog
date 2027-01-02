@@ -3,7 +3,14 @@ import { EDICION, SIN_NOMBRE, limpio, masUsado, sumar } from './limpiar.mjs';
 
 export const MEDIDAS = ['veces', 'dias', 'minutos'];
 export const claveDisco = (e) => e.album && `${limpio(e.album.replace(EDICION, ''))}|${limpio(e.artista)}`;
-export const claveCancion = (e) => !SIN_NOMBRE.test(e.cancion) && `${limpio(e.cancion)}|${limpio(e.artista)}`;
+// La misma canción llega escrita de varias formas: "Empire Ants (feat. Little Dragon)", "YUZU (Prod. Zavalah)"
+const INVITADOS = /\s*[([](?:prod|feat|ft|featuring)\b[^)\]]*[)\]]|\s+(?:feat|ft|featuring)\b\.?\s.*$|\s*[([][^)\]]*\bremaster(?:ed)?\b[^)\]]*[)\]]|\s+-\s+[^-]*\bremaster(?:ed)?\b.*$/gi;
+const sinInvitados = (s) => s.replace(INVITADOS, '').trim() || s;
+/** El título en limpio, o null si no tiene nombre */
+export const tituloDe = (e) => (SIN_NOMBRE.test(e.cancion) ? null : limpio(sinInvitados(e.cancion)).replace(/[^\p{L}\p{N}]/gu, '') || limpio(e.cancion));
+const gente = (e) => new Set([e.artista, ...e.creditos].map(limpio));
+/** Dos escuchas son la misma canción si coinciden el título y al menos un artista */
+export const mismaCancion = (a, b) => Boolean(tituloDe(a)) && tituloDe(a) === tituloDe(b) && !gente(a).isDisjointFrom(gente(b));
 /** Una colaboración cuenta para cada quien */
 export const porArtista = (escuchas) => escuchas.flatMap((e) =>
   [...new Set(e.creditos)].map((artista) => ({ ...e, artista, mbid: e.mbids[e.creditos.indexOf(artista)] ?? null })));
@@ -46,7 +53,25 @@ export function agrupar(escuchas, clave, nombre) {
 }
 export const discosDe = (escuchas) => agrupar(escuchas, claveDisco, (e) => e.album);
 export const artistasDe = (escuchas) => agrupar(porArtista(escuchas), (e) => limpio(e.artista), (e) => e.artista);
-export const cancionesDe = (escuchas) => agrupar(escuchas, claveCancion, (e) => e.cancion);
+export function cancionesDe(escuchas) {
+  const suya = new Map(); // escucha → su canción
+  for (const [titulo, lista] of Map.groupBy(escuchas, tituloDe)) {
+    if (!titulo) continue;
+    let grupos = [];
+    for (const e of lista) {
+      const g = { gente: gente(e), lista: [e] };
+      // si comparte artista con varios grupos, todos eran la misma canción
+      grupos = [...grupos.filter((o) => {
+        if (o.gente.isDisjointFrom(g.gente)) return true;
+        g.gente = g.gente.union(o.gente);
+        g.lista = o.lista.concat(g.lista);
+        return false;
+      }), g];
+    }
+    grupos.forEach((g, i) => g.lista.forEach((e) => suya.set(e, `${titulo}|${i}`)));
+  }
+  return agrupar(escuchas, (e) => suya.get(e), (e) => sinInvitados(e.cancion));
+}
 
 /** Los primeros `n` según cada medida: { veces: [...], dias: [...], minutos: [...] } */
 export function primeros(grupos, n, fila) {
