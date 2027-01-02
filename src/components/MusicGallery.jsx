@@ -6,6 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/music.css';
 import { player, TRACKS, mediaUrl, formatTime } from '../lib/player.js';
+import { portada, usarOriginal } from '../lib/portadas.js';
 import { usePlayer } from './player/usePlayer.js';
 import {
   Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, Volume2, VolumeX,
@@ -62,8 +63,6 @@ function useMeta(enabled) {
   return meta;
 }
 
-const hideBrokenImage = (e) => { e.currentTarget.style.visibility = 'hidden'; };
-
 function setUrl(params) {
   const url = new URL(window.location.href);
   url.search = '';
@@ -111,7 +110,7 @@ function Gallery({ collections, t, onOpen }) {
           <article key={c.id} className="mg-card group">
             <button type="button" className="mg-card-open" onClick={() => onOpen(c.id)} aria-label={`${t.open}: ${c.title}`}>
               <div className="mg-cover">
-                <img src={c.cover} alt="" loading={i < 3 ? 'eager' : 'lazy'} onError={hideBrokenImage} />
+                <img src={portada(c.cover)} alt="" loading={i < 3 ? 'eager' : 'lazy'} onError={(e) => usarOriginal(e, c.cover)} />
                 <div className="mg-cover-desc">
                   <span>{t.note}</span>
                   <p className="cueva-clamp-4">{c.description}</p>
@@ -240,7 +239,7 @@ function Playlist({ collection, t, lang, onBack, initialTrackId }) {
       <button type="button" className="mg-back" onClick={onBack}><ChevronLeft size={14} /> {t.back}</button>
 
       <header className="mg-head">
-        <img src={collection.cover} alt="" className="mg-head-cover" onError={hideBrokenImage} />
+        <img src={portada(collection.cover)} alt="" className="mg-head-cover" onError={(e) => usarOriginal(e, collection.cover)} />
         <div className="mg-head-text">
           <h2>{collection.title}</h2>
           <p className="mg-head-note">{collection.description}</p>
@@ -306,7 +305,7 @@ function Playlist({ collection, t, lang, onBack, initialTrackId }) {
           <div ref={sheetRef} className="mg-sheet" role="dialog" aria-modal="true" aria-label={t.dossier} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="mg-sheet-close" onClick={() => setSheetOpen(false)} aria-label={t.close}><X size={16} /></button>
             <div className="mg-sheet-top">
-              <img src={mediaUrl(selected.cover) || collection.cover} alt="" onError={hideBrokenImage} />
+              <img src={portada(selected.cover || collection.cover)} alt="" onError={(e) => usarOriginal(e, mediaUrl(selected.cover) || collection.cover)} />
               <button type="button" className="mg-btn mg-btn-primary" onClick={() => playAt(selectedIndex)}>
                 {isThis && s.index === selectedIndex && s.isPlaying ? <><Pause size={14} /> {t.pause}</> : <><Play size={14} /> {t.play}</>}
               </button>
@@ -334,7 +333,7 @@ function NowPlayingPanel({ collection, selected, selectedIndex, t }) {
   return (
     <div className="mg-np">
       <div className="mg-np-cover">
-        <img src={cover} alt="" className={active && s.isPlaying ? 'is-playing' : ''} onError={hideBrokenImage} />
+        <img src={portada(cover)} alt="" className={active && s.isPlaying ? 'is-playing' : ''} onError={(e) => usarOriginal(e, cover)} />
       </div>
       <div className="mg-np-text">
         <h3>{track.title}</h3>

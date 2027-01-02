@@ -2,6 +2,7 @@
 // cargada y sigue sonando mientras navegas por la cueva.
 import React from 'react';
 import { player, mediaUrl, formatTime } from '../../lib/player.js';
+import { portada, usarOriginal } from '../../lib/portadas.js';
 import { usePlayer } from './usePlayer.js';
 import { Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, Volume2, VolumeX, X, FileText, Loader2 } from './Icons.jsx';
 
@@ -55,7 +56,7 @@ export default function GlobalPlayer({ lang = 'es', collections = {} }) {
 
         <div className="gp-row">
           <a href={dossierHref} className="gp-info" title={t.dossier}>
-            {cover && <img src={cover} alt="" width="44" height="44" className={s.isPlaying ? '' : 'is-paused'} />}
+            {cover && <img src={portada(cover, 'chica')} onError={(e) => usarOriginal(e, cover)} alt="" width="44" height="44" className={s.isPlaying ? '' : 'is-paused'} />}
             <span className="gp-text">
               <span className="gp-title">{track.title}</span>
               <span className="gp-artist">

@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "enrich": "node scripts/enrich-music.mjs"
+    "enrich": "node scripts/enrich-music.mjs",
+    "portadas": "node scripts/portadas.mjs"
   },
   "dependencies": {
     "@astrojs/markdoc": "^0.15.11",

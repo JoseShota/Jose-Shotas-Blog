@@ -1,15 +1,19 @@
 ---
 // Una canción de la curaduría incrustada en un escrito: se reproduce en el
 // reproductor global y sigue sonando aunque el lector cambie de página.
+import { existsSync } from 'node:fs';
 import { TRACKS, mediaUrl } from '../../lib/player.js';
+import { portada } from '../../lib/portadas.js';
 const { volumen = 'vol1', pista = 1 } = Astro.props;
 const list = TRACKS[volumen] || [];
 const index = list.findIndex((t) => t.id === Number(pista));
 const track = list[index];
+const ligera = track && portada(track.cover, 'chica');
+const imagen = ligera && existsSync(`public${ligera}`) ? ligera : mediaUrl(track?.cover);
 ---
 {track && (
   <div class="md-song">
-    <img src={mediaUrl(track.cover)} alt="" width="64" height="64" loading="lazy" />
+    <img src={imagen} alt="" width="64" height="64" loading="lazy" />
     <div class="md-song-text">
       <span class="md-song-title">{track.title}</span>
       <span class="md-song-artist">{track.artist} · {track.album}</span>

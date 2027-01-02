@@ -7,6 +7,7 @@
 // =====================================================================
 import vol1 from '../data/playlist.json';
 import vol2 from '../data/playlist-vol2.json';
+import { portada } from './portadas.js';
 
 export const TRACKS = { vol1, vol2 };
 
@@ -319,12 +320,11 @@ function createPlayer() {
     if (!('mediaSession' in navigator)) return;
     const t = currentTrack();
     if (!t) return;
-    const art = mediaUrl(t.cover);
     navigator.mediaSession.metadata = new MediaMetadata({
       title: t.title,
       artist: t.artist,
       album: t.album,
-      artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : [],
+      artwork: t.cover ? [{ src: portada(t.cover), sizes: '640x640', type: 'image/jpeg' }] : [],
     });
   }
 

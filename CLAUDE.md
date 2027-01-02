@@ -56,6 +56,10 @@ La sala es un pasillo: al deslizar, el visitante camina y gira hacia la pared do
 - El permiso sale de una app de Meta con el caso de uso de Instagram ("Unified login", el único que Meta da a las apps nuevas). Ese permiso no caduca. Si la tarea falla porque Jose lo quitó o cambió algo en Meta, genera uno nuevo y reemplaza el secreto.
 - GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios; se vuelve a encender en la pestaña Actions.
 
+## Portadas de la Curaduría
+
+Las originales pesan hasta varios megas, así que el sitio muestra versiones ligeras (`public/portadas/`). Al agregar canciones o una colección, corre `npm run portadas`; mientras no se corra, se usa la original. Se nombran por su dirección (`src/lib/portadas.js`), no a mano.
+
 ## Diario de escucha (Last.fm)
 
 Debajo de las colecciones de la Curaduría sale lo que Jose escucha, con los últimos 30 días y los últimos 12 meses. El Lobby muestra su última canción en `ÚLTIMA_ESCUCHA`; `SONANDO` es otra cosa: lo que el visitante pone en el reproductor.

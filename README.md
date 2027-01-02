@@ -119,10 +119,11 @@ Las direcciones `r2.dev` tienen límites de uso y no son para sitios públicos.
 
 **Nueva colección**: genera el JSON con `node generate-playlist-vol2.js` (ajusta rutas), sube los archivos con `node upload-to-r2.js` → `run-upload.ps1`, añade el volumen en `src/lib/player.js` y en `keystatic.config.ts` (`VOLUMENES`), y crea la entrada en *Curaduría*.
 
-**Actualizar expedientes** (tras añadir canciones):
+**Tras añadir canciones o colecciones** (expedientes y portadas ligeras):
 
 ```bash
 npm run enrich
+npm run portadas
 ```
 
 Consulta MusicBrainz (datos abiertos, CC0) y Wikipedia (CC BY-SA) y escribe `public/data/music-meta.json`.
@@ -158,3 +159,4 @@ scripts/tele.mjs         → suma lo que Jose pone en YouTube desde la tele (his
 | `npm run dev` | Sitio + editor en `localhost:4321` |
 | `npm run build` | Construye el sitio |
 | `npm run enrich` | Actualiza expedientes musicales |
+| `npm run portadas` | Hace las versiones ligeras de las portadas de la música |
