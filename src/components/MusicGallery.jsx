@@ -110,7 +110,9 @@ function Gallery({ collections, t, onOpen }) {
           <article key={c.id} className="mg-card group">
             <button type="button" className="mg-card-open" onClick={() => onOpen(c.id)} aria-label={`${t.open}: ${c.title}`}>
               <div className="mg-cover">
-                <img src={portada(c.cover)} alt="" loading={i < 3 ? 'eager' : 'lazy'} onError={(e) => usarOriginal(e, c.cover)} />
+                <img src={portada(c.cover)} alt="" loading={i < 3 ? 'eager' : 'lazy'} onError={(e) => usarOriginal(e, c.cover)}
+                  /* si falló antes de que la página despertara, onError ya no avisa */
+                  ref={(img) => { if (img?.complete && !img.naturalWidth) usarOriginal({ currentTarget: img }, c.cover); }} />
                 <div className="mg-cover-desc">
                   <span>{t.note}</span>
                   <p className="cueva-clamp-4">{c.description}</p>
