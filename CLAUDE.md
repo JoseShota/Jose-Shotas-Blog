@@ -85,7 +85,7 @@ Cada película es un archivo en `src/content/cine/<slug>.mdoc`. Usa `mujercitas.
 - `vista`: fecha en que la vio (AAAA-MM-DD). El sitio muestra el día exacto. Si solo recuerda una fecha aproximada, usa una estimación y díselo.
 - `calificacion`: la que él diga, de 1 a 5, con un decimal como máximo.
 - `poster`: opcional. Usa las imágenes que Jose adjunte: guárdalas en `src/assets/cine/<slug>/poster.<ext>` y apunta a `../../assets/cine/<slug>/poster.<ext>`. Sin póster, el sitio muestra la primera letra.
-- `frase`: opcional. La línea que sale en las tarjetas para redes, siempre con palabras de la reseña y sin spoilers. Si falta, se usa el inicio de la reseña.
+- `frase`: opcional. La línea que sale en las tarjetas para redes, siempre con palabras de la reseña y sin spoilers. Si falta, se usa el inicio de la reseña. Si Jose escribió la frase en inglés, se queda en inglés también en la tarjeta en español: no la traduzcas.
 - `idioma: es` y `borrador: false` al publicar. Con `borrador: true` no aparece en el sitio.
 
 ## Cómo escribir las reseñas
