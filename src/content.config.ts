@@ -1,7 +1,8 @@
 // Colecciones que Astro lee de los archivos que escribe el editor (Keystatic).
 import { readdirSync } from 'node:fs';
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const idioma = z.enum(['es', 'en', 'mix']).default('es');
 const borrador = z.boolean().default(false);

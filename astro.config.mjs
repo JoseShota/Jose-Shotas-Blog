@@ -11,6 +11,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://www.joseshota.net',
   trailingSlash: 'ignore',
+  compressHTML: true, // conserva los espacios entre palabras y etiquetas
   build: { format: 'directory' },
   adapter: vercel(),
   integrations: [
@@ -27,6 +28,8 @@ export default defineConfig({
     '/en/cv': '/en/bitacora',
   },
   vite: {
+    // que el diseño salga igual en teléfonos y navegadores de hace unos años
+    build: { cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari14', 'ios14'] },
     plugins: [tailwindcss()],
     // el API del editor usa módulos virtuales de Astro: no pre-empaquetar
     optimizeDeps: { exclude: ['@keystatic/astro'] },
