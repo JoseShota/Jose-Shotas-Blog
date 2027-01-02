@@ -6,6 +6,7 @@ import Compartir from '../components/Compartir.astro';
 import { tarjetaUrl } from '../lib/tarjeta';
 import { paginasDe } from '../lib/resena';
 import { tituloDe, fraseDe, resenaEnIngles } from '../lib/cine';
+import { paisesEn } from '../lib/paises';
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import { localize, ui, formatDate, SECTIONS, LANG_TAG, type Lang } from '../lib/i18n';
@@ -32,7 +33,7 @@ if (kind === 'cine') {
   if (d.tituloOriginal && d.tituloOriginal !== title) facts.push([lang === 'es' ? 'Título original' : 'Original title', d.tituloOriginal]);
   if (d.direccion) facts.push([t.directedBy, d.direccion]);
   if (d.anio) facts.push([lang === 'es' ? 'Año' : 'Year', String(d.anio)]);
-  if (d.pais) facts.push([lang === 'es' ? 'País' : 'Country', d.pais]);
+  if (d.pais) facts.push([lang === 'es' ? 'País' : 'Country', paisesEn(d.pais, lang)]);
   facts.push([t.watched, formatDate(d.vista, lang, { month: 'long' })]);
 }
 if (kind === 'libros') {
