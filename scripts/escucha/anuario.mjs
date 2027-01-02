@@ -2,7 +2,7 @@
 // en los primeros días de enero; después ese archivo ya no cambia.
 import { SIN_NOMBRE, limpio } from './limpiar.mjs';
 import {
-  artistasDe, cancionesDe, claveCancion, claveDisco, discosDe, filaArtista, filaCancion, filaDisco, minutos, mover, porArtista, primeros,
+  artistasDe, cancionesDe, claveDisco, discosDe, filaArtista, filaCancion, filaDisco, minutos, mismaCancion, mover, porArtista, primeros,
 } from './diario.mjs';
 import { oyentes, paises, pistas } from './fuentes.mjs';
 
@@ -35,7 +35,7 @@ function discoPorMes(escuchas, anio) {
 function repeticiones(escuchas) {
   const otraVez = escuchas.filter((e, i) => {
     const antes = escuchas[i - 1];
-    return antes && claveCancion(e) && (e.album || e.grabacion) && claveCancion(e) === claveCancion(antes) && e.ts - antes.ts <= 1800;
+    return antes && (e.album || e.grabacion) && mismaCancion(e, antes) && e.ts - antes.ts <= 1800;
   });
   if (!otraVez.length) return null;
   const { nombre, artista, veces } = mejor(cancionesDe(otraVez), (c) => c.veces);

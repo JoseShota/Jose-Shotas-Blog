@@ -5,18 +5,12 @@
   "dia": "2026-12-31"
  },
  "mes": {
-  "veces": 1663,
-  "dias": 29,
-  "minutos": 5987,
-  "totalArtistas": 499,
-  "totalAlbumes": 474,
+  "veces": 1569,
+  "dias": 28,
+  "minutos": 5738,
+  "totalArtistas": 488,
+  "totalAlbumes": 464,
   "ritmo": [
-   [
-    "2026-12-03",
-    94,
-    1,
-    249
-   ],
    [
     "2026-12-04",
     55,
@@ -190,6 +184,12 @@
     0,
     0,
     0
+   ],
+   [
+    "2027-01-02",
+    0,
+    0,
+    0
    ]
   ],
   "albumes": {
@@ -219,14 +219,6 @@
      "portada": "73d473c5-c3e7-4e34-beb3-d6c3bbd67686.webp"
     },
     {
-     "nombre": "t r u e 酸 l o v e // s i m u l a t o r",
-     "artista": "F a c e s w a p",
-     "veces": 20,
-     "dias": 2,
-     "minutos": 34,
-     "portada": "bd935e8c-b64c-49ba-9b63-85102901d2c2.webp"
-    },
-    {
      "nombre": "temple",
      "artista": "Dixie Crossing",
      "veces": 20,
@@ -241,6 +233,14 @@
      "dias": 1,
      "minutos": 34,
      "portada": "caa5122e-2828-48e7-b678-db50cfcf8ea0.webp"
+    },
+    {
+     "nombre": "TERRA ATLANTIS  OST",
+     "artista": "BABEFAKE & SAMSUNG W4ṪER",
+     "veces": 17,
+     "dias": 3,
+     "minutos": 57,
+     "portada": "terra-atlantis-ost-babefake.webp"
     }
    ],
    "dias": [
@@ -277,20 +277,20 @@
      "portada": "570a6cda-e907-4d8f-b5b2-9b6098bce117.webp"
     },
     {
-     "nombre": "channel ORANGE",
-     "artista": "Frank Ocean",
-     "veces": 13,
-     "dias": 5,
-     "minutos": 39,
-     "portada": "a93dbb10-9c28-4900-8372-062bd810b4b9.webp"
-    },
-    {
      "nombre": "Guinda",
      "artista": "One Path",
      "veces": 7,
      "dias": 5,
      "minutos": 18,
      "portada": "deezer-496307271.webp"
+    },
+    {
+     "nombre": "Lying Has To Stop",
+     "artista": "Soft Hair",
+     "veces": 6,
+     "dias": 5,
+     "minutos": 29,
+     "portada": "f2789176-2328-4965-8b7e-d924472d9aec.webp"
     }
    ],
    "minutos": [
@@ -309,14 +309,6 @@
      "dias": 4,
      "minutos": 92,
      "portada": "deezer-1159239691.webp"
-    },
-    {
-     "nombre": "t r a n s p a r e n t m e t a l",
-     "artista": "dystopian exoplanet",
-     "veces": 13,
-     "dias": 1,
-     "minutos": 74,
-     "portada": "t-r-a-n-s-p-a-r-e-n-t-m-e-t-a-l-dystopian-exoplanet.webp"
     },
     {
      "nombre": "Wede Harer Guzo",
@@ -341,6 +333,14 @@
      "dias": 3,
      "minutos": 57,
      "portada": "terra-atlantis-ost-babefake.webp"
+    },
+    {
+     "nombre": "Matia Bazar 1 (1991 Digital Remaster)",
+     "artista": "Matia Bazar",
+     "veces": 12,
+     "dias": 1,
+     "minutos": 55,
+     "portada": "398253f6-0fa8-4378-bdb4-1d8fdcb4eeb8.webp"
     }
    ]
   },
@@ -354,9 +354,9 @@
     },
     {
      "nombre": "Bad Bunny",
-     "veces": 67,
-     "dias": 8,
-     "minutos": 238
+     "veces": 61,
+     "dias": 7,
+     "minutos": 217
     },
     {
      "nombre": "creative_reality17",
@@ -366,9 +366,9 @@
     },
     {
      "nombre": "Sofía Gabanna",
-     "veces": 39,
-     "dias": 8,
-     "minutos": 140
+     "veces": 38,
+     "dias": 7,
+     "minutos": 136
     },
     {
      "nombre": "Windows彡96",
@@ -385,16 +385,16 @@
      "minutos": 510
     },
     {
-     "nombre": "Frank Ocean",
-     "veces": 29,
-     "dias": 13,
-     "minutos": 124
-    },
-    {
      "nombre": "Made in M",
      "veces": 29,
      "dias": 13,
      "minutos": 65
+    },
+    {
+     "nombre": "Frank Ocean",
+     "veces": 28,
+     "dias": 12,
+     "minutos": 120
     },
     {
      "nombre": "R.E.M.",
@@ -418,9 +418,9 @@
     },
     {
      "nombre": "Bad Bunny",
-     "veces": 67,
-     "dias": 8,
-     "minutos": 238
+     "veces": 61,
+     "dias": 7,
+     "minutos": 217
     },
     {
      "nombre": "Chet Baker",
@@ -436,9 +436,9 @@
     },
     {
      "nombre": "Sofía Gabanna",
-     "veces": 39,
-     "dias": 8,
-     "minutos": 140
+     "veces": 38,
+     "dias": 7,
+     "minutos": 136
     }
    ]
   },
@@ -459,6 +459,13 @@
      "minutos": 67
     },
     {
+     "nombre": "Supadupafly",
+     "artista": "CRÁNEO",
+     "veces": 13,
+     "dias": 6,
+     "minutos": 43
+    },
+    {
      "nombre": "Lying Has To Stop",
      "artista": "Soft Hair",
      "veces": 11,
@@ -466,18 +473,11 @@
      "minutos": 55
     },
     {
-     "nombre": "Energízate (feat. Veztalone & Hocho)",
-     "artista": "Comida Para Llevar",
-     "veces": 10,
-     "dias": 6,
-     "minutos": 36
-    },
-    {
-     "nombre": "Supadupafly",
-     "artista": "CRÁNEO",
-     "veces": 10,
-     "dias": 4,
-     "minutos": 32
+     "nombre": "Reset",
+     "artista": "Cráneo",
+     "veces": 11,
+     "dias": 8,
+     "minutos": 23
     }
    ],
    "dias": [
@@ -503,18 +503,18 @@
      "minutos": 55
     },
     {
+     "nombre": "YUZU",
+     "artista": "Mi Compa el Chino x Cráneo",
+     "veces": 10,
+     "dias": 10,
+     "minutos": 24
+    },
+    {
      "nombre": "Mi Marido",
      "artista": "Buscabulla",
      "veces": 9,
      "dias": 9,
      "minutos": 28
-    },
-    {
-     "nombre": "Trátame suavemente",
-     "artista": "Soda Stereo",
-     "veces": 9,
-     "dias": 9,
-     "minutos": 29
     }
    ],
    "minutos": [
@@ -540,18 +540,18 @@
      "minutos": 55
     },
     {
+     "nombre": "Supadupafly",
+     "artista": "CRÁNEO",
+     "veces": 13,
+     "dias": 6,
+     "minutos": 43
+    },
+    {
      "nombre": "Sweetness Follows",
      "artista": "R.E.M.",
      "veces": 8,
      "dias": 7,
      "minutos": 40
-    },
-    {
-     "nombre": "Energízate (feat. Veztalone & Hocho)",
-     "artista": "Comida Para Llevar",
-     "veces": 10,
-     "dias": 6,
-     "minutos": 36
     }
    ]
   }
@@ -889,25 +889,32 @@
   "canciones": {
    "veces": [
     {
-     "nombre": "YUZU (Prod. Zavalah)",
+     "nombre": "YUZU",
      "artista": "Mi Compa el Chino x Cráneo",
-     "veces": 86,
-     "dias": 64,
-     "minutos": 268
+     "veces": 101,
+     "dias": 75,
+     "minutos": 306
     },
     {
      "nombre": "Cryogen",
      "artista": "Cráneo x $kyhook",
-     "veces": 81,
-     "dias": 69,
-     "minutos": 264
+     "veces": 92,
+     "dias": 76,
+     "minutos": 290
+    },
+    {
+     "nombre": "Empire Ants",
+     "artista": "Gorillaz",
+     "veces": 88,
+     "dias": 62,
+     "minutos": 398
     },
     {
      "nombre": "La Frontera",
      "artista": "Cráneo x $kyhook x Fntxy",
-     "veces": 75,
-     "dias": 54,
-     "minutos": 283
+     "veces": 81,
+     "dias": 58,
+     "minutos": 304
     },
     {
      "nombre": "Ananda",
@@ -915,59 +922,66 @@
      "veces": 75,
      "dias": 41,
      "minutos": 359
-    },
-    {
-     "nombre": "La Era Está Pariendo Un Corazón",
-     "artista": "Silvio Rodríguez",
-     "veces": 75,
-     "dias": 34,
-     "minutos": 227
     }
    ],
    "dias": [
     {
      "nombre": "Cryogen",
      "artista": "Cráneo x $kyhook",
-     "veces": 81,
-     "dias": 69,
-     "minutos": 264
+     "veces": 92,
+     "dias": 76,
+     "minutos": 290
     },
     {
-     "nombre": "YUZU (Prod. Zavalah)",
+     "nombre": "YUZU",
      "artista": "Mi Compa el Chino x Cráneo",
-     "veces": 86,
-     "dias": 64,
-     "minutos": 268
+     "veces": 101,
+     "dias": 75,
+     "minutos": 306
+    },
+    {
+     "nombre": "Empire Ants",
+     "artista": "Gorillaz",
+     "veces": 88,
+     "dias": 62,
+     "minutos": 398
     },
     {
      "nombre": "Mariella",
      "artista": "Khruangbin & Leon Bridges",
-     "veces": 70,
-     "dias": 58,
-     "minutos": 352
+     "veces": 72,
+     "dias": 60,
+     "minutos": 367
     },
     {
      "nombre": "La Frontera",
      "artista": "Cráneo x $kyhook x Fntxy",
-     "veces": 75,
-     "dias": 54,
-     "minutos": 283
-    },
-    {
-     "nombre": "Charlotte's Thong",
-     "artista": "Connan Mockasin",
-     "veces": 65,
-     "dias": 51,
-     "minutos": 498
+     "veces": 81,
+     "dias": 58,
+     "minutos": 304
     }
    ],
    "minutos": [
     {
      "nombre": "Charlotte's Thong",
      "artista": "Connan Mockasin",
-     "veces": 65,
-     "dias": 51,
-     "minutos": 498
+     "veces": 66,
+     "dias": 52,
+     "minutos": 507
+    },
+    {
+     "nombre": "Empire Ants",
+     "artista": "Gorillaz",
+     "veces": 88,
+     "dias": 62,
+     "minutos": 398
+    },
+    {
+     "nombre": "Mariella",
+     "artista": "Khruangbin & Leon Bridges",
+     "veces": 72,
+     "dias": 60,
+     "minutos": 367
     },
     {
      "nombre": "Ananda",
@@ -975,13 +989,6 @@
      "veces": 75,
      "dias": 41,
      "minutos": 359
-    },
-    {
-     "nombre": "Mariella",
-     "artista": "Khruangbin & Leon Bridges",
-     "veces": 70,
-     "dias": 58,
-     "minutos": 352
     },
     {
      "nombre": "Nights",
@@ -989,13 +996,6 @@
      "veces": 73,
      "dias": 48,
      "minutos": 319
-    },
-    {
-     "nombre": "La Frontera",
-     "artista": "Cráneo x $kyhook x Fntxy",
-     "veces": 75,
-     "dias": 54,
-     "minutos": 283
     }
    ]
   }
